@@ -154,6 +154,21 @@ foreach ($skill in $skillDirs) {
     if ($run.FailedCount -gt 0 -or $run.Result -ne 'Passed') { $failures++ }
 }
 
+# --- 7. Windows-only archive tool tests -------------------------------------
+$archiveToolsDir = Join-Path $repoRoot 'tools/imgur-archive'
+if (Test-Path (Join-Path $archiveToolsDir 'test_artsee.py')) {
+    if (Test-WindowsLike) {
+        Write-Step 'python tests: tools/imgur-archive'
+        $previousEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        Invoke-Python -m unittest discover -s $archiveToolsDir -p 'test_*.py' 2>&1 | ForEach-Object { Write-Host "  $_" }
+        $ErrorActionPreference = $previousEap
+        if ($LASTEXITCODE -ne 0) { $failures++ }
+    } else {
+        $optionalSkips.Add('imgur-archive tests are Windows-only (msvcrt)')
+    }
+}
+
 if ($failures -eq 0) {
     if ($SkipOkf) { $optionalSkips.Add('OKF explicitly skipped') }
     Write-Host "[validate] COMPLETED failures=0 optional_skips=$($optionalSkips.Count) ($($skillDirs.Count) skills); inspect test-level skips above" -ForegroundColor Green
