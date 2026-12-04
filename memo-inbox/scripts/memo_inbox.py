@@ -37,8 +37,13 @@ ISO_INSTANT_RE = re.compile(
 )
 ID_RE = re.compile(r"^\d{8}-[0-9a-f]{8}$")
 DEFAULT_CONFIG_DIR = Path.home() / ".config" / "alfred"
-DEFAULT_VAULT_CONFIG = "default-vault.json"
-SENSITIVE_VAULT_CONFIG = "records-vault.json"
+CONFIG_FILENAME = "config.json"
+CONFIG_VERSION = 1
+MEMO_SKILL_SECTION = "memo-inbox"
+LEGACY_VAULT_CONFIGS = {
+    "defaultVaultPath": "default-vault.json",
+    "recordsVaultPath": "records-vault.json",
+}
 MEMO_DIR = "备忘"
 INDEX_FILENAME = "memo-index.json"
 INDEX_VERSION = 1
@@ -715,7 +720,66 @@ def default_config_dir() -> Path:
     return DEFAULT_CONFIG_DIR
 
 
-def _read_vault_path(config_dir: Path, filename: str) -> str | None:
+def config_path(config_dir: Path | None = None) -> Path:
+    return (config_dir or default_config_dir()) / CONFIG_FILENAME
+
+
+def load_config(config_dir: Path | None = None) -> dict[str, Any]:
+    path = checked_local_path(config_path(config_dir))
+    if not path.is_file():
+        return {"version": CONFIG_VERSION}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ItemError(f"invalid JSON in {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ItemError(f"{path} must contain a JSON object")
+    return data
+
+
+def save_config(data: dict[str, Any], config_dir: Path | None = None) -> Path:
+    path = checked_local_path(config_path(config_dir))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"version": CONFIG_VERSION, **{k: v for k, v in data.items() if k != "version"}}
+    encoded = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    # Validate the serialized form before touching the real file.
+    json.loads(encoded)
+    fd, name = tempfile.mkstemp(prefix=".config-", dir=path.parent)
+    tmp = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+        checked_local_path(path)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return path
+
+
+def config_set(
+    skill: str, key: str, value: str, config_dir: Path | None = None
+) -> dict[str, Any]:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", skill):
+        raise ItemError(f"invalid skill section name: {skill!r}")
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+        raise ItemError(f"invalid config key: {key!r}")
+    if key == "version":
+        raise ItemError("version is managed by the config format")
+    data = load_config(config_dir)
+    section = data.get(skill)
+    if section is None:
+        section = {}
+    if not isinstance(section, dict):
+        raise ItemError(f"config section {skill!r} must be a JSON object")
+    section = {**section, key: value}
+    data[skill] = section
+    save_config(data, config_dir)
+    return {"skill": skill, "key": key, "value": value}
+
+
+def _legacy_vault_path(config_dir: Path, filename: str) -> str | None:
     path = checked_local_path(config_dir / filename)
     if not path.is_file():
         return None
@@ -733,12 +797,76 @@ def _read_vault_path(config_dir: Path, filename: str) -> str | None:
     return value
 
 
+def migrate_config(
+    config_dir: Path | None = None,
+    *,
+    default_vault_path: str | None = None,
+    records_vault_path: str | None = None,
+) -> dict[str, Any]:
+    directory = config_dir or default_config_dir()
+    overrides = {
+        "defaultVaultPath": default_vault_path,
+        "recordsVaultPath": records_vault_path,
+    }
+    legacy: dict[str, str] = {}
+    legacy_files: list[Path] = []
+    for key, filename in LEGACY_VAULT_CONFIGS.items():
+        path = checked_local_path(directory / filename)
+        if path.is_file():
+            legacy_files.append(path)
+            value = _legacy_vault_path(directory, filename)
+            if value:
+                legacy[key] = value
+    provided = {k: v for k, v in overrides.items() if v}
+    if not legacy_files and not provided:
+        raise ItemError(
+            "nothing to migrate: no legacy vault config files found and no paths given"
+        )
+    data = load_config(directory)
+    section = data.get(MEMO_SKILL_SECTION) or {}
+    if not isinstance(section, dict):
+        raise ItemError(f"config section {MEMO_SKILL_SECTION!r} must be a JSON object")
+    section = dict(section)
+    merged: dict[str, str] = {}
+    for key, value in {**legacy, **provided}.items():
+        current = section.get(key)
+        if current not in (None, "", value):
+            raise ItemError(
+                f"config already has a different {key}; resolve the conflict manually"
+            )
+        section[key] = value
+        merged[key] = value
+    data[MEMO_SKILL_SECTION] = section
+    save_config(data, directory)
+    removed: list[str] = []
+    for path in legacy_files:
+        checked_local_path(path)
+        path.unlink()
+        removed.append(str(path))
+    return {"merged": merged, "removed": removed, "config_path": str(config_path(directory))}
+
+
+def _read_vault_path(config: dict[str, Any], key: str) -> str | None:
+    section = config.get(MEMO_SKILL_SECTION)
+    if section is None:
+        return None
+    if not isinstance(section, dict):
+        raise ItemError(f"config section {MEMO_SKILL_SECTION!r} must be a JSON object")
+    value = section.get(key)
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ItemError(f"{MEMO_SKILL_SECTION}.{key} in {CONFIG_FILENAME} must be a string")
+    return value
+
+
 def resolve_vaults(config_dir: Path | None = None) -> dict[str, str | None]:
     directory = config_dir or default_config_dir()
+    config = load_config(directory)
     return {
         "config_dir": str(directory),
-        "default_vault_path": _read_vault_path(directory, DEFAULT_VAULT_CONFIG),
-        "sensitive_vault_path": _read_vault_path(directory, SENSITIVE_VAULT_CONFIG),
+        "default_vault_path": _read_vault_path(config, "defaultVaultPath"),
+        "sensitive_vault_path": _read_vault_path(config, "recordsVaultPath"),
     }
 
 
@@ -1264,6 +1392,39 @@ def cmd_resolve_vaults(args: argparse.Namespace) -> int:
     return emit({"ok": True, "action": "resolve-vaults", **resolved})
 
 
+def cmd_config_get(args: argparse.Namespace) -> int:
+    try:
+        data = load_config(args.config_dir)
+        if args.skill:
+            section = data.get(args.skill)
+            if section is not None and not isinstance(section, dict):
+                raise ItemError(f"config section {args.skill!r} must be a JSON object")
+            data = {args.skill: section or {}}
+    except ItemError as exc:
+        return fail(str(exc), EXIT_USAGE)
+    return emit({"ok": True, "action": "config-get", "config": data})
+
+
+def cmd_config_set(args: argparse.Namespace) -> int:
+    try:
+        result = config_set(args.skill, args.key, args.value, args.config_dir)
+    except ItemError as exc:
+        return fail(str(exc), EXIT_USAGE)
+    return emit({"ok": True, "action": "config-set", **result})
+
+
+def cmd_migrate_config(args: argparse.Namespace) -> int:
+    try:
+        result = migrate_config(
+            args.config_dir,
+            default_vault_path=args.default_vault_path,
+            records_vault_path=args.records_vault_path,
+        )
+    except ItemError as exc:
+        return fail(str(exc), EXIT_USAGE)
+    return emit({"ok": True, "action": "migrate-config", **result})
+
+
 def _memo_inputs(args: argparse.Namespace) -> tuple[str | None, dict[str, Any] | None]:
     item = read_item(args.item) if getattr(args, "item", None) is not None else None
     original = None
@@ -1441,9 +1602,30 @@ def build_parser() -> argparse.ArgumentParser:
     same.add_argument("--b", type=Path, required=True)
     same.set_defaults(func=cmd_same_entry)
 
-    vaults = sub.add_parser("resolve-vaults", help="Read local vault paths from a config directory")
+    vaults = sub.add_parser("resolve-vaults", help="Read local vault paths from config.json")
     vaults.add_argument("--config-dir", type=Path, default=None)
     vaults.set_defaults(func=cmd_resolve_vaults)
+
+    cget = sub.add_parser("config-get", help="Print the unified config or one skill section")
+    cget.add_argument("--config-dir", type=Path, default=None)
+    cget.add_argument("--skill")
+    cget.set_defaults(func=cmd_config_get)
+
+    cset = sub.add_parser("config-set", help="Set one key in a skill section of config.json")
+    cset.add_argument("--config-dir", type=Path, default=None)
+    cset.add_argument("--skill", required=True)
+    cset.add_argument("--key", required=True)
+    cset.add_argument("--value", required=True)
+    cset.set_defaults(func=cmd_config_set)
+
+    migrate = sub.add_parser(
+        "migrate-config",
+        help="One-shot merge of legacy vault json files into config.json, then delete them",
+    )
+    migrate.add_argument("--config-dir", type=Path, default=None)
+    migrate.add_argument("--default-vault-path", help="Fill in a missing default vault path")
+    migrate.add_argument("--records-vault-path", help="Fill in a missing records vault path")
+    migrate.set_defaults(func=cmd_migrate_config)
 
     def add_memo_input_args(parser: argparse.ArgumentParser) -> None:
         memo_text = parser.add_mutually_exclusive_group()

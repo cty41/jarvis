@@ -8,17 +8,20 @@ or library path defaults that point at a specific person's disk.
 
 - Ordinary, non-sensitive memos that the user explicitly asked to record go
   to `<default-library>/备忘/<title>.md`.
-- The default library path is read from the notes machine's config directory:
-  `default-vault.json` field `vaultPath`. The default config directory is
-  `~/.config/alfred/` for compatibility with existing local pointers; override
-  it with `--config-dir`, or with `MEMO_CONFIG_DIR` / `JARVIS_CONFIG_DIR`.
+- The default library path is read from the notes machine's unified config
+  `config.json`, section `memo-inbox`, key `defaultVaultPath`. The default
+  config directory is `~/.config/alfred/` for compatibility with existing local
+  pointers; override it with `--config-dir`, or with `MEMO_CONFIG_DIR` /
+  `JARVIS_CONFIG_DIR`. Upgrade legacy `default-vault.json`/`records-vault.json`
+  once with `migrate-config`.
 - A lightweight index (`memo-index.json`) may live in that same config
   directory. It stores technical ids, relative paths, and content hashes
   without a separate body field. Filenames can still disclose memo wording; treat
   this index as private. It is not an inbox.
 - Sensitive text belongs only in a separate sensitive library, if the user
-  has one configured (`records-vault.json` in the same config directory).
-  Do not write sensitive or mixed-blocked text to the default library.
+  has one configured (`config.json` → `memo-inbox.recordsVaultPath` in the same
+  config directory). Do not write sensitive or mixed-blocked text to the default
+  library.
 
 ## Where notes must not be written
 

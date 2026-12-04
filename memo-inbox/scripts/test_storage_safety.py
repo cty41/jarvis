@@ -97,7 +97,10 @@ class StorageSafetyTests(unittest.TestCase):
         outside = self.root / "outside"
         outside.mkdir()
         for slot, target in [(self.root / "linked-vault", self.vault), (self.vault / "备忘", outside), (self.root / "linked-config", self.config)]:
-            slot.symlink_to(target, target_is_directory=True)
+            try:
+                slot.symlink_to(target, target_is_directory=True)
+            except OSError:
+                self.skipTest("symlink creation not permitted on this host")
         for root, rel in [(self.root / "linked-vault", "memo.md"), (self.vault, "备忘/memo.md")]:
             with self.assertRaises(mi.ItemError):
                 mi.safe_dest(root, rel)

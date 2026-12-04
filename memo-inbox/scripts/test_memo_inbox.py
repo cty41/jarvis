@@ -163,18 +163,93 @@ class ConfigAndVaultTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_resolve_vaults_reads_config_and_leaves_missing_null(self) -> None:
-        (self.config / "default-vault.json").write_text(
-            json.dumps({"vaultPath": str(self.vault)}),
+        (self.config / "config.json").write_text(
+            json.dumps({"version": 1, "memo-inbox": {"defaultVaultPath": str(self.vault)}}),
             encoding="utf-8",
         )
         resolved = mi.resolve_vaults(self.config)
         self.assertEqual(resolved["default_vault_path"], str(self.vault))
         self.assertIsNone(resolved["sensitive_vault_path"])
 
+    def test_resolve_vaults_without_config_returns_nulls(self) -> None:
+        resolved = mi.resolve_vaults(self.config)
+        self.assertIsNone(resolved["default_vault_path"])
+        self.assertIsNone(resolved["sensitive_vault_path"])
+
     def test_resolve_vaults_rejects_invalid_json(self) -> None:
-        (self.config / "records-vault.json").write_text("{", encoding="utf-8")
+        (self.config / "config.json").write_text("{", encoding="utf-8")
         with self.assertRaises(mi.ItemError):
             mi.resolve_vaults(self.config)
+
+    def test_resolve_vaults_rejects_non_string_path(self) -> None:
+        (self.config / "config.json").write_text(
+            json.dumps({"memo-inbox": {"defaultVaultPath": 42}}),
+            encoding="utf-8",
+        )
+        with self.assertRaises(mi.ItemError):
+            mi.resolve_vaults(self.config)
+
+    def test_config_set_then_resolve(self) -> None:
+        mi.config_set("memo-inbox", "recordsVaultPath", str(self.root / "records"), self.config)
+        resolved = mi.resolve_vaults(self.config)
+        self.assertEqual(resolved["sensitive_vault_path"], str(self.root / "records"))
+        # Unknown sections survive writes untouched.
+        mi.config_set("other-skill", "someKey", "x", self.config)
+        data = mi.load_config(self.config)
+        self.assertEqual(data["memo-inbox"]["recordsVaultPath"], str(self.root / "records"))
+        self.assertEqual(data["other-skill"]["someKey"], "x")
+
+    def test_config_writes_refuse_skill_pack_checkout(self) -> None:
+        with self.assertRaises(mi.ItemError):
+            mi.config_set(
+                "memo-inbox", "defaultVaultPath", str(self.vault), REPO_ROOT / "memo-inbox"
+            )
+
+    def test_migrate_merges_legacy_files_and_deletes_them(self) -> None:
+        (self.config / "default-vault.json").write_text(
+            json.dumps({"vaultPath": str(self.vault)}), encoding="utf-8"
+        )
+        (self.config / "records-vault.json").write_text(
+            json.dumps({"vaultPath": str(self.root / "records")}), encoding="utf-8"
+        )
+        result = mi.migrate_config(self.config)
+        self.assertEqual(result["merged"]["defaultVaultPath"], str(self.vault))
+        self.assertEqual(result["merged"]["recordsVaultPath"], str(self.root / "records"))
+        self.assertFalse((self.config / "default-vault.json").exists())
+        self.assertFalse((self.config / "records-vault.json").exists())
+        resolved = mi.resolve_vaults(self.config)
+        self.assertEqual(resolved["default_vault_path"], str(self.vault))
+        self.assertEqual(resolved["sensitive_vault_path"], str(self.root / "records"))
+
+    def test_migrate_fills_missing_records_path(self) -> None:
+        (self.config / "default-vault.json").write_text(
+            json.dumps({"vaultPath": str(self.vault)}), encoding="utf-8"
+        )
+        mi.migrate_config(self.config, records_vault_path=str(self.root / "records"))
+        resolved = mi.resolve_vaults(self.config)
+        self.assertEqual(resolved["sensitive_vault_path"], str(self.root / "records"))
+
+    def test_migrate_is_idempotent(self) -> None:
+        (self.config / "default-vault.json").write_text(
+            json.dumps({"vaultPath": str(self.vault)}), encoding="utf-8"
+        )
+        mi.migrate_config(self.config)
+        again = mi.migrate_config(self.config, default_vault_path=str(self.vault))
+        self.assertEqual(again["removed"], [])
+        self.assertEqual(mi.resolve_vaults(self.config)["default_vault_path"], str(self.vault))
+
+    def test_migrate_refuses_conflicting_existing_value(self) -> None:
+        mi.config_set("memo-inbox", "defaultVaultPath", str(self.vault), self.config)
+        (self.config / "default-vault.json").write_text(
+            json.dumps({"vaultPath": str(self.root / "elsewhere")}), encoding="utf-8"
+        )
+        with self.assertRaises(mi.ItemError):
+            mi.migrate_config(self.config)
+        self.assertTrue((self.config / "default-vault.json").exists())
+
+    def test_migrate_without_sources_errors(self) -> None:
+        with self.assertRaises(mi.ItemError):
+            mi.migrate_config(self.config)
 
     def test_write_vault_note_and_readback(self) -> None:
         dest = mi.safe_dest(self.vault, "inbox/library-memo.md")
@@ -215,7 +290,10 @@ class ConfigAndVaultTests(unittest.TestCase):
 
             linked = Path(tmp) / "linked-pack"
             linked.mkdir()
-            (linked / "memo-inbox").symlink_to(skill, target_is_directory=True)
+            try:
+                (linked / "memo-inbox").symlink_to(skill, target_is_directory=True)
+            except OSError:
+                self.skipTest("symlink creation not permitted on this host")
             with self.assertRaises(mi.ItemError):
                 mi.safe_dest(linked, "备忘/should-not-write.md")
 
@@ -259,12 +337,16 @@ class CliTests(unittest.TestCase):
         self.vault.mkdir()
         self.config = self.root / "config"
         self.config.mkdir()
-        (self.config / "default-vault.json").write_text(
-            json.dumps({"vaultPath": str(self.vault)}),
-            encoding="utf-8",
-        )
-        (self.config / "records-vault.json").write_text(
-            json.dumps({"vaultPath": str(self.root / "sensitive")}),
+        (self.config / "config.json").write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "memo-inbox": {
+                        "defaultVaultPath": str(self.vault),
+                        "recordsVaultPath": str(self.root / "sensitive"),
+                    },
+                }
+            ),
             encoding="utf-8",
         )
 

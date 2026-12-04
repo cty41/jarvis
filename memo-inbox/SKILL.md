@@ -43,7 +43,7 @@ and nothing is written to this repository or to GitHub for a new memo.
 | Compare two copies | `python3 scripts/memo_inbox.py same-entry --a <written> --b <read-back-copy>` |
 | Record leftover inbox status (no new inbox items) | `python3 scripts/memo_inbox.py set-status --item <legacy-file> --status imported --imported-path 备忘/<title>.md --imported-at <ISO instant>` |
 
-The default library path comes from `default-vault.json` field `vaultPath` in the notes machine's config directory (default `~/.config/alfred/` for compatibility with existing local pointers; override with `--config-dir` or `MEMO_CONFIG_DIR`). The sensitive library path comes from `records-vault.json` in the same directory. A lightweight index of technical ids, relative paths, and content hashes lives in the same config directory as `memo-index.json`. It has no separate body field, but relative filenames can disclose the full short memo; treat the index as private. It is not an inbox. Read that config on the notes machine; do not assume the current checkout can see it. Do not invent a machine-specific path, and do not put machine paths, the index, or library files in this skill or in git.
+Both library paths come from the unified machine config `config.json` in the notes machine's config directory (default `~/.config/alfred/` for compatibility with existing local pointers; override with `--config-dir` or `MEMO_CONFIG_DIR`), section `memo-inbox`: keys `defaultVaultPath` and `recordsVaultPath`. Set values with `config-set`; upgrade legacy `default-vault.json`/`records-vault.json` once with `migrate-config` (merges, then deletes the old files; no compatibility fallback). A lightweight index of technical ids, relative paths, and content hashes lives in the same config directory as `memo-index.json`. It has no separate body field, but relative filenames can disclose the full short memo; treat the index as private. It is not an inbox. Read that config on the notes machine; do not assume the current checkout can see it. Do not invent a machine-specific path, and do not put machine paths, the index, or library files in this skill or in git.
 
 
 Field rules: [references/item-contract.md](references/item-contract.md). Storage boundary: [references/storage-boundary.md](references/storage-boundary.md).
@@ -86,8 +86,10 @@ Run this step only when the machine that holds the local libraries is online. Us
 python3 scripts/memo_inbox.py resolve-vaults --config-dir ~/.config/alfred
 ```
 
-- Default library: `~/.config/alfred/default-vault.json` field `vaultPath`
-- Sensitive library: `~/.config/alfred/records-vault.json` field `vaultPath`
+- Default library: `~/.config/alfred/config.json` → `memo-inbox.defaultVaultPath`
+- Sensitive library: `~/.config/alfred/config.json` → `memo-inbox.recordsVaultPath`
+- Set a value: `python3 scripts/memo_inbox.py config-set --config-dir ~/.config/alfred --skill memo-inbox --key defaultVaultPath --value <library>`
+- One-shot upgrade from the legacy per-vault json files: `python3 scripts/memo_inbox.py migrate-config --config-dir ~/.config/alfred [--records-vault-path <library>]`
 
 If a needed path is missing, ask once where the library lives. Ordinary memos go to that library's `备忘/<title>.md`. Prefer passing `--title` when the assistant has a short, faithful title. Otherwise the helper uses the text after「记一下」: if that text is still short, it becomes the filename and is not repeated in the body; if it is too long — including a long single sentence — it gets a conservative short title, and the wording after the trigger is kept as the body. A length fallback of about 30 characters is only a safety net. On Windows, ASCII colons in titles are stored as a fullwidth `：`. Technical ids and hashes are recorded only in `memo-index.json` under the notes machine's config directory, never as visible frontmatter in the note.
 

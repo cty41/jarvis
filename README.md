@@ -80,7 +80,7 @@ pwsh -File scripts/install-user.ps1 -Scope Project -ProjectRoot <project>
 
 指令型技能在对话里即可预览。下面这些能力还需要本机执行器和明确的数据路径；安装技能不会扫描你的个人数据。
 
-- `memo-inbox`：Python 3（标准库即可）。普通库路径来自本机配置目录中的 `default-vault.json`（默认 `~/.config/alfred/`，以兼容已有指针；可用 `--config-dir` 或 `MEMO_CONFIG_DIR` 覆盖），或命令行显式传入。
+- `memo-inbox`：Python 3（标准库即可）。普通库与敏感库路径来自本机统一配置 `config.json` 的 `memo-inbox` 分节（默认目录 `~/.config/alfred/`，以兼容已有指针；可用 `--config-dir` 或 `MEMO_CONFIG_DIR` 覆盖），或命令行显式传入。旧的 `default-vault.json`/`records-vault.json` 用 `migrate-config` 一次性升级。
 - `audio-transcribe`：Python ≥ 3.11、`uv`、`ffmpeg`，以及脚本声明的转写依赖；首次使用可能下载模型。不要在无网或依赖缺失时声称已经转写完成。
 - `life-knowledge`：随包 PowerShell kit（Windows 优先）。必须通过 `-VaultPath`、`LIFE_KNOWLEDGE_HOME` 或本机 profile 指定知识库，不会猜测某台机器上的默认路径。其他系统的完整运行仍待实测。
 - `knowledge-maintenance`：Python 3 与仓库根目录的 `tools/okf-lite/`。只复制 `knowledge-maintenance/SKILL.md` 是不够的；本地链接安装可以定位本 checkout 中的工具。
