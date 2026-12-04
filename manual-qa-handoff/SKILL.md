@@ -7,7 +7,7 @@ description: Use when reviewed and automatically verified work still needs human
 
 ## Quick Reference
 
-- Treat `.agents/docs/manual-acceptance.md` as the current manual-acceptance ledger.
+- Treat `.agents/docs/manual-acceptance.md` as the current manual-acceptance ledger. Passed history lives in `.agents/docs/manual-acceptance-history.md` and is not re-emitted.
 - Read [references/output-contract.md](references/output-contract.md) only when updating the ledger or rendering a handoff.
 - Use the project's automated testing skill/gates for automated evidence. Do not duplicate their commands here.
 - Prefer evidence in this order: explicit user verdict, current diff/commit and gates, active plan, ledger, then the knowledge index (if any).
@@ -26,9 +26,9 @@ Do not announce that work is ready for acceptance while a required 自动门禁 
 4. Mark `deferred` or `blocked` only from the user's statement or an evidenced external blocker.
 5. Mark `passed` only from the user's explicit verdict. 自动证据不得把人工项目改为 `passed`。
 6. Reopen a passed item only when its relevant behavior, UI, presentation, flow, or Editor lifecycle changed.
-7. Render the shortest coherent user journey using the required four sections, then replace `Last Emitted Order` with the emitted stable IDs.
+7. Render the shortest coherent user journey using the required four sections. Emit only current-round pending items; move passed conclusions to the history file and do not re-emit them. Then replace `Last Emitted Order` with the emitted stable IDs.
 
-Keep the ledger compact: store current acceptance state and evidence boundaries, not full plans or test logs. Never operate foreground UI on the user's behalf unless separately authorized.
+Keep the ledger compact: store current acceptance state and evidence boundaries, not full plans or test logs. Passed conclusions move to `.agents/docs/manual-acceptance-history.md` (keeping their full fields); deferred items stay in the live ledger. Never operate foreground UI on the user's behalf unless separately authorized.
 
 ## Anti-patterns
 
@@ -42,6 +42,7 @@ Keep the ledger compact: store current acceptance state and evidence boundaries,
 
 - Review and required automated gates are green, or the response clearly reports the blocker.
 - Every emitted item has an action, expected result, observation location, failure evidence, and save-isolation note.
+- Each emitted item names what to observe and how it passes; passed history and test logs are not re-listed.
 - Current-round regressions precede cumulative pending work.
 - Automated-only coverage is separated from human work.
 - `Last Emitted Order` matches the final numbered list.

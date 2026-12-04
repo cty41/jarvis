@@ -12,7 +12,7 @@ description: "Use when generating, refining, saving, or explaining a development
 | 阶段 | 做什么 | 出口 |
 |------|--------|------|
 | 0 检测 | 是否已是计划节点（生成/整理/落盘/解释计划） | 是则继续；否退出 |
-| 1 澄清 | P0 范围 → P1 方法 → P2 核心 → P3 权限（5–12 题） | 范围与边界收束 |
+| 1 澄清 | P0 范围 → P1 方法 → P2 核心 → P3 权限（题数以收束需要为限） | 范围与边界收束 |
 | 2 计划 | Background / Scope / File Structure / Tasks | 可验收、无占位符 |
 | 3 落盘 | decision-complete 才写入 plans 目录 | 路径告知用户 |
 | 4 人话版 | 强制写入 `## 人话版`（五段固定顺序） | 计划文件顶部 |
@@ -45,7 +45,7 @@ description: "Use when generating, refining, saving, or explaining a development
 
 ### Step 1: 澄清（信息不足时）
 
-规划前**必须先澄清**，除非用户信息已极其完整。按优先级提问，总题数 **5–12**，每组 2–3 个高价值问题即可；该组已足够可跳过后续组。
+规划前**必须先澄清**，除非用户信息已极其完整。按优先级提问，每组抓高价值问题，信息已足的轴可跳过，题数以收束需要为限。
 
 | 优先级 | 轴 | 问什么 |
 |--------|----|--------|

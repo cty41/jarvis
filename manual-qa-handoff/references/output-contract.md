@@ -1,6 +1,6 @@
 # Manual QA Output Contract
 
-Read this file only when changing `.agents/docs/manual-acceptance.md` or producing a manual acceptance handoff.
+Read this file only when changing `.agents/docs/manual-acceptance.md` or producing a manual acceptance handoff. Passed conclusions stay in `.agents/docs/manual-acceptance-history.md`.
 
 ## Ledger Schema
 
@@ -14,6 +14,8 @@ Use stable IDs shaped as `MQA-<SYSTEM>-<SUBSYSTEM>`. Each item is a level-three 
 - `User verdict`: latest explicit user conclusion, or `none`.
 
 Keep items under the matching status section. Never infer `passed` from test results. Preserve pending items when plans are archived.
+
+Once an item is `passed`, move it to `.agents/docs/manual-acceptance-history.md` keeping all fields (`Source`, `Action`, `Expected`, `Observe`, `Preserve on failure`, `Save boundary`, `Automated evidence`, `User verdict`); `deferred` items stay in the live ledger with the same full fields so old IDs keep their record. Do not repeat passed history in a handoff.
 
 `## Last Emitted Order` maps the most recent numbered output to stable IDs:
 

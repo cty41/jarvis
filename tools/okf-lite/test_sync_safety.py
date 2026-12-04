@@ -9,6 +9,21 @@ from unittest.mock import patch
 import catalog_impact as ci
 
 
+def _symlinks_supported() -> bool:
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "t"
+        target.mkdir()
+        try:
+            (Path(tmp) / "l").symlink_to(target, target_is_directory=True)
+        except OSError:
+            return False
+        return True
+
+
+_SYMLINKS_OK = _symlinks_supported()
+_SYMLINK_SKIP = "symlink creation not permitted on this host"
+
+
 class SyncSafetyTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -42,6 +57,7 @@ class SyncSafetyTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(self.log.read_text(), "# Log\n")
 
+    @unittest.skipUnless(_SYMLINKS_OK, _SYMLINK_SKIP)
     def test_symlink_concept_and_log_refused_without_writing_target(self):
         outside = self.root / "outside.md"
         outside.write_text("---\ntimestamp: keep\n---\nprivate fixture\n")
@@ -56,6 +72,7 @@ class SyncSafetyTests(unittest.TestCase):
                 target.unlink()
                 target.write_text(original)
 
+    @unittest.skipUnless(_SYMLINKS_OK, _SYMLINK_SKIP)
     def test_bundle_outside_repo_or_linked_bundle_refused(self):
         with self.assertRaises(ValueError):
             ci.contained_target(self.repo, self.root)
@@ -105,6 +122,7 @@ class SyncSafetyTests(unittest.TestCase):
                 ci.apply_updates(self.repo, self.bundle, {self.concept: "changed", self.log: "changed log"})
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
+    @unittest.skipUnless(_SYMLINKS_OK, _SYMLINK_SKIP)
     def test_external_source_link_is_not_read_for_fingerprint(self):
         outside = self.root / "outside.txt"
         outside.write_text("fixture content")

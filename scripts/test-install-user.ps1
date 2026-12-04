@@ -38,7 +38,12 @@ function Remove-TestLink {
 
 function New-TestLink {
     param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Target)
-    if ($isWindowsLike) { New-Item -ItemType Junction -Path $Path -Target $Target | Out-Null }
+    if ($isWindowsLike) {
+        # mklink /J allows a missing target (broken-link tests); New-Item Junction
+        # validates target existence under PowerShell 7 and would throw.
+        & cmd.exe /d /c mklink /J "`"$Path`"" "`"$Target`"" | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Failed to create test junction: $Path" }
+    }
     else { New-Item -ItemType SymbolicLink -Path $Path -Target $Target | Out-Null }
 }
 
