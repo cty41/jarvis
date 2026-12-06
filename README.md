@@ -6,7 +6,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 12 个有效技能。仓库里另外保留 2 个旧计划入口，仅在显式兼容时安装。
+默认安装 13 个有效技能。仓库里另外保留 2 个旧计划入口，仅在显式兼容时安装。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `plan-plain` | 生成或解释可执行计划 | 指令 / 建议 lite |
 | `grill-me` | 用户明确要求挑战想法时的入口 | 指令 / 建议 lite |
 | `grilling` | 按决策依赖追问假设和风险 | 指令 / 建议 lite |
+| `deep-research` | 拆分并行检索并汇总带引用的调研报告 | 指令 / 按需 |
 | `manual-qa-handoff` | 整理仍需人工检查的验收项 | 项目文件 / 按需 |
 | `project-doc-organization` | 整理项目文档并减少重复 | 项目文件 / 按需 |
 | `skill-writing` | 编写和审查 Skill 本身 | 项目文件 / 按需 |
@@ -25,7 +26,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `make-dev-plan` | 旧名兼容，转到 `plan-plain` | 兼容，默认不装 |
 | `plan-mode-plan-writer` | 旧名兼容，转到 `plan-plain` | 兼容，默认不装 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 12 个有效技能，而不是只装这 5 项。兼容别名不会因为源码存在就被默认安装。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 13 个有效技能，而不是只装这 5 项。兼容别名不会因为源码存在就被默认安装。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
 
@@ -38,7 +39,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认只写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
 
 ```powershell
-# 预览默认 12 项（不改文件）
+# 预览默认 13 项（不改文件）
 pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
 
 # 安装到 ~/.agents/skills
@@ -98,6 +99,6 @@ pwsh -File scripts/test-install-user.ps1
 
 ## 许可
 
-本仓库提取出的材料以 [MIT License](LICENSE) 授权，自有部分版权声明为 cty41；第三方部分保留各自版权与许可。部分通用方法最初从作者的 `tactics` 项目移植。`brainstorming` 为 obra/superpowers 的翻译改编，`eli5` 改编自 [DreambigOu/ELI5](https://github.com/DreambigOu/ELI5)，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。`life-knowledge/kit/LICENSE` 随 kit 保留。
+本仓库提取出的材料以 [MIT License](LICENSE) 授权，自有部分版权声明为 cty41；第三方部分保留各自版权与许可。部分通用方法最初从作者的 `tactics` 项目移植。`brainstorming` 为 obra/superpowers 的翻译改编，`eli5` 改编自 [DreambigOu/ELI5](https://github.com/DreambigOu/ELI5)，`deep-research` 改编自 [google-gemini/demolab](https://github.com/google-gemini/demolab) 并保留其 Apache-2.0 许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。`life-knowledge/kit/LICENSE` 随 kit 保留。
 
 个人笔记、健康记录和其他本地数据不适用本许可，也不得并入本仓库或随本仓库分发。
