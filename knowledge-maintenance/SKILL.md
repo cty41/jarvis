@@ -21,7 +21,7 @@ description: "Use when querying, ingesting, superseding, or linting a project kn
 
 - OKF 工具**不在项目仓库内**：默认使用全局 skills 仓 checkout 的 `tools/okf-lite/`（`<skills-checkout>` 即该仓的本地路径）。不要假设项目里有 `tools/okf-lite/`。
 - bundle 根目录始终显式指定：`--repo-root <project>` + `--bundle <project>/.agents/knowledge`（或 `OKF_BUNDLE` 环境变量），避免在错误目录执行。
-- 项目若自带 OKF 工具链并在自身 `AGENTS.md` 中映射命令（如 tactics 的 `Tools/okf/*`），以项目的工具与命令为准，忽略本章默认路径。
+- **项目 overlay 优先**：若项目在自身 `AGENTS.md` 中映射了 OKF 命令（如 tactics 的 `Tools/okf/*`），或提供 `<project>/.agents/rules/knowledge-maintenance.md`，先读它；工具链与命令、frontmatter 契约、scope 词汇和禁止事项都以 overlay 为准，忽略本章默认路径。
 
 ## When to use
 
