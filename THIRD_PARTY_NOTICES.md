@@ -304,3 +304,59 @@ The upstream license text follows:
    See the License for the specific language governing permissions and
    limitations under the License.
 ```
+
+## Session Handoff
+
+The marker string and the five-section output contract used by the
+`session-handoff` skill follow RFC 0002 — HANDOFF.md from
+[mohitagw15856/pm-claude-skills](https://github.com/mohitagw15856/pm-claude-skills),
+compared against
+[`docs/rfcs/0002-agent-handoff-file.md` at 8b9a530b5825ac250c28e9a8f239b3389155a641](https://github.com/mohitagw15856/pm-claude-skills/blob/8b9a530b5825ac250c28e9a8f239b3389155a641/docs/rfcs/0002-agent-handoff-file.md).
+
+- Project: [mohitagw15856/pm-claude-skills](https://github.com/mohitagw15856/pm-claude-skills)
+- Upstream commit: `8b9a530b5825ac250c28e9a8f239b3389155a641` (`main`)
+- RFC blob SHA: `3f314f5ba925ae9b03f421ae01b669691a2a80e3`
+- Copyright: Copyright (c) 2026 Mohit Aggarwal
+- License: MIT
+- Adopted: the `agent-handoff v1` marker line and its grammar; the five fixed
+  headings and their order; empty sections keep their heading; decisions carry
+  reasons and rejected alternatives; state is positions and values, never a
+  transcript; in-flight items carry a physical next action; roughly 5% of a
+  transcript, overwritten rather than appended.
+- Changed: the default location is `./handoff/YYMMDD-handoff.md` rather than a
+  single repo-root `HANDOFF.md`; headings use the bare form named by the RFC's
+  contract clause rather than the parenthetical form shown in its example; the
+  sensitive-content scan and the `[REDACTED:kind]` placeholders are Jarvis
+  additions; the skill is restructured into the Jarvis progressive-disclosure
+  shape with the contract moved to `references/`.
+- Not copied: no text was taken from upstream `skills/session-handoff/SKILL.md`.
+  That same-named skill uses a different output format and is not a source for
+  this skill.
+- Same-name note: Jarvis's `session-handoff` and the upstream skill of the same
+  name are independent works. Installing both packs will shadow one another.
+
+The upstream license text follows:
+
+```text
+MIT License
+
+Copyright (c) 2026 Mohit Aggarwal
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

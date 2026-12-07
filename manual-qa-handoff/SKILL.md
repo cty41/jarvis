@@ -18,6 +18,8 @@ Run explicitly whenever the user asks for a manual checklist or reports checklis
 
 Do not announce that work is ready for acceptance while a required 自动门禁 or review is failing. Do not proactively emit a checklist during design, diagnosis, implementation, review-only work, or a fully automated change with no pending human boundary.
 
+Do not use this skill to export a session handoff for another agent; that is `session-handoff`.
+
 ## Workflow
 
 1. Read the ledger and map any ordinal feedback through `Last Emitted Order`.

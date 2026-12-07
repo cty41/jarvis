@@ -202,3 +202,4 @@ description: "Use when generating, refining, saving, or explaining a development
 - 任意主题、任意受众的通俗解释 → `eli5`
 - 旧计划入口 `make-dev-plan` / `plan-mode-plan-writer` → 已由本 skill 取代
 - 文档位置与完成后清理 → 项目约定（如 `project-doc-organization`）
+- 会话边界交接文档 → `session-handoff`（计划文件里的 Handoff Notes 只服务本计划；跨会话状态由 `session-handoff` 承担，且只指向计划路径）

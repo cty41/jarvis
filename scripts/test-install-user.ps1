@@ -61,13 +61,13 @@ try {
     if (Test-Path -LiteralPath $claudeRoot) { throw 'Project install must not create .claude/skills.' }
     if (Test-Path -LiteralPath (Join-Path $skillsRoot 'make-dev-plan')) { throw 'Default project install must not link make-dev-plan.' }
     if (Test-Path -LiteralPath (Join-Path $skillsRoot 'plan-mode-plan-writer')) { throw 'Default project install must not link plan-mode-plan-writer.' }
-    if ([int]$install.skillCount -ne 13) { throw "Default project install skillCount was $($install.skillCount), expected 13." }
+    if ([int]$install.skillCount -ne 14) { throw "Default project install skillCount was $($install.skillCount), expected 14." }
 
     $compatInstall = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-IncludeCompat', '-Json')
     if (-not $compatInstall.ok -or -not $compatInstall.includeCompat) { throw 'IncludeCompat project installation did not succeed.' }
     if (-not (Test-Path -LiteralPath (Join-Path $skillsRoot 'make-dev-plan/SKILL.md'))) { throw 'IncludeCompat did not link make-dev-plan.' }
     if (-not (Test-Path -LiteralPath (Join-Path $skillsRoot 'plan-mode-plan-writer/SKILL.md'))) { throw 'IncludeCompat did not link plan-mode-plan-writer.' }
-    if ([int]$compatInstall.skillCount -ne 15) { throw "IncludeCompat skillCount was $($compatInstall.skillCount), expected 15." }
+    if ([int]$compatInstall.skillCount -ne 16) { throw "IncludeCompat skillCount was $($compatInstall.skillCount), expected 16." }
 
     $defaultAgain = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
     if (-not $defaultAgain.ok) { throw 'Default reinstall after IncludeCompat failed.' }

@@ -6,7 +6,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 13 个有效技能。仓库里另外保留 2 个旧计划入口，仅在显式兼容时安装。
+默认安装 14 个有效技能。仓库里另外保留 2 个旧计划入口，仅在显式兼容时安装。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `deep-research` | 拆分并行检索并汇总带引用的调研报告 | 指令 / 按需 |
 | `manual-qa-handoff` | 整理仍需人工检查的验收项 | 项目文件 / 按需 |
 | `project-doc-organization` | 整理项目文档并减少重复 | 项目文件 / 按需 |
+| `session-handoff` | 把一次会话的上下文导出为可移植的交接文档 | 项目文件 / 按需 |
 | `skill-writing` | 编写和审查 Skill 本身 | 项目文件 / 按需 |
 | `knowledge-maintenance` | 维护项目知识索引（OKF-lite） | 本地工具 / 按需 |
 | `life-knowledge` | 检查和维护本地个人知识库 | 本地工具 / 按需 |
@@ -26,7 +27,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `make-dev-plan` | 旧名兼容，转到 `plan-plain` | 兼容，默认不装 |
 | `plan-mode-plan-writer` | 旧名兼容，转到 `plan-plain` | 兼容，默认不装 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 13 个有效技能，而不是只装这 5 项。兼容别名不会因为源码存在就被默认安装。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 14 个有效技能，而不是只装这 5 项。兼容别名不会因为源码存在就被默认安装。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
 
@@ -39,7 +40,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认只写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
 
 ```powershell
-# 预览默认 13 项（不改文件）
+# 预览默认 14 项（不改文件）
 pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
 
 # 安装到 ~/.agents/skills

@@ -69,7 +69,7 @@ untracked files in this checkout that are unrelated to the skill pack.
 
 In a checkout where the pack is installed, `scripts/smoke.ps1` should also be
 green — the source of truth always, the links only after installation. Default
-smoke checks the 13 default skills; pass `-IncludeCompat` after a compat
+smoke checks the 14 default skills; pass `-IncludeCompat` after a compat
 install.
 
 ## Versioning
