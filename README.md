@@ -87,6 +87,16 @@ pwsh -File scripts/install-user.ps1 -Scope Project -ProjectRoot <project>
 - `life-knowledge`：随包 PowerShell kit（Windows 优先）。必须通过 `-VaultPath`、`LIFE_KNOWLEDGE_HOME` 或本机 profile 指定知识库，不会猜测某台机器上的默认路径。其他系统的完整运行仍待实测。
 - `knowledge-maintenance`：Python 3 与仓库根目录的 `tools/okf-lite/`。只复制 `knowledge-maintenance/SKILL.md` 是不够的；本地链接安装可以定位本 checkout 中的工具。
 
+## 仓库内工具
+
+这些工具留在仓库里，不随技能安装。
+
+- `tools/wallpaper/`：把选定技能渲染成一张桌面速查壁纸（默认 3840×2160，蓝图网格底，每个技能一行触发语）。内容来自 `tools/wallpaper/skills.json`，测试会校验其中的技能名在仓库里真实存在。脚本只导出 PNG，不修改系统壁纸设置，产物请放在仓库外。
+
+```bash
+py tools/wallpaper/wallpaper.py --out "$HOME/Pictures/jarvis-skills.png"
+```
+
 ## 校验
 
 在本仓库根目录：
@@ -96,7 +106,7 @@ pwsh -File scripts/validate.ps1
 pwsh -File scripts/test-install-user.ps1
 ```
 
-`validate.ps1` 会做嵌套审计、相对链接检查，并运行安装隔离测试、OKF-lite 单元测试，以及各技能自带的 Python / Pester 测试。缺少依赖时应如实标记，不要把跳过的测试说成通过。
+`validate.ps1` 会做嵌套审计、相对链接检查，并运行安装隔离测试、OKF-lite 单元测试、wallpaper 单元测试，以及各技能自带的 Python / Pester 测试。缺少依赖时应如实标记，不要把跳过的测试说成通过。
 
 ## 许可
 

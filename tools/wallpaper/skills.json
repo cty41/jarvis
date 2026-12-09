@@ -1,0 +1,26 @@
+[
+  {
+    "name": "brainstorming",
+    "trigger": "想法还模糊，想先聊清楚再动手时"
+  },
+  {
+    "name": "deep-research",
+    "trigger": "要一份多来源、带引用的深度调研报告时"
+  },
+  {
+    "name": "eli5",
+    "trigger": "想让我用大白话、或讲给某个具体的人听时"
+  },
+  {
+    "name": "plan-plain",
+    "trigger": "要一份能执行、看得懂的计划，或把计划讲成人话时"
+  },
+  {
+    "name": "session-handoff",
+    "trigger": "会话要结束、上下文快满、要换工具时"
+  },
+  {
+    "name": "skill-writing",
+    "trigger": "要新建或修改一个 skill 时"
+  }
+]

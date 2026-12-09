@@ -9,6 +9,7 @@
     - relative markdown link check inside every skill directory
     - isolated installer/install-removal tests
     - OKF-lite unit tests
+    - wallpaper generator unit tests
 
     Exit code 0 = green, 1 = failures.
 #>
@@ -167,6 +168,23 @@ if (Test-Path (Join-Path $archiveToolsDir 'test_artsee.py')) {
     } else {
         $optionalSkips.Add('imgur-archive tests are Windows-only (msvcrt)')
     }
+}
+
+# --- 8. wallpaper tool tests -------------------------------------------------
+$wallpaperDir = Join-Path (Join-Path $repoRoot 'tools') 'wallpaper'
+if (Test-Path (Join-Path $wallpaperDir 'test_wallpaper.py')) {
+    Write-Step 'wallpaper unit tests'
+    $previousUvWith = $script:uvWith
+    $script:uvWith = @('--with', 'pillow')
+    $previousEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    Invoke-Python -m unittest discover -s $wallpaperDir -p 'test_*.py' 2>&1 | ForEach-Object { Write-Host "  $_" }
+    $ErrorActionPreference = $previousEap
+    $script:uvWith = $previousUvWith
+    if ($LASTEXITCODE -ne 0) { $failures++ }
+} else {
+    Write-Step 'wallpaper tests not found; skipped'
+    $optionalSkips.Add('wallpaper tests missing')
 }
 
 if ($failures -eq 0) {
