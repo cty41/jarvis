@@ -9,7 +9,6 @@ param(
     [string]$Scope = 'User',
     [string]$ProjectRoot,
     [switch]$IncludeClaude,
-    [switch]$IncludeCompat,
     [switch]$Json
 )
 
@@ -48,16 +47,8 @@ function Get-InstallManifest {
 }
 
 function Get-PackSkillDirectories {
-    param(
-        [Parameter(Mandatory)]$Manifest,
-        [bool]$WithCompat
-    )
-    $wanted = [System.Collections.Generic.List[string]]::new()
-    foreach ($name in @($Manifest.defaultSkills)) { [void]$wanted.Add([string]$name) }
-    if ($WithCompat) {
-        foreach ($name in @($Manifest.compatSkills)) { [void]$wanted.Add([string]$name) }
-    }
-    $dirs = foreach ($name in $wanted) {
+    param([Parameter(Mandatory)]$Manifest)
+    $dirs = foreach ($name in $Manifest.defaultSkills) {
         $dir = Join-Path $repoRoot $name
         if (-not (Test-Path -LiteralPath (Join-Path $dir 'SKILL.md'))) {
             throw "Manifest skill not found in repository root: $name"
@@ -89,7 +80,7 @@ try {
     $base = if ($Scope -eq 'Project') { $resolvedProjectRoot = Find-ProjectRoot $ProjectRoot; $resolvedProjectRoot } else { $userHome }
     $skillsDirs = Get-SkillTargetRoots -Base $base -ScopeName $Scope -WithClaude ([bool]$IncludeClaude)
 
-    $skills = @(Get-PackSkillDirectories -Manifest (Get-InstallManifest) -WithCompat ([bool]$IncludeCompat))
+    $skills = @(Get-PackSkillDirectories -Manifest (Get-InstallManifest))
     $comparison = if (Test-WindowsLike) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
 
     foreach ($skillsDir in $skillsDirs) {
@@ -122,7 +113,6 @@ try {
         scope = $Scope
         projectRoot = $resolvedProjectRoot
         includeClaude = [bool]$IncludeClaude
-        includeCompat = [bool]$IncludeCompat
         targetRoots = @($skillsDirs)
         skillCount = $skills.Count
         failureCount = $failures
@@ -136,6 +126,6 @@ try {
     if ($failures -gt 0) { exit 1 }
     exit 0
 } catch {
-    if ($Json) { [ordered]@{ ok = $false; scope = $Scope; includeClaude = [bool]$IncludeClaude; includeCompat = [bool]$IncludeCompat; error = $_.Exception.Message; results = @($results) } | ConvertTo-Json -Depth 6 } else { Write-Host "[smoke] $($_.Exception.Message)" -ForegroundColor Red }
+    if ($Json) { [ordered]@{ ok = $false; scope = $Scope; includeClaude = [bool]$IncludeClaude; error = $_.Exception.Message; results = @($results) } | ConvertTo-Json -Depth 6 } else { Write-Host "[smoke] $($_.Exception.Message)" -ForegroundColor Red }
     exit 1
 }

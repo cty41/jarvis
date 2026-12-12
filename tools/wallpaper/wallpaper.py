@@ -27,7 +27,6 @@ COLUMNS = 2
 GRID_MINOR = 40
 GRID_MAJOR = 240
 MAX_TRIGGER_CHARS = 28
-COMPAT_ALIASES = frozenset({"make-dev-plan", "plan-mode-plan-writer"})
 
 ICON_SAFE_LEFT = 520
 MARGIN = 160
@@ -84,8 +83,6 @@ def validate_skills(entries: list[dict], repo_root: Path = REPO_ROOT) -> None:
         trigger = str(entry.get("trigger", "")).strip()
         if not name:
             raise ValueError("skill 条目缺少 name")
-        if name in COMPAT_ALIASES:
-            raise ValueError(f"{name} 是兼容别名，不应出现在壁纸上")
         if name in seen:
             raise ValueError(f"重复的 skill：{name}")
         seen.add(name)

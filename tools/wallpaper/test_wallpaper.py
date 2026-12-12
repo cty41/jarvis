@@ -29,10 +29,6 @@ class ValidateSkillsTests(unittest.TestCase):
             wallpaper.validate_skills([{"name": "not-a-skill", "trigger": "x"}])
         self.assertIn("not-a-skill", str(caught.exception))
 
-    def test_compat_alias_is_rejected(self):
-        with self.assertRaises(ValueError):
-            wallpaper.validate_skills([{"name": "make-dev-plan", "trigger": "x"}])
-
     def test_duplicate_is_rejected(self):
         entries = [{"name": "eli5", "trigger": "a"}, {"name": "eli5", "trigger": "b"}]
         with self.assertRaises(ValueError):

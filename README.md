@@ -6,13 +6,13 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 14 个有效技能。仓库里另外保留 2 个旧计划入口，仅在显式兼容时安装。
+默认安装 14 个有效技能。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
 | `eli5` | 按读者背景解释复杂内容 | 指令 / 建议 lite |
 | `brainstorming` | 把模糊想法收束为可讨论的设计 | 指令 / 建议 lite |
-| `plan-plain` | 生成或解释可执行计划 | 指令 / 建议 lite |
+| `plan-plain` | 生成、修订或解释计划，默认交付后停止，仅在明确授权后实施 | 指令 / 建议 lite |
 | `grill-me` | 用户明确要求挑战想法时的入口 | 指令 / 建议 lite |
 | `grilling` | 按决策依赖追问假设和风险 | 指令 / 建议 lite |
 | `deep-research` | 拆分并行检索并汇总带引用的调研报告 | 指令 / 按需 |
@@ -24,10 +24,8 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `life-knowledge` | 检查和维护本地个人知识库 | 本地工具 / 按需 |
 | `memo-inbox` | 把明确要求记下的普通备忘写入本地笔记库 | 本地工具 / 按需 |
 | `audio-transcribe` | 本地录音转写，必要时再翻译 | 本地工具 / 按需 |
-| `make-dev-plan` | 旧名兼容，转到 `plan-plain` | 兼容，默认不装 |
-| `plan-mode-plan-writer` | 旧名兼容，转到 `plan-plain` | 兼容，默认不装 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 14 个有效技能，而不是只装这 5 项。兼容别名不会因为源码存在就被默认安装。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 14 个有效技能，而不是只装这 5 项。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
 
@@ -49,18 +47,15 @@ pwsh -File scripts/install-user.ps1 -Scope User
 # 同时安装到 ~/.claude/skills（仅 User 作用域）
 pwsh -File scripts/install-user.ps1 -Scope User -IncludeClaude
 
-# 额外安装两个旧计划别名
-pwsh -File scripts/install-user.ps1 -Scope User -IncludeCompat
-
 # 安装到当前项目的 .agents/skills（不创建 .claude/skills）
 pwsh -File scripts/install-user.ps1 -Scope Project -ProjectRoot <project>
 ```
 
-安装器是幂等的：不会覆盖真实目录或指向其他 checkout 的链接；`-Remove` 只删除名单中名称且精确指向本 checkout 对应技能的有效链接；未知自建别名、冲突目标、真实目录和断链均保留，不按“目标在 checkout 内”推断所有权。普通安装不自动清理未知名称；冲突返回非零与 conflict 事件，不声称全部成功。若曾经用 `-IncludeCompat` 安装过别名，之后的默认安装不会剪掉这些仍指向本仓库的兼容链接。
+安装器是幂等的：不会覆盖真实目录或指向其他 checkout 的链接；`-Remove` 只删除名单中名称且精确指向本 checkout 对应技能的有效链接；未知自建别名、冲突目标、真实目录和断链均保留，不按“目标在 checkout 内”推断所有权。普通安装不自动清理未知名称；冲突返回非零与 conflict 事件，不声称全部成功。
 
-默认集合和兼容名单见 `scripts/install-skills.json`。当前没有 lite / 工程 / 本地工具等额外命令开关；若只想装 lite 5 项，请审阅后手动链接对应目录，或等待后续安装配置。
+安装名单见 `scripts/install-skills.json`。当前没有 lite / 工程 / 本地工具等额外命令开关；若只想装 lite 5 项，请审阅后手动链接对应目录，或等待后续安装配置。
 
-安装后可用 `pwsh -File scripts/smoke.ps1 -Scope User` 检查链接。若安装时加了 `-IncludeCompat`，smoke 也要加同样的开关。
+安装后可用 `pwsh -File scripts/smoke.ps1 -Scope User` 检查链接。
 
 ### 其他平台
 

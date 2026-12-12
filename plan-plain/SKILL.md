@@ -1,6 +1,6 @@
 ---
 name: plan-plain
-description: "Use when generating, refining, saving, or explaining a development or implementation plan, including explicit /plan-plain or 「把计划讲清楚」 requests. Do not use for ordinary topic explanations that are not about a plan (use eli5). Explaining an existing plan does not by itself authorize rewriting or saving a new file."
+description: "Use when generating, refining, saving, or explaining a development or implementation plan, including explicit /plan-plain or 「把计划讲清楚」 requests. Do not use for ordinary topic explanations that are not about a plan (use eli5). Planning alone never authorizes implementation. Stop after review unless the user explicitly requests execution. Explaining an existing plan does not by itself authorize rewriting or saving a new file."
 ---
 
 # plan-plain — 生成可执行计划，并强制人话化
@@ -8,6 +8,8 @@ description: "Use when generating, refining, saving, or explaining a development
 计划要**能执行**，也要**能被人一眼看懂**。本 skill 在计划节点收束需求、写出可验收任务、落到计划文件，并在文件顶部固定写入「人话版」。
 
 ## Quick Reference
+
+**默认只规划。** 无论宿主是否开启计划模式，用户只要求生成、修订、保存或解释计划时，完成自检并交付后立即停止。只有用户明确要求实施，且宿主允许时，才能在授权范围内执行。
 
 | 阶段 | 做什么 | 出口 |
 |------|--------|------|
@@ -26,13 +28,18 @@ description: "Use when generating, refining, saving, or explaining a development
 - Agent 生成、拆分、修订或保存开发/实施计划时（自动视为计划节点）。
 - 计划将写入 `.agents/plans/` 或项目约定的 plans 目录时。
 - 用户点名 `plan-plain` / `/plan-plain`，或要求「人话版 / 大白话 / 把计划讲清楚 / 这计划看不懂」。
-- 旧入口 `make-dev-plan`、`plan-mode-plan-writer` 被调用时（二者已指向本 skill）。
 
 **不要**仅因回答可以更简单就触发；那是 `eli5`。**不要**解释与计划无关的任意技术主题。
 
 ## Workflow
 
 ### Step 0: 检测计划节点
+
+先根据用户指令判断本次授权，再判断是否进入计划节点。
+
+- “做个重构计划”“完善计划”“计划没问题”均不授权实施。计划已完整、用户认可方案或同意把改动列入范围，也不构成实施许可。
+- “先做计划再直接执行”允许自检后继续。“按计划实施”可直接进入已授权的实施阶段。内部拆分任务不取消已有实施授权。用户要求“先等我确认”时，交付计划后停止，等用户明确要求开始。
+- 规划期间可只读调研、澄清和按 Step 3 保存计划。只要求解释时仅在对话中回答。不得改业务代码、测试、配置或其他项目文件，不安装依赖、不执行迁移、不调用实施技能，也不运行计划中的实施或验收命令。
 
 满足任一即为计划节点：
 
@@ -116,7 +123,7 @@ description: "Use when generating, refining, saving, or explaining a development
 - 文件名：清晰主题名，必要时带日期。
 - 执行上下文补全：Summary、Current State、Relevant Context、Implementation、Test Plan、Risks/Assumptions、Handoff Notes（先读什么、先验证什么、不要做什么）。
 - 回复用户完整路径与关键范围。
-- 收尾约定：实现验证后，把长期结论迁入权威文档、更新知识索引、删除已完成计划（由版本历史保存）。
+- 仅写入计划供实施阶段使用的收尾约定：实现验证后，把长期结论迁入权威文档、更新知识索引、删除已完成计划（由版本历史保存）。
 
 ### Step 4: 强制写入「人话版」
 
@@ -169,6 +176,8 @@ description: "Use when generating, refining, saving, or explaining a development
 3. 一致性：跨 Task 命名/路径/接口一致。
 4. 人话版五段齐全、顺序正确、与正文无事实冲突。
 
+自检后交付计划或解释。若已保存，附文件路径。仅规划时到此结束，不自动开始第一个任务。
+
 ## Anti-patterns
 
 | 错误 | 正确 | 原因 |
@@ -196,10 +205,10 @@ description: "Use when generating, refining, saving, or explaining a development
 - [ ] 语言为开发者可读短句；术语已解释；类比不空心
 - [ ] 人话版与正文事实一致
 - [ ] 已执行 Self-Review
+- [ ] 已核对用户授权。仅规划时，除约定的计划文件外未改动项目，交付后停止。
 
 ## 协作关系
 
 - 任意主题、任意受众的通俗解释 → `eli5`
-- 旧计划入口 `make-dev-plan` / `plan-mode-plan-writer` → 已由本 skill 取代
 - 文档位置与完成后清理 → 项目约定（如 `project-doc-organization`）
 - 会话边界交接文档 → `session-handoff`（计划文件里的 Handoff Notes 只服务本计划；跨会话状态由 `session-handoff` 承担，且只指向计划路径）

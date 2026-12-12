@@ -11,11 +11,6 @@
     <project>/.agents/skills, using -ProjectRoot or the nearest .git ancestor.
     Windows uses directory junctions; macOS/Linux use symbolic links.
 
-    By default the two deprecated plan aliases (make-dev-plan,
-    plan-mode-plan-writer) are not installed. Pass -IncludeCompat to add them.
-    A later default install does not prune already installed compat links that
-    still point into this checkout.
-
     The installer is idempotent and never replaces a real directory/file or a
     link owned by another checkout. It preserves unknown aliases and conflicting/broken links. -Remove only removes
     known manifest names whose exact target matches this checkout; no broad prune.
@@ -28,7 +23,6 @@ param(
     [string]$Scope = 'User',
     [string]$ProjectRoot,
     [switch]$IncludeClaude,
-    [switch]$IncludeCompat,
     [switch]$Remove,
     [switch]$DryRun,
     [switch]$Json
@@ -119,16 +113,8 @@ function Get-InstallManifest {
 }
 
 function Get-PackSkillDirectories {
-    param(
-        [Parameter(Mandatory)]$Manifest,
-        [bool]$WithCompat
-    )
-    $wanted = [System.Collections.Generic.List[string]]::new()
-    foreach ($name in @($Manifest.defaultSkills)) { [void]$wanted.Add([string]$name) }
-    if ($WithCompat) {
-        foreach ($name in @($Manifest.compatSkills)) { [void]$wanted.Add([string]$name) }
-    }
-    $dirs = foreach ($name in $wanted) {
+    param([Parameter(Mandatory)]$Manifest)
+    $dirs = foreach ($name in $Manifest.defaultSkills) {
         $dir = Join-Path $repoRoot $name
         if (-not (Test-Path -LiteralPath (Join-Path $dir 'SKILL.md'))) {
             throw "Manifest skill not found in repository root: $name"
@@ -136,11 +122,6 @@ function Get-PackSkillDirectories {
         Get-Item -LiteralPath $dir
     }
     return @($dirs | Sort-Object Name)
-}
-
-function Get-KnownPackSkillNames {
-    param([Parameter(Mandatory)]$Manifest)
-    return @(@($Manifest.defaultSkills) + @($Manifest.compatSkills) | ForEach-Object { [string]$_ })
 }
 
 function Get-SkillTargetRoots {
@@ -170,7 +151,7 @@ try {
     $skillsDirs = Get-SkillTargetRoots -Base $base -ScopeName $Scope -WithClaude ([bool]$IncludeClaude)
 
     $manifest = Get-InstallManifest
-    $knownPackSkills = @(Get-KnownPackSkillNames -Manifest $manifest)
+    $knownPackSkills = @($manifest.defaultSkills)
     foreach ($root in $skillsDirs) { Assert-UnlinkedAncestors $root }
     if ($Remove) {
         foreach ($skillsDir in $skillsDirs) {
@@ -208,8 +189,8 @@ try {
     }
 
     $manifest = Get-InstallManifest
-    $skills = @(Get-PackSkillDirectories -Manifest $manifest -WithCompat ([bool]$IncludeCompat))
-    $knownPackSkills = @(Get-KnownPackSkillNames -Manifest $manifest)
+    $skills = @(Get-PackSkillDirectories -Manifest $manifest)
+    $knownPackSkills = @($manifest.defaultSkills)
     if ($skills.Count -eq 0) { throw 'No installable skills found in the install manifest.' }
 
     foreach ($skillsDir in $skillsDirs) {
@@ -264,7 +245,6 @@ try {
         scope = $Scope
         projectRoot = $resolvedProjectRoot
         includeClaude = [bool]$IncludeClaude
-        includeCompat = [bool]$IncludeCompat
         targetRoots = @($skillsDirs)
         dryRun = [bool]$DryRun
         skillCount = $skills.Count
@@ -275,7 +255,7 @@ try {
     exit 0
 } catch {
     if ($Json) {
-        [ordered]@{ ok = $false; scope = $Scope; dryRun = [bool]$DryRun; includeClaude = [bool]$IncludeClaude; includeCompat = [bool]$IncludeCompat; error = $_.Exception.Message; events = @($events) } | ConvertTo-Json -Depth 6
+        [ordered]@{ ok = $false; scope = $Scope; dryRun = [bool]$DryRun; includeClaude = [bool]$IncludeClaude; error = $_.Exception.Message; events = @($events) } | ConvertTo-Json -Depth 6
     } else {
         Write-Host "[error] $($_.Exception.Message)" -ForegroundColor Red
     }

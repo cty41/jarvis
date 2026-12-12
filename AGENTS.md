@@ -68,15 +68,13 @@ untracked files in this checkout that are unrelated to the skill pack.
 - installer tests, OKF-lite unit tests, and bundled Pester suites pass.
 
 In a checkout where the pack is installed, `scripts/smoke.ps1` should also be
-green — the source of truth always, the links only after installation. Default
-smoke checks the 14 default skills; pass `-IncludeCompat` after a compat
-install.
+green — the source of truth always, the links only after installation. Smoke
+checks all 14 skills.
 
 ## Versioning
 
 Rolling updates; tag releases only when a stable cut is needed. Update
-consumers by pulling this repository and re-running `scripts/install-user.ps1`
-(add `-IncludeCompat` if aliases were previously opted in).
+consumers by pulling this repository and re-running `scripts/install-user.ps1`.
 
 ## Attribution
 
