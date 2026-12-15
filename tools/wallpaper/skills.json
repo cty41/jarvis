@@ -1,5 +1,9 @@
 [
   {
+    "name": "answer-to-pdf",
+    "trigger": "要把上一条回答原样导出成 PDF 时"
+  },
+  {
     "name": "brainstorming",
     "trigger": "想法还模糊，想先聊清楚再动手时"
   },
