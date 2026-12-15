@@ -8,11 +8,19 @@ HAS_PILLOW = wallpaper.Image is not None
 
 
 class LoadSkillsTests(unittest.TestCase):
-    def test_default_file_lists_six_skills_in_order(self):
+    def test_default_file_lists_seven_skills_in_order(self):
         entries = wallpaper.load_skills()
         self.assertEqual(
             [entry["name"] for entry in entries],
-            ["brainstorming", "deep-research", "eli5", "plan-plain", "session-handoff", "skill-writing"],
+            [
+                "answer-to-pdf",
+                "brainstorming",
+                "deep-research",
+                "eli5",
+                "plan-plain",
+                "session-handoff",
+                "skill-writing",
+            ],
         )
 
     def test_every_entry_has_a_trigger(self):
