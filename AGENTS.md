@@ -49,8 +49,10 @@ untracked files in this checkout that are unrelated to the skill pack.
    scripts inside the skill's own directory (`<skill>/scripts/` or a bundled
    kit), referenced relative to the skill. Judgment stays in `SKILL.md`. Every
    bundled script ships with tests that `scripts/validate.ps1` runs.
-   `knowledge-maintenance` is the exception that uses repo-root
-   `tools/okf-lite/`; install or copy that closure with the skill.
+   `knowledge-maintenance` uses repo-root
+   `tools/okf-lite/`; install or copy that closure with the skill. Likewise,
+   `answer-to-pdf` requires the shared `tools/pdf-render/` directory. Run
+   `npm ci` there before full verification.
 7. **Rules are templates.** Portable rules live in `rules/` and are not
    installed; projects copy them into their own `.agents/rules/`. A skill that
    refers to a rule uses a relative path.
@@ -69,7 +71,7 @@ untracked files in this checkout that are unrelated to the skill pack.
 
 In a checkout where the pack is installed, `scripts/smoke.ps1` should also be
 green — the source of truth always, the links only after installation. Smoke
-checks all 14 skills.
+checks all default skills.
 
 ## Versioning
 

@@ -37,6 +37,8 @@ function Test-WindowsLike {
 $nested = Get-ChildItem -Path $repoRoot -Recurse -Filter 'SKILL.md' -File | Where-Object {
     $rel = $_.FullName.Substring($repoRoot.Length + 1) -replace '\\', '/'
     if ($rel.StartsWith('.git/') -or $rel.StartsWith('.worktrees/')) { return $false }
+    # npm-installed Playwright ships its own unrelated SKILL.md files.
+    if ($rel.StartsWith('tools/pdf-render/node_modules/')) { return $false }
     ($rel -split '/').Count -ne 2
 }
 if ($nested) {
@@ -185,6 +187,16 @@ if (Test-Path (Join-Path $wallpaperDir 'test_wallpaper.py')) {
 } else {
     Write-Step 'wallpaper tests not found; skipped'
     $optionalSkips.Add('wallpaper tests missing')
+}
+
+Write-Step 'answer-to-pdf and shared renderer'
+$pdfRoot = Join-Path $repoRoot 'tools/pdf-render'
+if ((Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $pdfRoot 'node_modules/playwright-core'))) {
+    & node --test (Join-Path $pdfRoot 'tests/export.test.mjs')
+    if ($LASTEXITCODE -ne 0) { $failures++ }
+} else {
+    Write-Warning 'PDF tests skipped. Install Node and run npm ci in tools/pdf-render.'
+    $optionalSkips.Add('PDF dependencies missing')
 }
 
 if ($failures -eq 0) {

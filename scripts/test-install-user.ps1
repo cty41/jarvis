@@ -59,12 +59,13 @@ try {
     if (@($install.targetRoots).Count -ne 1) { throw 'Project install must report exactly one target root.' }
     if (-not (Test-Path -LiteralPath (Join-Path $skillsRoot 'grill-me/SKILL.md'))) { throw 'Project agents skill root was not populated.' }
     if (Test-Path -LiteralPath $claudeRoot) { throw 'Project install must not create .claude/skills.' }
-    if ([int]$install.skillCount -ne 14) { throw "Default project install skillCount was $($install.skillCount), expected 14." }
+    $expected = (Get-Content -Raw (Join-Path $PSScriptRoot 'install-skills.json') | ConvertFrom-Json).defaultSkills
+    if ($expected -notcontains 'answer-to-pdf' -or [int]$install.skillCount -ne $expected.Count) { throw 'Default skills incomplete.' }
+    if (-not (Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.mjs'))) { throw 'PDF entry missing.' }
 
     $defaultAgain = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
-    if (-not $defaultAgain.ok -or $defaultAgain.skillCount -ne 14) { throw 'Expected 14 skills after reinstall.' }
+    if (-not $defaultAgain.ok -or $defaultAgain.skillCount -ne $expected.Count) { throw 'Unexpected skill count after reinstall.' }
     $installed = @(Get-ChildItem -LiteralPath $skillsRoot -Force -Name)
-    $expected = (Get-Content -Raw (Join-Path $PSScriptRoot 'install-skills.json') | ConvertFrom-Json).defaultSkills
     if (Compare-Object $expected $installed) { throw 'Installed names differ from the manifest.' }
 
     $outsideLink = Join-Path $skillsRoot 'eli5'

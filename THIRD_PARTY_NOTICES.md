@@ -360,3 +360,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## tools/pdf-render
+
+Runtime dependencies are installed separately from npm. See tools/pdf-render/package-lock.json for exact versions and integrity hashes. markdown-it, KaTeX, @mdit/plugin-katex, @mdit/plugin-tex, @mdit/helper, commander, linkify-it, mdurl, punycode.js and uc.micro use MIT. playwright-core uses Apache-2.0, argparse uses PSF-2.0 and entities uses BSD-2-Clause. See installed packages for license texts and font notices.
+
+Additional renderer dependencies installed locally via npm: Mermaid (MIT), highlight.js (BSD-3-Clause), markdown-it-footnote (MIT). Exact versions and transitive licenses are listed in tools/pdf-render/package-lock.json. License texts remain in the respective installed package directories.

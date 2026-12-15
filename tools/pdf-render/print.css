@@ -1,0 +1,32 @@
+@page { size:A4; margin:18mm 17mm }
+body { margin:0; width:175mm; color:#202328; font:11pt/1.55 "Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; overflow-wrap:anywhere }
+h1,h2,h3,h4,h5,h6 { line-height:1.35; break-after:avoid; margin:1.3em 0 .55em }
+h1 { font-size:1.75em } h2 { font-size:1.45em } h3 { font-size:1.2em }
+body>:first-child { margin-top:0 }
+p,ul,ol,pre,blockquote,table { margin:.6em 0 }
+ul,ol { padding-left:1.65em }
+a { color:#145da0 }
+blockquote { border-left:3px solid #bbc6d1; padding-left:1em; color:#424954 }
+pre,code { font: .94em/1.5 Consolas,monospace; background:#f2f4f6; border-radius:4px }
+pre { padding:.8em; white-space:pre-wrap; overflow-wrap:anywhere }
+pre code { font:inherit }
+table { border-collapse:collapse; width:100%; font-size:.95em }
+td,th { border:1px solid #cbd1d7; padding:.35em .55em; vertical-align:top }
+th { text-align:left; background:#f1f4f7 }
+tr,img { break-inside:avoid }
+img { max-width:100%; max-height:250mm; object-fit:contain }
+hr { border:0; border-top:1px solid #d9dee3 }
+p { orphans:2; widows:2 }
+
+@page landscapeChart { size:A4 landscape; margin:18mm 17mm }
+figure { margin:0; break-inside:avoid; display:flex; justify-content:center; align-items:center }
+figure img { display:block; max-height:none }
+figure.wide { page:landscapeChart; width:261mm; height:171mm; break-before:page; break-after:page }
+pre,code { font-family:Consolas,"Sarasa Mono SC","Microsoft YaHei",monospace; tab-size:4 }
+thead { display:table-header-group }
+.alert { border-color:#2268ab; padding:.2em 1em; background:#f4f8fd }
+.alert.TIP { border-color:#248352 }
+.alert.WARNING,.alert.CAUTION { border-color:#bb5a12 }
+.alert.IMPORTANT { border-color:#7445ac }
+.footnotes { font-size:.9em }
+pre { break-inside:avoid }
