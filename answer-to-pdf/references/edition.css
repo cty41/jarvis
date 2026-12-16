@@ -1,0 +1,24 @@
+.start { break-before:page }
+article>:first-child { margin-top:0 }
+.report article+article { margin-top:2em }
+.booklet { width:123mm; font:12pt/1.53 "STSong","SimSun","Songti SC","Noto Serif CJK SC",serif; color:#192f31 }
+.booklet header { break-after:page }
+.booklet .hills { height:44mm; position:relative; background:radial-gradient(circle at 69% 46%,#ba5235 0 10%,transparent 10.3%),linear-gradient(#faf3e4,#ecddc5); overflow:hidden }
+.hills:before,.hills:after { content:""; position:absolute; inset:0; background:#88a39e; clip-path:polygon(0 56%,10% 48%,14% 50%,24% 29%,30% 37%,33% 35%,48% 57%,54% 53%,66% 70%,83% 47%,89% 52%,100% 40%,100% 100%,0 100%) }
+.hills:after { background:#215258; transform:translateY(22%) scaleX(-1) }
+.booklet h1,.booklet h2 { font-family:"STKaiti","KaiTi","Songti SC",serif; color:#184749 }
+.booklet h1 { margin:7mm 0; font-size:22pt; letter-spacing:.04em }
+.booklet header ol { padding:0; margin:0; list-style:none }
+.booklet header li { padding:2.5mm 0; border-top:.25mm solid #ded6c8 }
+.booklet header span,.booklet h2 span { display:inline-block; margin-right:4mm; color:#aa472c; font:italic 12pt Georgia,serif }
+.booklet h2 { margin:0 0 3mm; padding:0 0 2.6mm; border-bottom:.35mm solid #bc9768; font-size:20pt }
+.booklet h2+p.caption { margin:.3em 0 .75em; color:#955032; font:10pt/1.45 "Microsoft YaHei",sans-serif; break-after:avoid }
+.booklet p { text-align:justify; margin:.56em 0; orphans:2; widows:2 }
+.booklet strong { color:#934327 }
+.booklet .grouped:not(.start) { margin-top:3mm }
+.booklet .grouped h2 { font-size:16pt; margin:0 0 1mm; padding:0; border:0 }
+.booklet .grouped p { margin:.28em 0; line-height:1.43 }
+.booklet .grouped h2+p.caption { margin:0 0 1mm; line-height:1.3 }
+.booklet img,.booklet figure img { max-height:155mm }
+.booklet table { font-size:10pt }
+.booklet blockquote { border-color:#c4a476; color:#385751; font-family:"STKaiti","KaiTi",serif }
