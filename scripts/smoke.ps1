@@ -9,6 +9,9 @@ param(
     [string]$Scope = 'User',
     [string]$ProjectRoot,
     [switch]$IncludeClaude,
+    [switch]$ScopeGuard,
+    [ValidateSet('All','Codex','Cursor','Qoder')]
+    [string]$HostTarget = 'All',
     [switch]$Json
 )
 
@@ -73,6 +76,18 @@ function Get-SkillTargetRoots {
 }
 
 try {
+    if ($ScopeGuard) {
+        $report = & (Join-Path $PSScriptRoot 'install-user.ps1') -ScopeGuard -Status -Scope $Scope -HostTarget $HostTarget -ProjectRoot $ProjectRoot -IncludeClaude:$IncludeClaude -Json
+        $check = $report | ConvertFrom-Json
+        $valid = $check.ok -and $check.linksReady -and ($HostTarget -notin 'All','Codex' -or $check.codexRule -eq 'current')
+        if ($Json) {
+            $check.ok = $valid
+            $check | ConvertTo-Json -Depth 8
+        } else { Write-Host $report }
+        if (-not $valid) { exit 1 }
+        exit 0
+    }
+    if ($PSBoundParameters.ContainsKey('HostTarget')) { throw 'HostTarget requires -ScopeGuard' }
     if ($Scope -eq 'User' -and $ProjectRoot) { throw '-ProjectRoot is only valid with -Scope Project.' }
     if ($Scope -eq 'Project' -and $IncludeClaude) { throw '-IncludeClaude is only valid with -Scope User.' }
     $resolvedProjectRoot = $null

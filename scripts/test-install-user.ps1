@@ -11,11 +11,12 @@ $installer = Join-Path $PSScriptRoot 'install-user.ps1'
 $engine = (Get-Process -Id $PID).Path
 $repoRoot = (Resolve-Path (Split-Path -Parent $PSScriptRoot)).Path
 $isWindowsLike = if ($null -ne $IsWindows) { [bool]$IsWindows } else { $env:OS -eq 'Windows_NT' }
-$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('skills-installer-test-' + [guid]::NewGuid())
+$tempRoot = Join-Path (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName ('skills-installer-test-' + [guid]::NewGuid())
 $projectRoot = Join-Path $tempRoot 'project'
 $outsideRoot = Join-Path $tempRoot 'outside'
 $fakeHome = Join-Path $tempRoot 'home'
 $savedHome = $env:HOME
+$savedCodexHome = $env:CODEX_HOME
 $skillsRoot = $null
 
 function Invoke-InstallerJson {
@@ -28,12 +29,8 @@ function Invoke-InstallerJson {
 function Remove-TestLink {
     param([Parameter(Mandatory)][string]$Path)
     if (-not (Get-ChildItem -LiteralPath (Split-Path -Parent $Path) -Force | Where-Object Name -eq (Split-Path -Leaf $Path))) { return }
-    if ($isWindowsLike) {
-        & cmd.exe /d /c rmdir "`"$Path`"" | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "Failed to remove test junction: $Path" }
-    } else {
-        Remove-Item -LiteralPath $Path -Force
-    }
+    if (-not (Get-Item -LiteralPath $Path -Force).LinkType) { throw "Not a test link: $Path" }
+    Remove-Item -LiteralPath $Path -Force
 }
 
 function New-TestLink {
@@ -156,6 +153,7 @@ try {
     if (-not $userRemoveClaude.ok -or $userRemoveClaude.removedCount -lt 1) { throw 'User Remove -IncludeClaude did not clear Claude links.' }
     if (Test-Path -LiteralPath (Join-Path $userClaude 'grill-me')) { throw 'Claude checkout-owned link was not removed.' }
 
+    . (Join-Path $PSScriptRoot 'test-scope-guard.ps1')
     Write-Host '[test-install-user] PASS' -ForegroundColor Green
     exit 0
 } catch {
@@ -163,6 +161,13 @@ try {
     exit 1
 } finally {
     $env:HOME = $savedHome
+    $env:CODEX_HOME = $savedCodexHome
     if ($skillsRoot -and (Test-Path -LiteralPath $skillsRoot)) { Remove-TestLink (Join-Path $skillsRoot 'eli5') }
-    if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
+    if (Test-Path -LiteralPath $tempRoot) {
+        $folder = Get-Item -LiteralPath $tempRoot -Force
+        $expectedParent = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName
+        if ($folder.LinkType -or $folder.FullName -ne (Join-Path $expectedParent (Split-Path -Leaf $tempRoot)) -or
+            $folder.Name -notmatch '^skills-installer-test-[0-9a-f-]{36}$') { throw 'Unexpected temporary root' }
+        Remove-Item -LiteralPath $folder.FullName -Recurse -Force
+    }
 }

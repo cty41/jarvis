@@ -13,6 +13,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `eli5` | 按读者背景解释复杂内容 | 指令 / 建议 lite |
 | `brainstorming` | 把模糊想法收束为可讨论的设计 | 指令 / 建议 lite |
 | `plan-plain` | 生成、修订或解释计划，默认交付后停止，仅在明确授权后实施 | 指令 / 建议 lite |
+| `scope-guard` | 规划、扩围、审查和阶段回顾时，对照目标与证据判断优先级和停止条件 | 指令 / 可选安装 |
 | `grill-me` | 用户明确要求挑战想法时的入口 | 指令 / 建议 lite |
 | `grilling` | 按决策依赖追问假设和风险 | 指令 / 建议 lite |
 | `deep-research` | 拆分并行检索并汇总带引用的调研报告 | 指令 / 按需 |
@@ -58,10 +59,42 @@ pwsh -File scripts/install-user.ps1 -Scope Project -ProjectRoot <project>
 
 安装后可用 `pwsh -File scripts/smoke.ps1 -Scope User` 检查链接。
 
+### 可选安装 Scope Guard
+
+面向 Windows PC 的 Codex 桌面端、Cursor IDE、Qoder IDE。使用 PowerShell 7.2+。macOS 已审查主目录、路径拼接和符号链接逻辑，未实测。Linux 与 CLI Agent 暂缓。只支持用户级安装，不写项目指令，也不分发 `rules/`。
+
+```powershell
+pwsh -File scripts/install-user.ps1 -ScopeGuard -IncludeRules -DryRun
+pwsh -File scripts/install-user.ps1 -ScopeGuard -IncludeRules
+pwsh -File scripts/install-user.ps1 -ScopeGuard -Status -Json
+pwsh -File scripts/smoke.ps1 -ScopeGuard -HostTarget All -Json
+```
+
+默认 `All`，也可用 `-HostTarget Codex`、`Cursor` 或 `Qoder`。单用 `-ScopeGuard` 只装 `scope-guard` 与 `plan-plain`。Codex 与 Cursor 共享 `~/.agents/skills`，Qoder 使用 `~/.qoder/skills`。其他读取共用目录的客户端也可能发现技能或用户指令。现有链接用户更新 Jarvis 后会获得新版 `plan-plain` 的规划前、交付前检查。缺少辅助 Skill 时仍能独立完成计划。
+
+**首次配置与更新**
+
+1. Codex 通过 `-IncludeRules` 在 `CODEX_HOME`（默认 `~/.codex`）的 `AGENTS.md` 中管理独立区块。已装链接时可用 `-RulesOnly` 更新规则。存在有效 `AGENTS.override.md`、标记异常或区块被手改时会停止，先检查提示路径并保留个人内容。
+2. Cursor 打开 Settings → Rules → User Rules，追加[短规则全文](scripts/user-instructions/scope-guard.md)。Qoder IDE 打开 Settings → Rules，新建名为 Jarvis Scope Guard 的 User Rule，粘贴相同内容并选择 Always Apply。安装器只提示 `manual-required`，不会读写 IDE 设置。
+3. 更新同一份 Jarvis 后重新加载宿主或开启新会话。只有短规则本身变更时，才需重新运行 `-RulesOnly` 并手工替换两端短文本。遇到同名技能先核实实际加载来源。
+
+**卸载** 先用 `pwsh -File scripts/install-user.ps1 -ScopeGuard -Remove -DryRun` 预览，再去掉 `-DryRun` 执行。加 `-RulesOnly` 保留链接。两个 IDE 手工移除上述短文本。保留 `~/.jarvis/scope-guard.json` 供安装器核对归属。仅最后一个使用者退出后才清理本功能创建的链接。预装链接会保留，记录丢失、损坏或目标变化时按提示检查路径，避免直接删除共享目录。
+
+**行为验收** 安装检查只能确认磁盘状态。分别在三个桌面宿主的新会话记录版本、提示词、加载证据与回答。未展示加载记录时单列“加载未证实”。
+
+| 示例输入或操作 | 预期 |
+| --- | --- |
+| 用 scope-guard 评估是否继续补边界测试 | 说明证据、机会成本和停止条件 |
+| 专项验收已过，但发布被另一项故障阻塞，下一步做什么？ | 比较全局收益，优先定位阻塞 |
+| 用 plan-plain 为已复现的数据丢失制订计划 | 保留必要验证，排除无关改造，交付后停止 |
+| 审查发现历史小问题和本轮可复现故障 | 区分来源与影响，保留修复授权边界 |
+| 要求深入研究，随后只要求解释一句话 | 尊重研究深度，简单任务简答 |
+| 更新隔离副本中的技能并重载 | 保留短规则，读取更新内容 |
+
 ### 其他平台
 
 - **ChatGPT 原生 Skills：** 符合资格的 Business / Enterprise / Edu / Healthcare 工作区可通过官方 Skills 界面上传或管理技能。这与 Codex 本地目录安装不是同一入口，也不能据此访问你的本机笔记库。上传前只打包需要的技能及其完整依赖，不要带入私人文件。
-- **Qoder IDE / CLI：** 官方文档使用 `~/.qoder/skills` 与项目级 `.qoder/skills`。当前安装器没有 Qoder 目标；可先手工导入完整技能目录，并用无写入样例验证。IDE 与 CLI 对同名技能的优先级说明并不一致，首发请避免同名双装。
+- **Qoder IDE** 仅上述可选安装提供用户级链接，默认安装清单不写入 Qoder。
 - **仅指令降级：** 如果宿主不能加载多文件技能，可以把单个 `SKILL.md` 作为说明使用，但脚本、kit 和 references 不会自动可用，也不能声称文件已写入本地。
 
 官方说明（请以正文为准，本仓库未对所有平台做实测）：

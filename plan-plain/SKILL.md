@@ -65,6 +65,10 @@ description: "Use when generating, refining, saving, or explaining a development
 
 用户未答的点：可做合理假设，但必须在计划中单独列出 **Assumptions**，不得隐含。
 
+### 规划前检查
+
+生成或修订计划时，按名称查找并应用 `scope-guard` 的规划规则，同轮已加载则复用。对照已确认的目标、权限、必要依赖和延期决定。只解释已有计划或补人话版时跳过。若宿主无法加载该技能，自行检查目标、额外工作和停止条件，按原流程继续。不要重复提问或改变用户已选定的目标。
+
 ### Step 2: 写出可执行计划骨架
 
 正文至少包含（聊天内计划可无 Summary；落盘计划在 Step 3 补 Summary）：
@@ -105,6 +109,10 @@ description: "Use when generating, refining, saving, or explaining a development
 4. **禁止占位符**：TBD、TODO、「完成实现」、「添加适当错误处理」、「类似 Task N」— 全部算计划失败。
 
 信息较多时可加 Phases、Risks & Open Questions。
+
+### 交付或落盘前检查
+
+复用规划前的范围判断，逐项核对任务的必要性、验收和停止条件。保留必要验证，将未授权的顺手优化移出执行范围。只有发现实质偏移时才解释取舍，不增加固定章节或新的审批步骤。
 
 ### Step 3: 落盘（仅 decision-complete）
 

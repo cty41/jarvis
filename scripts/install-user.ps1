@@ -16,6 +16,11 @@
     known manifest names whose exact target matches this checkout; no broad prune.
     It removes those recognized links
     in the selected roots (include -IncludeClaude to remove Claude-root links).
+
+    -ScopeGuard selects an independent user package for desktop hosts.
+    -HostTarget selects All, Codex, Cursor or Qoder. Use -IncludeRules for
+    Codex instructions and manual IDE guidance, -RulesOnly to keep links,
+    or -Status for read-only inspection. See README for shared roots.
 #>
 [CmdletBinding()]
 param(
@@ -23,6 +28,12 @@ param(
     [string]$Scope = 'User',
     [string]$ProjectRoot,
     [switch]$IncludeClaude,
+    [switch]$ScopeGuard,
+    [ValidateSet('All','Codex','Cursor','Qoder')]
+    [string]$HostTarget = 'All',
+    [switch]$IncludeRules,
+    [switch]$RulesOnly,
+    [switch]$Status,
     [switch]$Remove,
     [switch]$DryRun,
     [switch]$Json
@@ -83,12 +94,8 @@ function Add-Event {
 function Remove-SkillLink {
     param([Parameter(Mandatory)][string]$Path)
     if ($DryRun) { return }
-    if (Test-WindowsLike) {
-        & cmd.exe /d /c rmdir "`"$Path`""
-        if ($LASTEXITCODE -ne 0) { throw "Failed to remove junction: $Path" }
-    } else {
-        Remove-Item -LiteralPath $Path -Force
-    }
+    if (-not (Get-Item -LiteralPath $Path -Force).LinkType) { throw "Refusing non-link: $Path" }
+    Remove-Item -LiteralPath $Path -Force
 }
 
 function Find-ProjectRoot {
@@ -152,7 +159,16 @@ try {
 
     $manifest = Get-InstallManifest
     $knownPackSkills = @($manifest.defaultSkills)
+    . (Join-Path $PSScriptRoot 'scope-guard-install.ps1')
+    if ($ScopeGuard) {
+        if ($Scope -ne 'User' -or $ProjectRoot -or $IncludeClaude) { throw 'Scope Guard requires user scope without IncludeClaude or ProjectRoot.' }
+        if (($Status -and ($Remove -or $DryRun -or $RulesOnly -or $IncludeRules)) -or ($RulesOnly -and $IncludeRules)) { throw 'Incompatible Scope Guard options.' }
+        Invoke-GuardInstall
+        exit 0
+    }
+    if ($Status -or $IncludeRules -or $RulesOnly -or $PSBoundParameters.ContainsKey('HostTarget')) { throw 'Specify -ScopeGuard for these options.' }
     foreach ($root in $skillsDirs) { Assert-UnlinkedAncestors $root }
+    $sharedPlan = if ($Scope -eq 'User') { Sync-DefaultPlanUsage }
     if ($Remove) {
         foreach ($skillsDir in $skillsDirs) {
             if (Test-Path -LiteralPath $skillsDir) {
@@ -163,7 +179,9 @@ try {
                     }
                     $rawTarget = ($_.Target -join '')
                     $target = Get-NormalizedPath $rawTarget (Split-Path -Parent $_.FullName)
-                    if (Test-OwnedSkillLink -Name $_.Name -Target $target) {
+                    if ($sharedPlan -and $_.FullName -eq $sharedPlan) {
+                        Add-Event 'keep' $_.Name $_.FullName $target 'in use by Scope Guard' $skillsDir
+                    } elseif (Test-OwnedSkillLink -Name $_.Name -Target $target) {
                         Add-Event 'remove' $_.Name $_.FullName $target 'checkout-owned link' $skillsDir
                         Remove-SkillLink $_.FullName
                     } else {

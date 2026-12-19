@@ -1,4 +1,5 @@
 {
+  "scopeGuardSkills": ["scope-guard", "plan-plain"],
   "defaultSkills": [
     "answer-to-pdf",
     "audio-transcribe",
