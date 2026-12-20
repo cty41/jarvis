@@ -20,6 +20,10 @@
     "trigger": "要一份能执行、看得懂的计划，或把计划讲成人话时"
   },
   {
+    "name": "scope-guard",
+    "trigger": "想判断要不要扩范围、何时审查或提交时"
+  },
+  {
     "name": "session-handoff",
     "trigger": "会话要结束、上下文快满、要换工具时"
   },

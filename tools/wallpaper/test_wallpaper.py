@@ -8,7 +8,7 @@ HAS_PILLOW = wallpaper.Image is not None
 
 
 class LoadSkillsTests(unittest.TestCase):
-    def test_default_file_lists_seven_skills_in_order(self):
+    def test_default_file_lists_eight_skills_in_order(self):
         entries = wallpaper.load_skills()
         self.assertEqual(
             [entry["name"] for entry in entries],
@@ -18,6 +18,7 @@ class LoadSkillsTests(unittest.TestCase):
                 "deep-research",
                 "eli5",
                 "plan-plain",
+                "scope-guard",
                 "session-handoff",
                 "skill-writing",
             ],
