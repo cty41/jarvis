@@ -13,10 +13,10 @@ authored from your own context. It is state and reasons, never a transcript.
 
 | Item | Rule |
 |---|---|
-| Default path | `./handoff/YYMMDD-handoff.md`; create the directory if missing. Never write a dated file to the project root. |
-| User path | A path the user names always wins, including repo-root `HANDOFF.md`. |
-| Existing file | Overwrite, never append — unless the user explicitly asks to append. |
-| Date and timestamp | From the host clock: `Get-Date -Format yyMMdd` (PowerShell) or `date +%y%m%d` (POSIX). Never infer them. |
+| Default path | `./handoff/<summary>-YYYYMMDD-HHmmss.md`. Create a new file for each handoff. |
+| User path | Honor an explicit filename, including repo-root `HANDOFF.md`. Overwrite that file unless asked to append. |
+| Collision | Never overwrite a generated name. Retry with a fresh timestamp in the next second. |
+| Clock | Use the host's local time for the filename and the same instant with an ISO 8601 offset for the marker. |
 | File head | `# HANDOFF`, then one machine-readable marker line, then the five sections. Nothing between the marker and `## Decisions`. |
 | Sections | `## Decisions`, `## Live state`, `## In flight`, `## Landmines`, `## Next action` — fixed order, bare headings, always all five. |
 | Density | About 5% of the transcript; in practice 40–120 lines. |
@@ -61,15 +61,25 @@ code wins, and the handoff must say so.**
 
 ### Step 2: Resolve the output path and the clock
 
-Default to `./handoff/YYMMDD-handoff.md`. Take the date and the ISO 8601
-timestamp from the host clock and use them verbatim. A user-named path wins.
-If a file for today already exists, overwrite it unless the user asked to
-append. If the host has no shell, use the date you already know from the
-session and say in your reply where it came from.
+Use `./handoff/` unless the user specifies a directory. Create it if missing.
+An explicit filename wins. Otherwise generate `<summary>-YYYYMMDD-HHmmss.md`,
+for example `登录模块重构-20261221-142310.md`.
+
+Summarize the session's main work in the user's language. Aim for 6–20
+characters in Chinese or a few words in other languages. Keep only letters
+and digits, replacing runs of other characters with a single hyphen. Trim
+outer hyphens. Use `handoff` if no safe summary remains.
+
+Read the host clock once, e.g. `$now = Get-Date` in PowerShell. Use
+`$now.ToString('yyyyMMdd-HHmmss')` for the filename and `$now.ToString('o')`
+for the marker. On POSIX, derive both from `date '+%Y-%m-%dT%H:%M:%S%z'`,
+inserting the colon in the UTC offset. If no clock is available, report
+the missing timestamp instead of inventing one.
 
 ### Step 3: Scan for sensitive content before writing
 
-Look for tokens, API keys, passwords, connection strings, bearer or JWT values,
+Check the generated summary as well as the body. Rephrase sensitive summaries
+in generic terms before writing. Look for tokens, API keys, passwords, connection strings, bearer or JWT values,
 private repository URLs, personal identity data (a real name bound to an
 account, email, phone, ID number, address), machine usernames, and absolute home
 directory paths.
@@ -118,8 +128,10 @@ value, a location, or a trap, delete it.
 
 ### Step 5: Write the file
 
-Write once, overwriting. Do not append, do not create a second file, do not
-touch any other file.
+For generated names, use exclusive creation. If the name is taken, wait for
+the next second, refresh both timestamps and retry. Preserve every prior file.
+For an explicit filename, overwrite unless the user asked to append.
+Write only the requested handoff.
 
 ### Step 6: Read it back and verify
 
@@ -135,7 +147,7 @@ file you have not read back.
 ### Step 7: Report
 
 Report the absolute path, that all five sections were written, how many values
-were redacted, whether an existing dated file was overwritten, and anything you
+were redacted, whether the file was created, overwritten or appended to, and anything you
 could not verify.
 
 ## Anti-patterns
@@ -152,8 +164,8 @@ could not verify.
 | Letting the document override the code | State that the code wins | Code is the source of truth |
 | Writing a token, key, or identity value | `[REDACTED:kind]` plus a Landmines bullet | Disclosure is irreversible |
 | Pasting 200 lines of log | Cite the path and line range | The transcript is being retired |
-| Appending today's notes to yesterday's handoff | Overwrite | The handoff is current state, not a log |
-| Writing the dated file to the project root | Write into `./handoff/` | Keeps the root clean |
+| Reusing today's handoff | Create a fresh timestamped file | Preserve earlier sessions |
+| Writing to the project root by default | Write into `./handoff/` | Keeps the root clean |
 | Inferring today's date | Read the host clock | A wrong date silently breaks ordering |
 | Recapping the conversation for the user | Write for the next agent | The reader is not in this session |
 | Leaving out "do not do X" | Put it in Landmines | Silence reads as permission |
@@ -164,7 +176,7 @@ could not verify.
 ## Checklist
 
 - [ ] This is a session boundary, not a plan, acceptance ledger, memo, or transcript archive
-- [ ] Path resolved; the dated file is not in the project root
+- [ ] Path uses a safe summary and timestamp or the user's explicit filename
 - [ ] Date and timestamp came from the host clock
 - [ ] File starts with `# HANDOFF` and the marker line
 - [ ] All five headings present, bare, and in order; empty sections keep their heading
@@ -177,7 +189,7 @@ could not verify.
 - [ ] No large pasted logs
 - [ ] Key paths, commands, and module names were verified
 - [ ] Length is about 5% of the transcript, with no chronological narrative
-- [ ] Same-day file was overwritten, not appended (unless asked), and the reply says so
+- [ ] Generated names created a new file without changing earlier handoffs
 - [ ] File was read back: marker, five headings, redaction record all confirmed
 - [ ] Nothing was committed, pushed, deleted, moved, or added to `.gitignore`
 - [ ] Reply gives the absolute path, the redaction count, and anything unverified

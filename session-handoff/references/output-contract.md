@@ -129,8 +129,10 @@ value, a location, or a trap. If not, the line should not be there.
 ## Location and interop
 
 The upstream RFC defaults to `HANDOFF.md` at the repo root, or `.agent/HANDOFF.md`
-to keep the root clean. Jarvis defaults to `./handoff/YYMMDD-handoff.md` so
-successive sessions do not silently overwrite each other across days.
+to keep the root clean. Jarvis creates a new `./handoff/<summary>-YYYYMMDD-HHmmss.md`
+for each handoff. The summary describes the main work and the local timestamp
+matches the marker to the second. On collision, refresh both timestamps in
+the next second and retry without overwriting.
 
-Both conventions overwrite rather than append. Write a repo-root `HANDOFF.md`
-only when the user explicitly asks for it.
+An explicit filename such as repo-root `HANDOFF.md` takes precedence.
+Overwrite that file unless the user explicitly requests appending.

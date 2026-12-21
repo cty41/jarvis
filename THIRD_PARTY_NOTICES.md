@@ -322,8 +322,8 @@ compared against
   headings and their order; empty sections keep their heading; decisions carry
   reasons and rejected alternatives; state is positions and values, never a
   transcript; in-flight items carry a physical next action; roughly 5% of a
-  transcript, overwritten rather than appended.
-- Changed: the default location is `./handoff/YYMMDD-handoff.md` rather than a
+  transcript.
+- Changed: each handoff defaults to a new `./handoff/<summary>-YYYYMMDD-HHmmss.md` instead of a
   single repo-root `HANDOFF.md`; headings use the bare form named by the RFC's
   contract clause rather than the parenthetical form shown in its example; the
   sensitive-content scan and the `[REDACTED:kind]` placeholders are Jarvis
