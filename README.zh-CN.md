@@ -8,11 +8,12 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 15 个有效技能。
+默认安装 16 个有效技能。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
 | `eli5` | 按读者背景解释复杂内容 | 指令 / 建议 lite |
+| `eval-capture` | 从指定纠正或摘录提炼脱敏的行为回归案例 | 指令 |
 | `brainstorming` | 把模糊想法收束为可讨论的设计 | 指令 / 建议 lite |
 | `plan-plain` | 生成、修订或解释计划，默认交付后停止，仅在明确授权后实施 | 指令 / 建议 lite |
 | `scope-guard` | 对照目标与证据判断优先级和停止条件，在开发阶段交界处提醒局部审查或本地提交 | 指令 / 可选安装 |
@@ -29,9 +30,13 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `answer-to-pdf` | 按主题命名单条回答，跳过 PDF 回执，支持 Mermaid | [本地 PDF 工具](tools/pdf-render/README.md) |
 | `audio-transcribe` | 本地录音转写，必要时再翻译 | 本地工具 / 按需 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 15 个有效技能，而不是只装这 5 项。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 16 个有效技能，而不是只装这 5 项。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
+
+### 提炼行为回归案例
+
+默认安装的 `eval-capture` 无需运行依赖。可以说“把刚才的纠正变成回归案例”或“从这两段对话中提炼案例”。只回顾指定且可访问的材料。可选的 Scope Guard 已生效时，可能在重要纠正解决后建议一次，不后台监听，也不保证触发。默认只在对话中交付草案，明确授权保存到指定位置后才写入。私有案例只放私有位置。拉取更新后重新运行默认安装命令以新增链接，或复制该技能目录，再开新会话。单装 Scope Guard 不包含此技能。
 
 ## 按需准备环境
 
@@ -61,7 +66,7 @@ pwsh -File scripts/setup.ps1 -Group pdf
 在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认只写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
 
 ```powershell
-# 预览默认 15 项（不改文件）
+# 预览默认 16 项（不改文件）
 pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
 
 # 安装到 ~/.agents/skills

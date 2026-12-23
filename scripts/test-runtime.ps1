@@ -30,7 +30,11 @@ try {
     }
     $env:PATH = $PSHOME
     $report = & "$fixture/scripts/doctor.ps1" -ProjectRoot "$fixture/project" -Json | ConvertFrom-Json
-    if ($report.Count -ne 16 -or ($report | Where-Object functional -ne 'untested')) { throw 'Invalid state report' }
+    $manifest = Get-Content -Raw "$fixture/scripts/install-skills.json" | ConvertFrom-Json
+    $expected = @($manifest.defaultSkills + $manifest.scopeGuardSkills | Sort-Object -Unique)
+    if ($manifest.defaultSkills -notcontains 'eval-capture' -or
+        (Compare-Object $expected $report.skill) -or
+        ($report | Where-Object functional -ne 'untested')) { throw 'Invalid state report' }
     foreach ($key in 'memo-inbox','audio-transcribe','knowledge-maintenance') {
         if (($report | Where-Object skill -eq $key).runtime -notmatch 'install uv') { throw "Missing uv ignored for $key" }
     }

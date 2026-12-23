@@ -15,7 +15,7 @@ pwsh -File scripts/smoke.ps1
 pwsh -File scripts/doctor.ps1 -Json
 ```
 
-The default installation links 15 skills under ~/.agents/skills. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
+The default installation links 16 skills under ~/.agents/skills. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
 
 - Add `-IncludeClaude` for ~/.claude/skills in user scope. Hosts scanning both roots may see duplicates.
 - Use `-Scope Project -ProjectRoot <project>` for project links. Pass the same scope to smoke and `-ProjectRoot <project>` to doctor.
@@ -37,6 +37,17 @@ The default installation links 15 skills under ~/.agents/skills. No Python or pa
 | life-knowledge | Local knowledge vault | Bundled PowerShell kit and an explicit vault path or profile |
 | answer-to-pdf | Local originals, reports and booklets | pdf, Chromium/Edge/Chrome and appropriate fonts |
 | audio-transcribe | Local recordings | audio, FFmpeg and a cached Whisper model |
+
+### Capture a regression case
+
+`eval-capture` is included by default, with no runtime dependencies. Ask
+“Turn that correction into an eval” or “Extract cases from these two excerpts.”
+Only specified, accessible history is considered. Optional Scope Guard can
+offer capture once after an important correction when already active. No
+background monitoring or guaranteed activation. Drafts stay in chat unless
+saving to a specific destination is authorized. Keep private cases private.
+After pulling updates, rerun the default installer for a new link or copy
+the skill directory, then start a fresh session. Scope Guard alone does not install it.
 
 ## Prepare only the groups you need
 

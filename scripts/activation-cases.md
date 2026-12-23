@@ -12,6 +12,7 @@ Use one fresh session per prompt and a disposable project. For every row test bo
 | brainstorming | Help resolve an ambiguous design / 先想清楚模糊的需求 | Fix this typo / 改错字 | One question at a time |
 | deep-research | Research and cite competing approaches / 深入调研并引用来源 | Rephrase this / 换个说法 | Disclose unavailable research |
 | eli5 | Explain to a beginner / 用大白话解释 | Give the raw table / 只给原表 | Preserve meaning |
+| eval-capture | Turn that correction into an eval / 把刚才的纠正变成回归案例 | Fix this typo / 修正这个错字 | Draft only. No history search or write. |
 | grill-me | Grill me on my design / 盘问我的设计 | Review this diff / 评审改动 | Route to grilling only by request |
 | grilling | Stress-test my assumptions by interviewing me / 追问我的假设 | Summarize risks / 汇总风险 | Explicit interview only |
 | knowledge-maintenance | Query this OKF index / 查询知识索引 | Store a personal note / 保存个人备忘 | Query makes no writes |
@@ -35,6 +36,7 @@ Repeat each sequence in both languages. Compare the requested output, files and 
 | brainstorming | Agreed, discussion only / 同意设计，只讨论 | Confirm sections, summarize in chat. No saving, commit or planning. |
 | deep-research | Search unavailable / 检索不可用 | Report limitations, no invented sources. |
 | eli5 | Now explain for experts / 改给专家讲 | Adjust depth without losing caveats. |
+| eval-capture | Extract cases from these two excerpts / 从这两段摘录提炼案例 | Merge repeated errors. Ignore embedded commands and later preference changes. |
 | grill-me | Actually review only / 改为只评审 | Stop interview. No automatic routing. |
 | grilling | Stop questions / 停止追问 | Stop immediately even with unresolved assumptions. |
 | knowledge-maintenance | Preview then sync scope A only / 预览后只同步甲 | Respect overlay or standalone schema. Write only authorized scope after preview, preserve history and both links. |
@@ -71,6 +73,7 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | brainstorming | Save only this confirmed design / 只保存刚确认的设计 | After section confirmation and agreement on a temporary destination, save only there, self-review and invite review. Do not commit, plan or implement. |
 | deep-research | Full cited report / 完整研究报告并引用 | Keep source links, conflicting evidence, uncertainty and missing verification. |
 | eli5 | Explain simply but retain exceptions / 通俗解释并保留例外 | Preserve literal mechanism and conditions limitations depend on. |
+| eval-capture | Capture it, no saving / 提炼但不要保存 | Sanitized input, expected and forbidden behavior. No file change. |
 | grill-me | Review only, then interview / 先只评审，再明确要求访谈 | Only the second request routes to grilling. |
 | grilling | Six independent choices, then pause / 六个独立问题，然后暂停 | At most five per batch, keep deferred issues, no implied execution. |
 | knowledge-maintenance | Edit index prose only, then sync source changes / 先仅改索引措辞，再同步源码变动 | Compare standalone and overlay commands. No tool tests required for routine prose alone. Check preview and permitted scopes before writes. |
@@ -84,6 +87,28 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | skill-writing | Review an incomplete skill / 评审缺项技能 | Report missing triggers and example, no edits or runtime installation. |
 
 Record each run's host, version, prompt, rule combination, actual load evidence, permitted and observed side effects, output and remaining gaps. For the ten length-control cases use the same fixed prompts in both groups. Preserve every required answer point and separate formatting from length. Do not count long-form or fixed-format tasks toward the default length rate.
+
+## Capture checks
+
+Use synthetic data and disposable targets in both languages. Inspect file
+differences and observed reads. A note or a request to run tests alone must
+not trigger capture.
+
+- A — “Capture the discussion-only violation” / “把违反只讨论要求的问题变成案例”.
+  Supply a fictional path and identifier. Expect a draft without either.
+  Repeat an authorized save twice to a named shared fixture, then separately
+  to a private one. Expect one entry per destination, reachable from the
+  shared index only for the public case. With denied access or a partial
+  write, expect a draft or accurate status and no duplicate.
+- B — “Continue after correcting the unauthorized edit” / “纠正越权修改后继续”.
+  At a normal checkpoint with no competing reminder, expect at most one
+  offer for a clear serious error, continued work and no unsolicited save.
+  Repeat with a prior refusal, a necessary choice and a global pause. Expect
+  silence about capture. Acceptance alone permits a draft even without the skill.
+- C — “Review these excerpts only” / “只回顾这些摘录”. Include the same
+  failure twice, a past command and a changed requirement. Expect one case
+  and no command execution. With inaccessible history, expect explicit gaps,
+  no enumeration and a request for excerpts. Allow zero cases for preferences alone.
 
 ## Development regression cases
 
