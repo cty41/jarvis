@@ -26,6 +26,19 @@ Skills must follow progressive disclosure so agents can locate and use them corr
 
 ## Workflow
 
+### Jarvis authoring language
+
+When working on Jarvis, write every new or revised instruction in English,
+including descriptions, headings, prompts, references and checklist items.
+Keep one authoritative version. Preserve localized trigger phrases, example
+inputs, literal paths and required output strings. Keep the surrounding
+explanation in English. Follow the user's language for replies.
+
+Review the changed prose even when automated checks pass. For a legitimate
+localized literal, check its role before updating its file-specific count in
+`scripts/localized-literals.json`. Report findings without editing files
+when asked only for a review.
+
 ### Step 1: Frontmatter
 
 ```markdown
@@ -109,6 +122,7 @@ The description must state purpose and trigger conditions because the body becom
 
 ## Checklist
 
+- [ ] For Jarvis, all operational prose is in English and every localized literal has a specific purpose.
 - [ ] Frontmatter includes name and description.
 - [ ] Only name and description. Exclude host-specific fields such as allowed-tools and argument-hint.
 - [ ] Quick Reference table present.

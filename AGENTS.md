@@ -70,6 +70,18 @@ installation cost, supported platforms and maintenance implications.
    for identifiers, CLI flags, configuration keys, machine values, diagnostics
    and test names. Comments and human documentation may be multilingual.
    Keep translated README files aligned on requirements and limitations.
+   For every new or edited Jarvis skill, write all agent-facing prose in
+   English, even when the request or expected reply is in another language.
+   This includes frontmatter descriptions, headings, procedures, constraints,
+   checklists, prompts and loaded references. Never add a parallel translation
+   or hide instructions in examples, quotes or code blocks. Preserve literal
+   triggers, user data, examples, paths and required output labels in their
+   original language. Review every changed instruction for English before
+   delivery. For legitimate new localized literals, review their purpose and
+   update only the corresponding entries in
+   `skill-writing/scripts/localized-literals.json`. Never refresh the entire
+   inventory to silence a failure. The automated check detects changes to
+   non-Latin text in skill Markdown, not the language or intent of prose.
 2. **Follow the user's language.** Respect explicit output preferences and
    preserve source language, meaning, names and formatting unless asked to
    change them. Use UTF-8 and Unicode throughout. Allow localized triggers,

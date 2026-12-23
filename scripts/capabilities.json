@@ -79,6 +79,12 @@
       "git"
     ]
   },
+  "skill-writing": {
+    "requires": [],
+    "tests": [
+      "skill-writing/scripts/test_authoring_language.py"
+    ]
+  },
   "grill-me": {
     "requires": [
       "grilling/SKILL.md"
