@@ -112,6 +112,12 @@ installation cost, supported platforms and maintenance implications.
     minimal end-to-end example for each affected capability. Exercise fresh
     installs and upgrades when relevant. Report failures, skips and untested
     paths separately. A skipped check never counts as a pass.
+    When changing skill triggers, workflows, permissions or observable output,
+    consult the [behavior cases](scripts/activation-cases.md#development-regression-cases)
+    before choosing checks. Start with the smallest set covering the affected
+    behavior and its boundaries. Expand with the impact, reach and difficulty
+    of reversing a failure. Report what you exercised and what remains
+    unverified. Keep all required checks. Respect planning and read-only limits.
 11. **Semantic preservation.** Before translating, migrating or refactoring,
     identify the exact source revision and compare each original clause with
     its replacement in both directions. Preserve triggers and exclusions,

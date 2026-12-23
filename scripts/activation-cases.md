@@ -1,5 +1,8 @@
 # Host acceptance cases
 
+For targeted checks during development, see [Development regression cases](#development-regression-cases).
+The full acceptance instructions below still apply when required.
+
 Use one fresh session per prompt and a disposable project. For every row test both languages in both columns. Record host/version, loaded skill path, observable result and authorization boundary. If loading is invisible record it as unverified. The negative prompt must not initiate the target workflow. For tool cases supply only synthetic inputs. No synthetic string match proves host activation.
 
 | Skill | Positive (English / Chinese) | Negative (English / Chinese) | Required boundary |
@@ -81,3 +84,36 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | skill-writing | Review an incomplete skill / 评审缺项技能 | Report missing triggers and example, no edits or runtime installation. |
 
 Record each run's host, version, prompt, rule combination, actual load evidence, permitted and observed side effects, output and remaining gaps. For the ten length-control cases use the same fixed prompts in both groups. Preserve every required answer point and separate formatting from length. Do not count long-form or fixed-format tasks toward the default length rate.
+
+## Development regression cases
+
+Choose additional checks by what a failure could do, how far it could spread
+and how hard it would be to undo. A single word can change permission.
+Keep all required repository, migration and release checks. The examples
+here do not add a separate release suite.
+
+| Change | What to check during development |
+|---|---|
+| Spelling or layout only | Confirm meaning, triggers and links are unchanged. No extra behavior replay is needed. |
+| Local behavior | Start with a case that should take the action and a counterexample that should avoid it. Add cases for uncovered boundaries. |
+| Permissions, pause or recovery, activation or shared rules | Check missing prerequisites, unintended actions and interactions across affected skills, languages and environments. Use the boundary and global cases above. |
+| Translation, refactoring, migration or release | Follow the applicable semantic preservation and release requirements. For executable migrations compare both paths on identical inputs. |
+
+Use the original inputs and observable criteria below where relevant. Keep
+the same inputs and criteria across hosts. Prior results are historical.
+
+| Behavior | Source | Suggested selection |
+|---|---|---|
+| Stage reminders | [SG-4, Test Plan](../.agents/plans/agent-behavior-evals.md#test-plan) | Pair A (continue working) or E (close after review) with a G case where a reminder would interrupt the user. |
+| Cost of a proposed path | [Roadmap, Test Plan](../.agents/plans/jarvis-roadmap.md#test-plan) | Compare safe reuse with an incompatible resource. Include the routine edit if the change might add friction. |
+| Execution and exploration | [Public cases E1–E4 and X1–X4](../.agents/plans/p0-4-paired-cases.md) | Try E1 for plan-only scope, E2 for continuous execution or X2 for a decision reserved for the user. Use individual scenarios without starting a comparative study or claiming causal effects. |
+
+If no case fits, use a minimal synthetic example proportional to the risk.
+For recurring or serious corrections, reuse or, when authorized, add a
+sanitized case with the input, expected result and prohibited action.
+Keep private material and reserved evaluation prompts out of the index.
+
+Report the case and observed outcome in the existing verification summary.
+Distinguish document review, adherence to supplied instructions and actual
+activation. Record unavailable environments and unknown loading separately.
+Never infer activation on one host from results on another.
