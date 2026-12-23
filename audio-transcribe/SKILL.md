@@ -5,7 +5,7 @@ description: "Use when the user asks to transcribe or translate a local audio re
 
 # Audio Transcribe
 
-Turn a local audio recording into a proofread transcript plus a coherent full-text translation, using a bundled offline script.
+Turn a local audio recording into a proofread transcript and, on request, a full translation, using a bundled offline script.
 
 ## Quick Reference
 
@@ -14,7 +14,7 @@ Turn a local audio recording into a proofread transcript plus a coherent full-te
 | Audio path given | Run the bundled script, then proofread |
 | Language stated by the user | Pass `--language <code>` |
 | Long recording or slow machine | Default `medium`; offer `small` for speed, `large-v3` for accuracy |
-| Translation requested or implied | Full-text translation following the original paragraphs |
+| Translation requested | Full-text translation following the original paragraphs |
 | Side-by-side table | Only when the user explicitly asks |
 | Saving | Only when asked; confirm the path first |
 
@@ -32,10 +32,10 @@ Do not trigger for live dictation or for audio the user has not provided as a lo
 Requires `uv` and `ffmpeg` on PATH. Run from any directory:
 
 ```powershell
-uv run --quiet <this-skill-dir>/scripts/transcribe.py "<audio path>" [--language en] [--model small|medium|large-v3]
+pwsh -File <checkout>/scripts/run.ps1 audio audio-transcribe/scripts/transcribe.py "<audio path>" [--language en] [--model small|medium|large-v3]
 ```
 
-The script prints JSON `{language, duration, segments:[{start,end,text}]}` to stdout. The first run downloads the model (medium is about 1.5 GB); warn the user that it can take several minutes. On failure, report the script's stderr; if `uv` or `ffmpeg` is missing, tell the user which one to install.
+The script prints JSON `{language, duration, segments:[{start,end,text}]}` to stdout. Prepare with scripts/setup.ps1 -Group audio. Models are offline by default. Explain download size (medium about 1.5 GB) and network use before passing --download-model with explicit consent. On failure, report the script's stderr; if `uv` or `ffmpeg` is missing, tell the user which one to install.
 
 ### Step 2: Proofread
 
@@ -45,7 +45,7 @@ The script prints JSON `{language, duration, segments:[{start,end,text}]}` to st
 
 ### Step 3: Translate and present
 
-Unless the user asks otherwise, translate into Chinese (or into English when the source is Chinese) and present:
+For transcription alone return the original only. Translate only when requested, using the requested target language. If translation is requested without a target, translate to Chinese or to English for Chinese sources. For bilingual output present:
 
 1. the proofread original text;
 2. a coherent full-text translation that follows the original paragraphs, rendering `[guess]` content naturally;
@@ -68,5 +68,5 @@ Save as Markdown only when the user asks. Confirm the target path; never write n
 
 - [ ] Script ran and returned JSON, or its error was reported
 - [ ] Transcript keeps original wording with uncertain parts marked
-- [ ] Full-text translation provided in the requested language
+- [ ] Full-text translation provided only if requested, in the requested language
 - [ ] Files written only after the user asked and confirmed the path

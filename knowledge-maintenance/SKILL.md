@@ -5,99 +5,198 @@ description: "Use when querying, ingesting, superseding, or linting a project kn
 
 # Knowledge Maintenance (OKF-lite)
 
-维护 `.agents/knowledge/` 的知识索引 bundle，使其能导航到当前设计、活跃计划、代码和测试。
+Maintain the .agents/knowledge/ OKF-lite bundle to navigate current designs, active plans, code and tests.
 
 ## Quick Reference
 
-| 操作 | 入口 |
+| Action | Entry |
 |---|---|
-| 查询 | `.agents/knowledge/index.md`（从根索引渐进读取） |
-| 影响检测 | `python <skills-checkout>/tools/okf-lite/catalog_impact.py --repo-root <project> [--bundle <project>/.agents/knowledge] report --worktree` |
-| 同步 scope（先 preview，确认后再加 `--write`） | `python <skills-checkout>/tools/okf-lite/catalog_impact.py --repo-root <project> [--bundle <project>/.agents/knowledge] sync --worktree --scope <scope>` |
-| 校验 | `python <skills-checkout>/tools/okf-lite/validate_bundle.py --repo-root <project>` |
-| 工具测试 | `python -m unittest discover <skills-checkout>/tools/okf-lite -p "test_*.py"` |
+| Query | .agents/knowledge/index.md, reading progressively from the root |
+| Impact | pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <bundle> report --worktree |
+| Sync scope (preview before authorized --write) | pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <bundle> sync --worktree --scope <scope> |
+| Validate | pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/validate_bundle.py --repo-root <project> --bundle <bundle> |
+| Tool tests | Use the managed dev interpreter in the Lint example below when tests apply. |
 
-## 工具定位（OKF 工具链）
+## Locating OKF tools
 
-- OKF 工具**不在项目仓库内**：默认使用全局 skills 仓 checkout 的 `tools/okf-lite/`（`<skills-checkout>` 即该仓的本地路径）。不要假设项目里有 `tools/okf-lite/`。
-- bundle 根目录始终显式指定：`--repo-root <project>` + `--bundle <project>/.agents/knowledge`（或 `OKF_BUNDLE` 环境变量），避免在错误目录执行。
-- **项目 overlay 优先**：若项目在自身 `AGENTS.md` 中映射了 OKF 命令（如 tactics 的 `Tools/okf/*`），或提供 `<project>/.agents/rules/knowledge-maintenance.md`，先读它；工具链与命令、frontmatter 契约、scope 词汇和禁止事项都以 overlay 为准，忽略本章默认路径。
+- Default to tools/okf-lite/ under the global skills checkout (<skills-checkout>), with its base environment prepared. Never assume it exists in the target project.
+- Always specify --repo-root <project> and --bundle <project>/.agents/knowledge (or OKF_BUNDLE). Avoid running against the wrong directory.
+- **Project overlays take priority.** Read project AGENTS.md command mappings (such as Tools/okf/*) and .agents/rules/knowledge-maintenance.md first. Follow their tooling, commands, frontmatter contracts, scope vocabulary and prohibitions instead of default paths.
 
 ## When to use
 
-- 查询或更新跨系统当前状态。
-- 代码、资产、测试或权威文档变化后同步受影响 scope。
-- 摄取外部资料、替代旧概念、修复 index/frontmatter/link。
-- 清理文档与计划时维护可发现性和历史关系。
+- Query or update current cross-system status.
+- Sync affected scopes after changes to code, assets, tests or authoritative documents.
+- Ingest external material, supersede concepts or repair indexes, frontmatter or links.
+- Preserve discoverability and historical relationships while cleaning documents and plans.
 
-## 真相源边界
+## Authority boundaries
 
-- 当前设计：`.agents/docs/` 中的主题权威文档；`brainstorm.md` 只是临时灵感，不是事实源。
-- 当前任务：仅指 `.agents/plans/` 中仍需执行的活跃计划。
-- 当前行为：代码、资产和测试。
-- 知识索引（OKF-lite）：摘要、关系、验证 revision 和导航。
+- Current design comes from the topic authority in .agents/docs/. brainstorm.md holds temporary ideas only.
+- Current tasks come only from active plans in .agents/plans/ with pending work.
+- Current behavior comes from code, assets and tests.
+- OKF-lite provides summaries, relationships, verified revisions and navigation.
 
-计划完成后，结果必须从实现与权威 docs 推导；不要继续引用已删除计划作为当前事实。索引自身的历史概念不要物理删除，应使用 `superseded` 或 `archived` 状态保留关系。
+After plan completion derive outcomes from implementation and authoritative docs. Never reference a deleted plan as current fact. Preserve historical concepts and relationships through superseded or archived status without physical deletion.
 
 ## Workflow
 
-### 1. 渐进查询
+### 1. Progressive query
 
-从根 index 开始，只读取相关子 index 和概念页，再按 `repo_paths` 回到真相源。不要先加载整个 bundle。查询任务到此结束：不要运行 sync、validator 或工具单元测试。
+Start at the root index. Read only relevant child indexes and concepts. Follow repo_paths to primary sources. Never load the entire bundle first. Stop query work here without sync, validator or tool unit tests.
 
-### 2. 检测影响
+### 2. Impact detection
 
-对工作区变更先运行：
+For worktree changes first run:
 
 ```powershell
-python <skills-checkout>/tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <project>/.agents/knowledge report --worktree
+pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <project>/.agents/knowledge report --worktree
 ```
 
-只处理本任务实际影响的 scope；不要同步工作区中他人的无关修改。scope 词汇由本项目在 AGENTS.md 中映射，不要假设本技能仓有一份默认 scope 列表。
+Handle only scopes affected by this task. Exclude unrelated edits by others. Use scope vocabulary mapped in the project's AGENTS.md. Never assume a default list in this skill repository.
 
-### 3. 更新概念与关系
+### 3. Update concepts and relationships
 
-- active scope 唯一；
-- frontmatter 的路径、状态、revision 和 fingerprint 有效；
-- 关系同时写成正文 Markdown 链接；
-- 新概念加入子 index，目录加入父 index；
-- 替代旧概念时填写 `superseded_by`，归档完成切片时使用 `archived`。
+- Only one active entry per scope.
+- Valid frontmatter paths, status, revision and fingerprint.
+- Express relationships in Markdown body links too.
+- Add new concepts to child indexes and directories to parent indexes.
+- Set superseded_by on replaced concepts with superseded status and a body link. Mark completed slices archived.
 
-### 4. 记录并同步
+### 4. Log and sync
 
-在根 `log.md` 记录 Creation、Update、Deprecation 或 Lint。更新正文后，对实际受影响 scope 分别执行：
+Record Creation, Update, Deprecation or Lint in root log.md only when knowledge state changes. After updating prose handle each affected scope separately:
 
-先不加 `--write` 做 preview，确认范围和权限后再写入，且只同步本次 scope：
+Preview without --write first. Confirm scope and permission before writing only the current scope:
 
 ```powershell
-python <skills-checkout>/tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <project>/.agents/knowledge sync --worktree --scope <scope>
-python <skills-checkout>/tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <project>/.agents/knowledge sync --worktree --scope <scope> --write
+pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <project>/.agents/knowledge sync --worktree --scope <scope>
+pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <project>/.agents/knowledge sync --worktree --scope <scope> --write
 ```
 
-### 5. 校验
+### 5. Validate
 
-写入完成后，按需要校验本次 bundle；不要把工具仓库的单元测试当作查询或普通更新的完成条件：
+Validate the affected bundle as needed after writing. Tool repository unit tests are not prerequisites for queries or ordinary updates:
 
 ```powershell
-python <skills-checkout>/tools/okf-lite/validate_bundle.py --repo-root <project> --bundle <project>/.agents/knowledge
+pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/validate_bundle.py --repo-root <project> --bundle <project>/.agents/knowledge
 ```
 
 ## Anti-patterns
 
-| 错误 | 正确 |
+| Wrong | Correct |
 |---|---|
-| 扫描整个知识库后再找主题 | index → 子 index → 概念页渐进读取 |
-| 把索引当实现真相源 | 回到 repo_paths 指向的实现与测试 |
-| 复制完整设计/计划 | 摘要并链接权威来源 |
-| 已完成计划继续作为当前依据 | 从 docs、代码、资产、测试重建当前结论 |
-| 将 brainstorm 灵感写成当前状态 | 先核对并迁入设计、缺口或计划 |
-| 删除过时索引概念 | 标记 superseded/archived 并保留关系 |
-| 同步所有报告 scope | 只同步本任务影响的 scope |
+| Scan the entire bundle first | Progress from root to child index to concept |
+| Treat index as implementation authority | Verify implementation and tests under repo_paths |
+| Duplicate an entire design or plan | Summarize and link to the authority |
+| Treat completed plans as current evidence | Rebuild conclusions from docs, code, assets and tests |
+| Present brainstorm ideas as current status | Verify and promote into designs, gaps or plans |
+| Delete obsolete concepts | Retain historical relationships via superseded or archived |
+| Sync all reported scopes | Sync only those affected by this task |
 
 ## Checklist
 
-- [ ] 已从 index 渐进读取并复核真相源。
-- [ ] active `catalog_scope` 唯一。
-- [ ] repo_paths、正文链接、index 与 log 已同步。
-- [ ] 已完成计划不再作为当前事实来源。
-- [ ] 影响检测、scope sync、validator 和单元测试通过。
+- [ ] Read progressively and verified primary sources.
+- [ ] At most one active concept per catalog_scope.
+- [ ] repo_paths, body links, indexes and logs synchronized.
+- [ ] Completed plans no longer serve as current factual sources.
+- [ ] Impact detection, scope sync, validator and unit tests passed where required by the workflow.
+
+## Standalone defaults when no project overlay applies
+
+
+### Concept frontmatter (OKF-lite)
+
+Every non-reserved concept document must include the required fields illustrated below:
+
+```yaml
+---
+type: System
+title: Example System
+description: One sentence describing this concept's responsibility.
+timestamp: 2026-01-01T00:00:00+00:00
+status: active
+catalog_scope: example-system
+repo_paths:
+  - src/Module/Example
+verified_revision: d5f1730d3527
+source_fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+```
+
+Rules:
+
+- Core required fields are type, title, description and timestamp.
+- Allowed status values are draft, active, superseded and archived.
+- At most one active concept per catalog_scope.
+- Current implementation claims require valid repo_paths and verified_revision.
+- Automatically synchronized concepts also carry source_fingerprint, recording source state in the worktree for pre-commit or CI freshness checks.
+- A superseded concept must set superseded_by and link to its replacement in the body.
+- Use Markdown links for internal relationships.
+- Cite external facts under # Citations at the end. Never copy entire external articles with unclear licensing.
+- Consumers must preserve unknown frontmatter fields.
+
+### Reserved files
+
+- index.md provides progressive navigation. The root index may declare okf_version in frontmatter. Child indexes use no frontmatter.
+- log.md records changes in descending ## YYYY-MM-DD order.
+- Read-only queries never write logs. Log Creation, Update, Deprecation or Lint only when knowledge state changes.
+
+### Workflow
+
+#### Query
+
+1. Start at .agents/knowledge/index.md.
+2. Open relevant concepts progressively without loading the whole bundle.
+3. For current implementation questions verify code and tests referenced by repo_paths.
+4. Default to read-only. Ordinary questions never modify the knowledge base.
+
+#### Ingest
+
+1. Search for the existing catalog_scope.
+2. Read original material and affected primary sources.
+3. Update existing concepts and avoid duplicate pages per session.
+4. Update relationships, directory indexes and root log.
+5. Run pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/validate_bundle.py --repo-root <project> --bundle <bundle> using the project's mapped tool location.
+
+#### Source Change Sync
+
+Use this source-change workflow only after a change to code, assets, tests, designs, plans, rules, authoritative documents or tools that affects monitored sources. Routine edits to index prose alone follow the ordinary update workflow above. Project overlays take precedence, including their required gates. Read-only queries stop before any sync. For ingest run the bundle check above without adding tool tests.
+
+1. Run pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <bundle> report --worktree.
+2. Include only changes introduced by this task. Exclude unrelated pre-existing changes.
+3. Read affected concepts and actual diffs. Update changed conclusions.
+4. For each genuinely affected scope run pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/catalog_impact.py --repo-root <project> --bundle <bundle> sync --worktree --scope <scope> --write after authorized preview.
+5. For this source-change workflow run bundle validation and unit tests. Always test changes to the tools themselves.
+
+sync automatically updates only timestamps, source fingerprints and root log. The agent must check prose semantics. Map uncovered monitored paths to existing scopes, create concepts or explicitly ignore after review.
+
+#### Supersede
+
+1. Keep the old file.
+2. Set old status to superseded and fill superseded_by.
+3. Explain the relationship in both directions in the bodies.
+4. Update index and log.
+
+#### Lint
+
+Substitute the checkout, project and bundle paths. Run the validation line for bundle checks. Run the remaining block for required tool tests only. Verify the reported test count is positive.
+
+```powershell
+pwsh -File <skills-checkout>/scripts/run.ps1 base tools/okf-lite/validate_bundle.py --repo-root <project> --bundle <bundle>
+$checkout = '<skills-checkout>'
+. "$checkout/scripts/environment.ps1"
+if (!(Test-JarvisEnvironment dev)) { throw 'Prepare scripts/setup.ps1 -Group dev in the Jarvis checkout' }
+& (Get-JarvisPython dev) -B -X utf8 -m unittest discover -s "$checkout/tools/okf-lite" -p "test_*.py"
+if ($LASTEXITCODE) { throw 'OKF-lite tests failed' }
+```
+
+Treat broken links inside the bundle as errors.
+
+### Prohibitions
+
+- Do not treat all of .agents/ as the index bundle.
+- Do not convert individual chat messages into concepts.
+- Do not duplicate full source code or extensive design excerpts in the index.
+- Do not infer current behavior solely from synthesis pages.
+- Ordinary ingest must never automatically change AGENTS.md, rules or skills.

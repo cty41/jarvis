@@ -153,6 +153,7 @@ try {
     if (-not $userRemoveClaude.ok -or $userRemoveClaude.removedCount -lt 1) { throw 'User Remove -IncludeClaude did not clear Claude links.' }
     if (Test-Path -LiteralPath (Join-Path $userClaude 'grill-me')) { throw 'Claude checkout-owned link was not removed.' }
 
+    . (Join-Path $PSScriptRoot 'test-global-rules.ps1')
     . (Join-Path $PSScriptRoot 'test-scope-guard.ps1')
     Write-Host '[test-install-user] PASS' -ForegroundColor Green
     exit 0

@@ -194,10 +194,10 @@ could not verify.
 - [ ] Nothing was committed, pushed, deleted, moved, or added to `.gitignore`
 - [ ] Reply gives the absolute path, the redaction count, and anything unverified
 
-## 协作关系
+## Collaboration
 
-- 开发计划，以及计划文件里的 Handoff Notes → `plan-plain`。交接文档只指向计划路径，不复述计划里的任务。
-- 人工验收台账 → `manual-qa-handoff`
-- 普通备忘 → `memo-inbox`
-- 整理已存在的项目文档 → `project-doc-organization`
-- 本仓库没有「导出完整聊天记录」的技能，本技能明确不做这件事。
+- Development plans and their Handoff Notes → `plan-plain`. Point only to the plan path without repeating its tasks.
+- Human acceptance ledgers → `manual-qa-handoff`
+- Ordinary memos → `memo-inbox`
+- Organizing existing project documents → `project-doc-organization`
+- This pack offers no full chat transcript export skill. This skill expressly excludes it.

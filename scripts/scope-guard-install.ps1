@@ -28,7 +28,24 @@ function Set-GuardText($Path, $Before, $After) {
         if (![object]::Equals((Read-GuardText $Path), $Before)) { throw "Concurrent edit: $Path" }
         if (!$temp) { [IO.File]::Delete($Path) }
         elseif ($null -eq $Before) { [IO.File]::Move($temp, $Path) }
-        else { [IO.File]::Replace($temp, $Path, [NullString]::Value) }
+        else {
+            # Retry transient Windows sharing/replace failures only. Recheck ownership
+            # and both file contents before every retry, including during rollback.
+            for ($attempt = 0; ; $attempt++) {
+                try {
+                    [IO.File]::Replace($temp, $Path, [NullString]::Value)
+                    break
+                } catch {
+                    $code = $_.Exception.GetBaseException().HResult -band 65535
+                    if (!$IsWindows -or $code -notin 32,33,1175 -or $attempt -ge 4) { throw }
+                    Start-Sleep -Milliseconds (50 * [math]::Pow(2,$attempt))
+                    if (![object]::Equals((Read-GuardText $Path), $Before) -or
+                        ![object]::Equals((Read-GuardText $temp), $After)) {
+                        throw "Concurrent edit: $Path"
+                    }
+                }
+            }
+        }
     } finally {
         if ($temp -and [IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
     }
@@ -93,57 +110,7 @@ function Test-GuardLink($Path, $Target) {
     return $actual.Equals($Target, $guardComparison) -and (Test-Path -LiteralPath (Join-Path $Path 'SKILL.md') -PathType Leaf)
 }
 
-function Get-GuardRuleChange($State, $Template) {
-    $dir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $userHome '.codex' }
-    if (![IO.Path]::IsPathFullyQualified($dir)) { throw 'CODEX_HOME must be absolute' }
-    $path = Join-Path $dir 'AGENTS.md'
-    $overridePath = Join-Path $dir 'AGENTS.override.md'
-    if (![string]::IsNullOrWhiteSpace((Read-GuardText $overridePath))) { throw "User instructions shadowed by $overridePath" }
-    $before = Read-GuardText $path
-    $text = $before ?? ''
-    $bom = [string][char]0xFEFF
-    $begin = '<!-- jarvis:scope-guard:begin -->'
-    $end = '<!-- jarvis:scope-guard:end -->'
-    $nl = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
-    $block = $begin + $nl + ($Template -replace '\r?\n',$nl) + $nl + $end
-    $old = $State.rule
-    $start = $text.IndexOf($begin,[StringComparison]::Ordinal)
-    $finish = $text.IndexOf($end,[StringComparison]::Ordinal)
-    if ($old) {
-        if ([regex]::Matches($text,'<!-- jarvis:scope-guard:').Count -ne 2 -or
-            $old.path -cne $path -or $start -lt 0 -or $finish -le $start -or
-            $text.LastIndexOf($begin,[StringComparison]::Ordinal) -ne $start -or
-            $text.LastIndexOf($end,[StringComparison]::Ordinal) -ne $finish) { throw "Missing, moved or duplicate markers: $path" }
-        $length = $finish + $end.Length - $start
-        if ((Get-GuardDigest $text.Substring($start,$length)) -ne $old.digest) { throw "Edited Scope Guard block: $path" }
-        $left = $text.Substring(0,$start)
-        $right = $text.Substring($start+$length)
-        if ($Remove) {
-            if ($old.prefix -and $left.EndsWith($old.prefix,[StringComparison]::Ordinal)) {
-                $left = $left.Substring(0,$left.Length-$old.prefix.Length)
-            }
-            $after = $left + $right
-            if ($old.created -and !$after.Length) { $after = $null }
-            $State.rule = $null
-            $action = 'remove'
-        } else {
-            $after = $left + $block + $right
-            $old.digest = Get-GuardDigest $block
-            $action = if ($after -ceq $text) { 'current' } else { 'update' }
-        }
-    } else {
-        if ($text.Contains('<!-- jarvis:scope-guard:')) { throw "Unowned Scope Guard markers: $path" }
-        $action = 'absent'
-        $after = $before
-        if (!$Remove -and !$Status) {
-            $prefix = if ($text.Length -and !$text.Equals($bom) -and !$text.EndsWith("`n")) { $nl } else { '' }
-            $after = $text + $prefix + $block
-            $State.rule = @{path=$path; prefix=$prefix; created=($null -eq $before); digest=(Get-GuardDigest $block)}
-            $action = 'install'
-        }
-    }
-    return @{path=$path; action=$action; before=$before; after=$after}
-}
+. (Join-Path $PSScriptRoot 'global-rules.ps1')
 
 function Invoke-GuardLinkChange($Op, [switch]$Undo) {
     Assert-UnlinkedAncestors (Split-Path $Op.path)
@@ -218,36 +185,28 @@ function Invoke-GuardInstall {
     if ($RulesOnly -and !$ready) { throw 'Install Scope Guard skills before enabling rules' }
     if ($IncludeRules -or $RulesOnly -or $Remove -or $Status) {
         if ('Codex' -in $selected) {
-            $rule = Get-GuardRuleChange $state $template
+            $rule = Get-GlobalRuleChange $state $template scope-guard
             Add-Event $rule.action 'Codex user instructions' $rule.path '' '' (Split-Path $rule.path)
         }
         foreach ($ide in $selected) {
             if ($ide -eq 'Codex') { continue }
-            $location = if ($ide -eq 'Cursor') { 'Cursor Settings > Rules > User Rules' } else { 'Qoder IDE Settings > Rules > User Rule > Always Apply' }
+            $location = Get-ManualRuleLocation $ide
             $step = if ($Remove) { 'Remove only the Jarvis Scope Guard text' } else { "Check or paste the text from $templatePath" }
             $manual += @{host=$ide; status='manual-required'; location=$location; instruction=$step}
             if (!$Json) { Write-Host "[manual-required] $location - $step" }
         }
     }
     if (!$Status -and !$DryRun) {
-        $written = $false
+
         $done = [Collections.Stack]::new()
         try {
             foreach ($op in $ops) {
                 Invoke-GuardLinkChange $op
                 $done.Push($op)
             }
-            if ($rule) {
-                Set-GuardText $rule.path $rule.before $rule.after
-                $written = $true
-            }
-            Set-GuardText $guardFile $raw (Get-GuardStateText $state)
+            Set-GlobalRuleState $rule $guardFile $raw (Get-GuardStateText $state)
         } catch {
             $problem = $_.Exception.Message
-            if ($written) {
-                try { Set-GuardText $rule.path $rule.after $rule.before }
-                catch { $problem += " Restore failed: $($_.Exception.Message)" }
-            }
             foreach ($op in $done) {
                 try { Invoke-GuardLinkChange $op -Undo }
                 catch { $problem += " Restore failed: $($_.Exception.Message)" }
@@ -257,7 +216,7 @@ function Invoke-GuardInstall {
     }
     if ($Json) {
         [ordered]@{ok=$true; mode=$mode; dryRun=[bool]$DryRun; targetRoots=$roots; events=@($events)
-            hosts=$selected; linksReady=($ready -and !$Remove -and !$DryRun); codexRule=$rule.action; manual=$manual
+            activation='unverified; check in a fresh host session'; hosts=$selected; linksReady=($ready -and !$Remove -and !$DryRun); codexRule=$rule.action; manual=$manual
         } | ConvertTo-Json -Depth 7
     } elseif ($manual.Count -and !$Remove -and !$Status) { Write-Host $template }
 }

@@ -52,7 +52,7 @@ INDEX_VERSION = 1
 SOFT_TITLE_LIMIT = 30
 VAULT_REQUIRED_FIELDS = ("id", "idempotency_key", "source", "reported_at")
 TRIGGER_PREFIX_RE = re.compile(
-    r"^(?:再\s*)?记一下[，,。、：:.！!？?\s]*",
+    r"^(?:(?:再\s*)?记一下|(?i:make a note of this|remember this|take a note)(?=[ \t]*[:：\r\n]))[，,。、：:.！!？?\s]*",
     flags=re.UNICODE,
 )
 SENTENCE_END_RE = re.compile(r"(?<=[。！？!?])")
@@ -254,7 +254,7 @@ def conservative_title(text: str, limit: int = SOFT_TITLE_LIMIT) -> str:
     return first
 
 
-def memo_title_and_body(original: str, title: str | None = None) -> tuple[str, str]:
+def memo_title_and_body(original: str, title: str | None = None, *, literal: bool = False) -> tuple[str, str]:
     """Return a casual title and, when needed, the original text as the body.
 
     Prefer an explicit title when the assistant has already chosen a short,
@@ -263,12 +263,16 @@ def memo_title_and_body(original: str, title: str | None = None) -> tuple[str, s
     long single sentence — gets a conservative auto title, with the wording
     after the trigger kept as the body. The length limit is only a fallback.
     """
-    original_text = normalize_text(original)
-    stripped = strip_memo_trigger(original_text)
+    stripped = original if literal else strip_memo_trigger(normalize_text(original))
 
     def as_title(value: str) -> str:
         return collapse_whitespace(value).rstrip("。！？!? ")
 
+    if literal:
+        chosen = as_title(title) if title else conservative_title(collapse_whitespace(original))
+        if title and not chosen:
+            raise ItemError("title must not be empty")
+        return chosen or "备忘", original
     stripped_title = as_title(stripped)
     sentences = split_sentences(stripped)
     if title:
@@ -470,18 +474,21 @@ def plan_memo(
     item_id: str | None = None,
     key: str | None = None,
     title: str | None = None,
+    literal: bool = False,
 ) -> dict[str, Any]:
-    original_text = normalize_text(original)
-    if not original_text:
+    original_text = original if literal else normalize_text(original)
+    if literal and extra_related:
+        raise ItemError("literal text cannot include generated related sections")
+    if not original_text.strip():
         raise ItemError("original text must not be empty")
     source_value = normalize_text(source)
     if not source_value:
         raise ItemError("source is required")
     key = key or idempotency_key(original_text, source_value)
     item_id = item_id or make_id(reported_at, key)
-    title, body = memo_title_and_body(original_text, title=title)
+    title, body = memo_title_and_body(original_text, title=title, literal=literal)
     related = natural_related_text(extra_related, id_to_title)
-    note_text = render_plain_note(body, related)
+    note_text = body if literal else render_plain_note(body, related)
     relpath = memo_relpath_for_title(title, memo_dir=memo_dir)
     return {
         "id": item_id,
@@ -1092,6 +1099,7 @@ def _write_memo_locked(
     id_to_title: dict[str, str] | None = None,
     relocate: bool = False,
     title: str | None = None,
+    literal: bool = False,
 ) -> dict[str, Any]:
     extras: dict[str, str] = {}
     if item is not None:
@@ -1104,8 +1112,8 @@ def _write_memo_locked(
         key = fields["idempotency_key"]
         item_id = fields["id"]
     else:
-        original_text = normalize_text(original or "")
-        if not original_text:
+        original_text = (original or "") if literal else normalize_text(original or "")
+        if not original_text.strip():
             raise ItemError("original text must not be empty")
         source_value = source or ""
         if not source_value:
@@ -1134,7 +1142,7 @@ def _write_memo_locked(
         memo_dir=memo_dir,
         item_id=item_id,
         key=key,
-        title=title,
+        title=title, literal=literal,
     )
     relpath = planned["relpath"]
     dest = safe_dest(vault_root, relpath)
@@ -1163,8 +1171,7 @@ def _write_memo_locked(
             raise ItemError(
                 "indexed memo is missing on disk; refusing to report it as already saved"
             )
-        current = existing_path.read_text(encoding="utf-8")
-        if normalize_text(current) != normalize_text(planned["body"]) or (not planned["body"].strip() and existing_path.name != planned["filename"]):
+        if not note_matches(existing_path, planned["body"], literal) or (not planned["body"].strip() and existing_path.name != planned["filename"]):
             raise ItemError(
                 "indexed memo no longer matches the planned content; refusing to report it as already saved"
             )
@@ -1174,8 +1181,7 @@ def _write_memo_locked(
         raise ItemError("destination already exists with different content")
 
     if dest.exists():
-        current = dest.read_text(encoding="utf-8")
-        if normalize_text(current) == normalize_text(planned["body"]):
+        if note_matches(dest, planned["body"], literal):
             index = index_upsert(
                 index,
                 item_id=planned["id"],
@@ -1187,7 +1193,7 @@ def _write_memo_locked(
             return payload("duplicate", dest, old)
         raise ItemError("destination already exists with different content")
 
-    written = write_vault_note(dest, planned["body"])
+    written = write_vault_note(dest, planned["body"], literal=literal)
     index = index_upsert(
         index,
         item_id=planned["id"],
@@ -1200,12 +1206,17 @@ def _write_memo_locked(
     return payload(action, Path(written["path"]), old)
 
 
-def write_vault_note(dest: Path, text: str) -> dict[str, Any]:
+def note_matches(path: Path, text: str, literal: bool) -> bool:
+    if literal:
+        return path.read_bytes() == text.encode("utf-8")
+    return normalize_text(path.read_text(encoding="utf-8")) == normalize_text(text)
+
+
+def write_vault_note(dest: Path, text: str, *, literal: bool = False) -> dict[str, Any]:
     dest = checked_local_path(dest)
-    expected = text.replace("\r\n", "\n")
+    expected = text if literal else text.replace("\r\n", "\n")
     if dest.exists():
-        current = dest.read_text(encoding="utf-8").replace("\r\n", "\n")
-        if normalize_text(current) != normalize_text(expected):
+        if not note_matches(dest, expected, literal):
             raise ItemError("destination already exists with different content")
         return {"action": "already-present", "path": str(dest)}
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1218,8 +1229,7 @@ def write_vault_note(dest: Path, text: str) -> dict[str, Any]:
             os.fsync(stream.fileno())
     except FileExistsError:
         raise ItemError("destination already exists; concurrent write, retry after review")
-    readback = dest.read_text(encoding="utf-8").replace("\r\n", "\n")
-    if normalize_text(readback) != normalize_text(expected):
+    if not note_matches(dest, expected, literal):
         raise ItemError("read-back of the written note did not match")
     return {"action": "written", "path": str(dest)}
 
@@ -1426,13 +1436,15 @@ def cmd_migrate_config(args: argparse.Namespace) -> int:
 
 
 def _memo_inputs(args: argparse.Namespace) -> tuple[str | None, dict[str, Any] | None]:
+    if getattr(args, "literal", False) and getattr(args, "item", None) is not None:
+        raise ItemError("Use --literal only with an original input")
     item = read_item(args.item) if getattr(args, "item", None) is not None else None
     original = None
     if item is None:
         if getattr(args, "original", None) is not None:
             original = args.original
         elif getattr(args, "original_file", None) is not None:
-            original = args.original_file.read_text(encoding="utf-8")
+            original = args.original_file.read_bytes().decode("utf-8")
         else:
             raise ItemError("--item, --original, or --original-file is required")
     return original, item
@@ -1482,7 +1494,7 @@ def cmd_plan_memo(args: argparse.Namespace) -> int:
                 memo_dir=args.memo_dir,
                 item_id=fields["id"],
                 key=fields["idempotency_key"],
-                title=args.title,
+                title=args.title, literal=args.literal,
             )
         else:
             planned = plan_memo(
@@ -1492,7 +1504,7 @@ def cmd_plan_memo(args: argparse.Namespace) -> int:
                 args.occurred_at or "",
                 id_to_title=_parse_link_map(args.link_map),
                 memo_dir=args.memo_dir,
-                title=args.title,
+                title=args.title, literal=args.literal,
             )
     except (ItemError, json.JSONDecodeError) as exc:
         return fail(str(exc), EXIT_USAGE)
@@ -1522,7 +1534,7 @@ def cmd_write_memo(args: argparse.Namespace) -> int:
             config_dir=args.config_dir,
             id_to_title=_parse_link_map(args.link_map),
             relocate=bool(args.relocate),
-            title=args.title,
+            title=args.title, literal=args.literal,
         )
     except ItemError as exc:
         message = str(exc)
@@ -1628,6 +1640,7 @@ def build_parser() -> argparse.ArgumentParser:
     migrate.set_defaults(func=cmd_migrate_config)
 
     def add_memo_input_args(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--literal", action="store_true", help="Keep selected body without prefix parsing")
         memo_text = parser.add_mutually_exclusive_group()
         memo_text.add_argument("--original", help="Original memo text")
         memo_text.add_argument("--original-file", type=Path, help="File containing the original memo text")

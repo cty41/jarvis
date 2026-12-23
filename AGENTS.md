@@ -51,13 +51,82 @@ untracked files in this checkout that are unrelated to the skill pack.
    bundled script ships with tests that `scripts/validate.ps1` runs.
    `knowledge-maintenance` uses repo-root
    `tools/okf-lite/`; install or copy that closure with the skill. Likewise,
-   `answer-to-pdf` requires the shared `tools/pdf-render/` directory. Run
-   `npm ci` there before full verification.
+   `answer-to-pdf` requires the shared `tools/pdf-render/` directory. Prepare the base, dev and pdf groups with scripts/setup.ps1. Only legacy verification requires npm ci there.
 7. **Rules are templates.** Portable rules live in `rules/` and are not
    installed; projects copy them into their own `.agents/rules/`. A skill that
    refers to a rule uses a relative path.
 8. **No reverse private dependency.** Jarvis must not depend on a private
    skill pack, private repository URL, or implicit checkout of one.
+
+## Extension development principles
+
+Apply these rules to new skills, features, shared tools and changes to existing
+behavior. Preserve working legacy paths until their replacements pass
+compatibility checks. Record exceptions with their rationale, alternatives,
+installation cost, supported platforms and maintenance implications.
+
+1. **English first.** Keep one authoritative English version of operational
+   instructions, descriptions, references, prompts and agent rules. Use English
+   for identifiers, CLI flags, configuration keys, machine values, diagnostics
+   and test names. Comments and human documentation may be multilingual.
+   Keep translated README files aligned on requirements and limitations.
+2. **Follow the user's language.** Respect explicit output preferences and
+   preserve source language, meaning, names and formatting unless asked to
+   change them. Use UTF-8 and Unicode throughout. Allow localized triggers,
+   resources and fixtures. Keep locale assumptions out of reusable logic.
+   Check multilingual triggers, non-triggers and output when affected.
+3. **Python first.** Use the repository's common Python baseline, uv, shared
+   dependency declarations and lockfile for new runtime work. Until these
+   exist, document compatibility and avoid introducing independent pins.
+   Prefer standard-library unittest for Python tests and JSON for portable
+   configuration. Keep platform scripts small and specific to bootstrap or
+   OS integration. Justify any additional runtime or isolated version.
+4. **Minimize dependencies.** Check existing skills and host capabilities
+   first. For deterministic work prefer the standard library, then existing
+   packages, then a new package or external program when quality warrants it.
+   Avoid speculative frameworks, services, databases and containers.
+5. **Reuse proven capabilities.** Keep judgment in instructions and dedicated
+   code with its skill. Share genuinely reused code under tools/. Declare its
+   files, assets, licenses and dependencies for linked and copied deployments.
+   Resolve resources relative to their source, independent of the caller's
+   working directory. Document any unsupported distribution mode.
+6. **Make installation part of delivery.** Document prerequisites, supported
+   versions, setup, diagnostics, repair, upgrades and removal. Check that
+   programs actually start. Detect stale dependencies after updates. Keep
+   link integrity, runtime readiness and functional verification distinct.
+7. **Install on demand.** Separate optional features and development tools.
+   Keep unrelated skills usable when a dependency is absent. Avoid global
+   package changes, implicit model downloads and credentials for unused
+   features. Disclose network access, large downloads and costs before setup.
+8. **Protect user state.** Keep user configuration, secrets, caches, temporary
+   files and user content outside the checkout. Ship only safe examples.
+   Preserve user files and unowned links across updates and removal.
+9. **Design for portability and compatibility.** Target Windows, macOS and
+   Linux with portable paths and localized OS adapters. Identify untested
+   and unsupported combinations. Preserve existing commands, formats,
+   profiles, permissions and observable behavior or provide a tested migration
+   and recovery path.
+10. **Verify delivery.** Review reuse, dependency cost and platform impact
+    before coding. Update installation metadata, documentation and validation
+    together. Cover static checks, unit tests, missing dependencies and a
+    minimal end-to-end example for each affected capability. Exercise fresh
+    installs and upgrades when relevant. Report failures, skips and untested
+    paths separately. A skipped check never counts as a pass.
+11. **Semantic preservation.** Before translating, migrating or refactoring,
+    identify the exact source revision and compare each original clause with
+    its replacement in both directions. Preserve triggers and exclusions,
+    intent, decision criteria, permissions, obligation strength, prohibitions,
+    exceptions, ordering, stop and recovery conditions, output contracts and
+    examples that define behavior. Never silently summarize, merge away or
+    weaken these details to save tokens or simplify wording. Moving a rule
+    to a reference must preserve when and how it is loaded. Record the source
+    and destination, evidence and disposition for every clause. Treat each
+    behavior change as a separate decision requiring explicit authorization
+    and rationale. Resolve ambiguity in favor of the original constraint.
+    Test equivalent positive, negative and boundary cases across languages.
+    For executable migrations run old and new paths on identical inputs,
+    check both against the intended contract and account for every difference.
+    Passing independent suites alone cannot establish equivalence.
 
 ## Gate
 

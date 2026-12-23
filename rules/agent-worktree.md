@@ -1,39 +1,39 @@
 # Agent Worktree Policy
 
-## 默认行为
+## Defaults
 
-Agent 默认复用用户当前指定的 worktree，不自动创建、删除或切换到新的 worktree。
+Reuse the user's designated worktree by default. Do not automatically create, delete or switch worktrees.
 
-只有以下情况允许创建新的 worktree：
+Create a new worktree only in these cases:
 
-1. 当前执行计划明确把新 worktree 作为必要的隔离步骤；
-2. 用户明确要求创建新的 worktree；
-3. 当前 worktree 存在无法安全保留的冲突状态，且新 worktree 是继续工作的唯一安全路径。
+1. The active execution plan explicitly requires one for isolation.
+2. The user explicitly requests a new worktree.
+3. The current worktree has a conflict that cannot safely be preserved and a new one is the sole safe path forward.
 
-“代码改动较大”“方便管理”或“可能需要并行”本身不构成创建 worktree 的理由。
+Large changes, convenience and potential concurrency alone do not qualify.
 
-## 冻结检出（frozen checkouts）
+## Frozen checkouts
 
-- 最终 tag、归档源或其他冻结检出默认只读，只允许用于取证；不得把它们恢复为当前实现或编辑入口。
-- 验证脚本和测试应放在正式项目结构内，而不是散落在冻结检出中。
+- Keep final tags, archived sources and other frozen checkouts read-only by default. Use only for evidence. Never restore them as active implementation or editing entry points.
+- Put verification scripts and tests in the regular project structure, never scattered through frozen checkouts.
 
-## 复用与删除纪律
+## Reuse and deletion
 
-- 已存在的 worktree 必须优先复用，不能重复创建等价路径或等价分支的副本。
-- 不自动删除已有 worktree。删除、移动或覆盖前必须核对分支、未提交修改和用户是否仍在使用。
+- Reuse existing worktrees first. Do not duplicate equivalent paths or branches.
+- Never automatically delete an existing worktree. Before deletion, moving or overwriting verify branch, uncommitted changes and continued user activity.
 
-## 创建前检查
+## Before creation
 
-确需创建时，Agent 必须先记录：
+When creation is necessary first record:
 
-- 创建理由及对应计划/用户指令；
-- 源 commit、源分支和目标分支；
-- 目标绝对路径；
-- 预计生命周期和回收条件；
-- 当前 worktree 中必须保留的 dirty 文件。
+- Rationale and corresponding plan or user instruction.
+- Source commit, source branch and target branch.
+- Absolute destination.
+- Expected lifetime and cleanup criteria.
+- Dirty files in the current worktree that must be preserved.
 
-创建后要向用户说明哪个 worktree 是主工作路径，避免打开错误的项目/分支。
+Afterwards tell the user which worktree is primary to avoid opening the wrong project or branch.
 
-## 项目特定约束
+## Project-specific constraints
 
-项目可在自己的 `AGENTS.md` 或 `.agents/rules/` 中追加项目特定的 worktree 约束（例如 canonical 项目路径、编辑器隔离要求）；本规则只规定跨项目通用的默认行为。
+Projects may add worktree rules such as canonical paths and editor isolation to their AGENTS.md or .agents/rules/. These are cross-project defaults only.

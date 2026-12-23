@@ -1,4 +1,8 @@
 {
+  "globalRules": [
+    {"id":"scope-guard","template":"user-instructions/scope-guard.md","skills":["scope-guard","plan-plain"],"hosts":["Codex","Cursor","Qoder"]},
+    {"id":"concise-output","template":"user-instructions/concise-output.md","skills":[],"hosts":["Codex","Cursor","Qoder"]}
+  ],
   "scopeGuardSkills": ["scope-guard", "plan-plain"],
   "defaultSkills": [
     "answer-to-pdf",

@@ -6,7 +6,7 @@ Artsee 设定集（`https://artsee.cc/collection/…`）归档到本地文件夹
 
 ## 平台限制
 
-仅支持 Windows：依赖 `msvcrt` 文件锁与 tkinter GUI（`start.cmd` 用 `py -3` 启动）。
+仅支持 Windows：依赖 `msvcrt` 文件锁与 tkinter GUI（`start.cmd` 优先用 scripts/setup.ps1 准备的 base 环境，未准备时回退到 `py -3`）。
 在 macOS/Linux 上 `import msvcrt` 会失败，因此本工具的测试只在 Windows 运行
 （见 `scripts/validate.ps1` 的条件块）。
 
@@ -26,3 +26,5 @@ py -m unittest discover -s tools/imgur-archive -p "test_*.py"
 ```
 
 测试用公开图集 URL 并 mock 网络请求，不产生真实下载。
+
+After `pwsh -File scripts/setup.ps1 -Group base`, the printed interpreter also runs `"<base-python>" -X utf8 -B "<checkout>/tools/imgur-archive/app.py"` directly with the same arguments and input. Replace placeholders with absolute paths. Repeat setup after updates or rollback. Direct invocation skips the launcher freshness check.

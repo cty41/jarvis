@@ -1,15 +1,15 @@
-# 多来源与分享版
+# Multiple sources and sharing editions
 
-## 取材
+## Sources
 
-按[宿主取文](hosts.md)和[编辑边界](editorial.md)逐项核实完整消息、UTF-8 Markdown 或纯文本。用严格 UTF-8 解码。纯文本先按字面转义 Markdown 特殊字符，必要时用足够长的代码围栏保留换行、空格。助手从已核实原文构造每节，原稿与排版稿分开。用户不必撰写 JSON。
+Verify each complete message, UTF-8 Markdown or plain text per [host retrieval](hosts.md) and [editing boundaries](editorial.md). Decode UTF-8 strictly. Escape Markdown metacharacters literally in plain text first. Use long enough code fences as needed to preserve line breaks and spaces. The assistant constructs each section from verified originals and separates manuscript from layout copy. Users need not write JSON.
 
-## 运行
+## Running
 
-从技能目录运行，标准输入为 UTF-8 JSON。唯一位置参数是用户指定或由全文主题拟定的输出路径。以下用虚构短文演示。
+From the skill directory send UTF-8 JSON on stdin. Supply the user-specified or full-topic output path via --out (the sole positional argument in the legacy entry). Fictional sample with an external target follows.
 
 ```sh
-node scripts/edition.mjs "河谷札记.pdf" <<'END'
+pwsh -File ../scripts/run.ps1 pdf answer-to-pdf/scripts/export.py --edition --out "$HOME/河谷札记.pdf" <<'END'
 {"mode":"light","layout":"booklet","title":"河谷札记","sections":[
   {"id":"a","title":"晨雾","body":"雾先散在桥头。","group":"day"},
   {"id":"b","title":"傍晚","body":"渡船已经靠岸。","group":"day"}
@@ -17,13 +17,13 @@ node scripts/edition.mjs "河谷札记.pdf" <<'END'
 END
 ```
 
-含私有稿件时避免长命令和历史记录。也可从可信本地程序导入 scripts/edition.mjs 的 edition(input, target)，直接传入对象和文件路径。命令成功输出 JSON，含实际 file、sections 数和 warnings。按回执路径交付，重名自动编号。失败检查节号、输入格式和[共享工具环境](../../tools/pdf-render/README.md)，不自动安装依赖。
+Avoid long commands and shell history for private drafts. Trusted local programs may also import the retained scripts/edition.mjs edition(input, target) with an object and file path. Successful commands return JSON with actual file, sections count and warnings. Deliver the returned path. Collisions are numbered automatically. On failure inspect section number, input format and [shared environment](../../tools/pdf-render/README.md). Never auto-install dependencies.
 
-- verbatim 只配 original。单独一节对应一份原文，保留正文中的标题，节间分页。light 和 deep 均可配 report 或 booklet。编辑工作由助手在传入前完成。模式字段约束结构，不自动改写或证明原文一致。
-- report 使用 A4 连排，可省略总标题和节标题。booklet 使用 A5 单栏，必须有总标题和每节标题。自动生成封面目录与页码。目录数字是章节编号。未分组每节起新页，连续相同 group 的短文紧排，长文允许续页。
-- sections 按序，id 唯一，body 是非空 Markdown。原文模式省略章标题和 group。assets 按节把正文图片键映射为已授权本地 PNG、JPEG、WebP 绝对路径。不同节可以重用键名。禁止从素材自动提取文件访问权限。图表使用共享离线 Mermaid 规则。
-- 缺正文图片要解决后再试。未指定的可选插图可省略并告知。图表过宽时拆分或改用报告，避免压缩到无法阅读。超长文、跨页表格和极长标题需单独检查。
+- Pair verbatim only with original. Each section corresponds to one original. Keep body headings and page breaks between sections. Pair light or deep with report or booklet. The assistant edits before submission. Mode constrains structure without automatic rewriting or proof of fidelity.
+- report flows continuously on A4 with optional overall and section titles. booklet uses single-column A5 and requires both overall and every section title. It generates cover, contents and page numbers. Contents numbers denote chapters. Ungrouped sections start fresh pages. Consecutive short pieces with the same group flow together. Long pieces can continue across pages.
+- Order sections with unique id and nonempty Markdown body. Omit chapter titles and group in original mode. Per-section assets map body image keys to authorized local absolute PNG, JPEG or WebP paths. Keys can recur across sections. Never infer file access from materials. Apply shared offline Mermaid rules.
+- Resolve missing body images before retrying. Unspecified optional illustrations may be omitted with disclosure. Split overly wide charts or switch to report to avoid unreadable compression. Inspect very long articles, cross-page tables and extreme titles separately.
 
-## 交付检查
+## Delivery checks
 
-对照来源清单核对节数、标题、正文和顺序，逐页查看封面、目录、续页、图表、脚注和页码，检查缺字、裁切、私有信息、链接与元数据。小册另以约 390 像素宽预览。若只改导语，比较两版剩余正文。交付实际 PDF 链接，必要时说明选材、删改及未核实项。通用回归从仓库根运行 `node --test answer-to-pdf/tests/edition.test.mjs`。
+Compare count, titles, bodies and order to the source list. Inspect cover, contents, continuations, diagrams, footnotes and page numbers page by page. Check missing glyphs, clipping, private data, links and metadata. Also preview booklets at about 390 pixels wide. For introduction-only edits compare the rest of both bodies. Deliver the actual PDF link. Explain selection, deletions, changes and unverified items when needed. Run the retained regression from repository root with `node --test answer-to-pdf/tests/edition.test.mjs`.

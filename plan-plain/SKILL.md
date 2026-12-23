@@ -3,129 +3,129 @@ name: plan-plain
 description: "Use when generating, refining, saving, or explaining a development or implementation plan, including explicit /plan-plain or 「把计划讲清楚」 requests. Do not use for ordinary topic explanations that are not about a plan (use eli5). Planning alone never authorizes implementation. Stop after review unless the user explicitly requests execution. Explaining an existing plan does not by itself authorize rewriting or saving a new file."
 ---
 
-# plan-plain — 生成可执行计划，并强制人话化
+# plan-plain — Create actionable plans in plain language
 
-计划要**能执行**，也要**能被人一眼看懂**。本 skill 在计划节点收束需求、写出可验收任务、落到计划文件，并在文件顶部固定写入「人话版」。
+Plans must be executable and immediately understandable. At planning milestones this skill resolves requirements, defines testable tasks, saves the plan and puts a mandatory plain-language overview at the top.
 
 ## Quick Reference
 
-**默认只规划。** 无论宿主是否开启计划模式，用户只要求生成、修订、保存或解释计划时，完成自检并交付后立即停止。只有用户明确要求实施，且宿主允许时，才能在授权范围内执行。
+**Planning only by default.** Regardless of host planning mode, if the request only generates, revises, saves or explains a plan, stop immediately after self-review and delivery. Proceed only with explicit execution instructions and host permission. Stay within the authorized scope.
 
-| 阶段 | 做什么 | 出口 |
+| Stage | Action | Exit |
 |------|--------|------|
-| 0 检测 | 是否已是计划节点（生成/整理/落盘/解释计划） | 是则继续；否退出 |
-| 1 澄清 | P0 范围 → P1 方法 → P2 核心 → P3 权限（题数以收束需要为限） | 范围与边界收束 |
-| 2 计划 | 明确任务、依赖、自主决策范围和整体验收 | 授权后可连续推进 |
-| 3 落盘 | decision-complete 才写入 plans 目录 | 路径告知用户 |
-| 4 人话版 | 强制写入 `## 人话版`（五段固定顺序） | 计划文件顶部 |
+| 0 Detect | Is this a planning point (creation, revision, saving or explanation)? | Continue if yes, otherwise exit |
+| 1 Clarify | P0 scope → P1 method → P2 core design → P3 permission (only as many questions as necessary) | Requirements and boundaries settled |
+| 2 Plan | Define tasks, dependencies, autonomous decisions and overall acceptance | Ready for continuous work when authorized |
+| 3 Save | Write to plans only when decisions are complete | Tell the user the path |
+| 4 Plain language | Require ## 人话版 with five ordered sections | Top of the plan |
 
-**人话版五段顺序（不可省略、不可乱序）**：一句话 → 为什么 → 步骤白话 → 怎样算完成 → 易踩坑。
+**Mandatory order, omit or reorder nothing:** 一句话 (one sentence) → 为什么 (why) → 步骤白话 (plain steps) → 怎样算完成 (completion) → 易踩坑 (pitfalls).
 
-**受众**：需要审阅或执行该计划的**开发者/人类**。目标是消掉 LLM 计划腔，不是幼稚化。
+**Audience:** human developers reviewing or implementing the plan. Remove artificial planning jargon without talking down to them.
 
 ## When to use
 
-- Agent 生成、拆分、修订或保存开发/实施计划时（自动视为计划节点）。
-- 计划将写入 `.agents/plans/` 或项目约定的 plans 目录时。
-- 用户点名 `plan-plain` / `/plan-plain`，或要求「人话版 / 大白话 / 把计划讲清楚 / 这计划看不懂」。
+- Automatically treat creating, breaking down, revising or saving a development plan as a planning point.
+- A plan will be written to .agents/plans/ or the project's plans directory.
+- The user names `plan-plain` or `/plan-plain`, or asks for a plain explanation (“人话版 / 大白话 / 把计划讲清楚 / 这计划看不懂”).
 
-**不要**仅因回答可以更简单就触发；那是 `eli5`。**不要**解释与计划无关的任意技术主题。
+**Do not** trigger just because a simpler answer would help. Use eli5 for general explanations. Never use this skill to explain unrelated technical topics.
 
 ## Workflow
 
-### Step 0: 检测计划节点
+### Step 0: Detect the planning point
 
-先根据用户指令判断本次授权，再判断是否进入计划节点。
+Determine authority from the user instruction before deciding whether this is a planning point.
 
-- “做个重构计划”“完善计划”“计划没问题”均不授权实施。计划已完整、用户认可方案或同意把改动列入范围，也不构成实施许可。
-- “按计划实施”默认覆盖整份计划中用户已同意的工作，验收通过后自动继续。“先做计划再直接执行”在自检后进入实施。仅授权某项或某阶段时，到指定边界停止。“等我确认”按用户指定节点等待。始终遵守宿主限制和最新指令。
-- 已授权实施时，内部拆分、更新任务进度或调整等价实现不会重置授权，也不触发仅规划的停止规则。计划文件本身不授予权限，尤其不能据此推定提交、推送或扩大范围。
-- 执行和恢复时优先复用 `scope-guard`。未安装时，按计划依赖自主实施、验证和修复。局部阻塞只暂停相关项，继续独立工作。到达用户指定边界、整体验收完成或已无可推进的授权工作时，说明结果与缺口。
-- 规划期间可只读调研、澄清和按 Step 3 保存计划。只要求解释时仅在对话中回答。不得改业务代码、测试、配置或其他项目文件，不安装依赖、不执行迁移、不调用实施技能，也不运行计划中的实施或验收命令。
+- “Make a refactoring plan”, “improve the plan” and “the plan looks good” never authorize implementation. Neither a complete plan, approval of the approach nor agreement to include changes in scope grants execution rights.
+- “Implement the plan” covers all agreed work by default. Continue automatically after acceptance. “Plan then execute directly” starts implementation after self-review. For limited task or phase authorization stop at that boundary. Wait at the specified point when asked to wait for confirmation. Always obey host limits and the latest instructions.
+- Internal splits, progress updates, equivalent technical choices and intermediate acceptance never reset authorization to planning only. The file grants no permission to commit, push or expand scope.
+- Prefer scope-guard for execution and recovery. If absent, implement, verify and repair autonomously in dependency order. Pause only affected work on local blockers and continue independent tasks. Report results and gaps at the user's boundary, overall acceptance or exhaustion of actionable authorized work.
+- Planning permits only read-only research, clarification and saving under Step 3. For explanation alone answer in chat. Do not edit business code, tests, configuration or other project files, install dependencies, run migrations, invoke implementation skills or execute planned work or acceptance commands.
 
-满足任一即为计划节点：
+Any one of the following is a planning point:
 
-1. 用户要求开发计划、任务拆分、里程碑、迁移/改造方案；
-2. 即将写出含多个可执行任务与验收标准的文档；
-3. 正在把已收束方案保存为正式计划；
-4. 用户要求把现有计划讲成人话。
+1. The user asks for a development plan, decomposition, milestones or migration/change proposal.
+2. You are about to write a document containing multiple executable tasks with acceptance criteria.
+3. You are saving a settled proposal as a formal plan.
+4. The user asks for a plain-language explanation of an existing plan.
 
-计划节点进入 Step 1；仅要求「给现有计划加人话版」可跳到 Step 4（仍须核对计划正文，不得虚构）。
+Proceed to Step 1. If asked only to add the plain-language section to an existing plan, you may jump to Step 4 after checking the body. Never invent details.
 
-### Step 1: 澄清（信息不足时）
+### Step 1: Clarify only where information is missing
 
-先查可用资料，沿用已确认的选择。只问影响业务语义、交付范围、关键架构或权限且无法自行核实的问题。既定路线内的等价实现、局部组织、调试和验证方式由 Agent 决定。按下列优先级收束，信息已足的轴跳过。
+Check available material and reuse confirmed choices. Ask only about unresolved matters affecting business meaning, delivery scope, key architecture or authority that you cannot verify yourself. Skip adequately answered axes. The agent chooses equivalent implementations, local organization, debugging and verification within the agreed approach. Resolve in the priority order below.
 
-| 优先级 | 轴 | 问什么 |
+| Priority | Axis | Questions |
 |--------|----|--------|
-| P0 | 改动范围 | 目标、边界、成功标准；In/Out；最不想动的模块 |
-| P1 | 方法与工具 | 架构/模式、语言框架、工具链约束 |
-| P2 | 核心设计 | 关键抽象、数据流、职责划分、为何这么拆 |
-| P3 | 是否允许修改 | 逐项 yes/no；未答不得默认可改 |
+| P0 | Scope | Goal, boundaries, success criteria, inclusions and exclusions and modules the user most wants left alone |
+| P1 | Method and tools | Architecture, patterns, language, framework and toolchain constraints |
+| P2 | Core design | Key abstractions, data flow, division of responsibilities and why |
+| P3 | Modification authority | Determine yes or no for each item. Silence is never permission |
 
-**P3 未明确许可前，不得默认纳入**：共享基础库/公共 API、工具链与工程化、项目结构与边界。若计划仍依赖此类改动，写入 Assumptions，并在 Risks 标为待确认（尽量附不改基础的降级路径）。
+**Without explicit P3 permission do not assume changes to shared libraries, public APIs, tooling, engineering infrastructure, project structure or boundaries.** List required changes under Assumptions and flag them as unconfirmed in Risks. Offer a fallback preserving the foundation where possible.
 
-用户未答的点：可做合理假设，但必须在计划中单独列出 **Assumptions**，不得隐含。
+You may make reasonable assumptions about unanswered questions. List them separately under **Assumptions**. Never leave them implicit.
 
-### 规划前检查
+### Pre-planning check
 
-生成或修订计划时，按名称查找并应用 `scope-guard` 的规划规则，同轮已加载则复用。对照已确认的目标、权限、必要依赖和延期决定。只解释已有计划或补人话版时跳过。若宿主无法加载该技能，自行检查目标、额外工作和停止条件，按原流程继续。不要重复提问或改变用户已选定的目标。
+When creating or revising a plan, find scope-guard by name and apply its planning rules. Reuse if loaded this turn. Check confirmed goals, authority, necessary dependencies and deferrals. Skip for explanation alone or adding only the overview. If unavailable, check goals, necessity and stop conditions directly and continue. Avoid repeat questions and preserve the user's chosen goal.
 
-### Step 2: 写出可执行计划骨架
+### Step 2: Build an executable skeleton
 
-正文至少包含（聊天内计划可无 Summary；落盘计划在 Step 3 补 Summary）：
+Include at least the following. Chat may omit Summary. Complete it for saved plans in Step 3.
 
 ```markdown
 ## Summary
-- 目标、成功标准、当前结论（落盘时必填）
+- Goal, success criteria and current conclusions (required on disk)
 
 ## Background
-- 当前问题：
-- 目标：
-- 预期收益：
+- Current problem
+- Goal
+- Expected benefit
 
 ## Scope
 ### In Scope
-- 可交付且可验证的能力
+- Deliverable and verifiable capabilities
 ### Out of Scope
-- 明确不做的内容
+- Explicit exclusions
 
 ## File Structure
-- `路径/文件` — 单一清晰职责
+- Path/file and its single clear responsibility
 
 ## Tasks
-### Task N: <名称>
-- 目标：
-- 输入：
-- 输出：
-- 涉及文件：
-- 验收标准：
-  - 可观察行为或检查命令
+### Task N: <name>
+- Goal
+- Inputs
+- Outputs
+- Affected files
+- Acceptance criteria
+  - Observable behavior or verification command
 ```
 
-**任务拆分纪律**：
+**Task decomposition rules**
 
-1. **MVP-first**：每个 Task 可独立完成、可验证。
-2. **垂直切片**：按用户价值/可观察结果切，不按「先 data 再 view」技术分层切。
-3. **命名一致**：类型、方法、路径跨 Task 呼应；禁止 Task 3 叫 `clearLayers()`、Task 7 叫 `clearFullLayers()`。
-4. **禁止占位符**：TBD、TODO、「完成实现」、「添加适当错误处理」、「类似 Task N」— 全部算计划失败。
+1. **MVP first:** each task must be independently deliverable and verifiable.
+2. **Vertical slices:** split by user value or observable results. Avoid technical layers such as doing all data first and all UI later.
+3. **Consistent names:** types, methods and paths must match across tasks. Never call the same operation `clearLayers()` in Task 3 and `clearFullLayers()` in Task 7.
+4. **No placeholders:** TBD, TODO, “complete implementation”, “add appropriate error handling”, “similar to Task N” and their equivalents fail the plan.
 
-信息较多时可加 Phases、Risks & Open Questions。
+Add Phases and Risks & Open Questions for larger plans as useful.
 
-### 交付或落盘前检查
+### Before delivery or saving
 
-复用规划前的范围判断，逐项核对任务的必要性、验收和停止条件。保留必要验证，将未授权的顺手优化移出执行范围。只解释实质偏移，不增加审批步骤。
+Reuse the scope decision. Check every task for necessity, acceptance and stopping criteria. Keep required validation and exclude unauthorized opportunistic improvements. Explain only material deviations. Add no approval gates.
 
-### 连续执行与进度
+### Continuous execution and progress
 
-简单计划在现有任务和验收中说清即可。多阶段、有关键依赖、长时间验证或需要中断恢复的复杂计划，在实施说明中集中写明以下内容，避免每个任务重复。
+For simple work put these details in tasks and acceptance. For complex plans involving multiple stages, critical dependencies, lengthy verification or recovery after interruption, consolidate the following in execution instructions instead of repeating it in each task.
 
-- **执行边界**。明确已定选择、允许自行处理的技术问题、禁止动作、已延期事项和用户指定的人工节点。区分拟议动作和已获授权。
-- **依赖与恢复**。标明关键前置条件、失败后的验证或替代路径、受阻时可继续的独立工作。写清哪些分歧确实需要用户决定，哪些既有问题可以延期。
-- **最终完成条件**。任务验收判断单项结果，阶段验收判断能否继续，整体验收核对最终版本、必要集成验证及交付物。前两者默认由 Agent 自检。已有失败、未运行项和新增回归分开记录。
-- **独立可读**。计划、进度、异常、交接和总结引用任务、阶段、问题、决策或风险编号时，始终附简短内容，如“任务 2 校验导入结果，已通过”。
+- **Execution boundaries.** Record settled decisions, autonomous technical choices, prohibitions, deferred work and human checkpoints. Separate proposals from permission.
+- **Dependencies and recovery.** Identify prerequisites, failure checks or alternatives and independent work. State which disagreements need user decisions and which inherited issues can wait.
+- **Final completion.** Task checks establish individual outcomes. Stage checks determine readiness to continue. The agent checks both by default. Overall acceptance covers final versions, required integration checks and deliverables. Record inherited failures, unrun items and new regressions separately.
+- **Self-contained references.** In plans, progress, exceptions, handoffs and summaries give short names with every task, stage, issue, decision and risk number. Example: “Task 2, validate imported samples, passed.”
 
-复杂计划落盘时，在完整的「人话版」之后、正文之前放一个 `## 执行进度` 区块。每项任务对应一行，初始为“未开始”，修订已有计划时保留可核实的状态。以下示例用实际任务替换。
+For complex saved plans put one ## 执行进度 section immediately after the complete overview and before the body. Give each task one row, initially 未开始. Preserve verified status when revising. Replace the sample tasks below with real work.
 
 ```markdown
 ## 执行进度
@@ -138,30 +138,30 @@ description: "Use when generating, refining, saving, or explaining a development
 | 任务 2 验证导入结果 | 未开始 | 尚未验证 |
 ```
 
-按用户指定的正式计划实施时，默认在关键节点维护原计划的进度，写明最近成果、当前任务、下一步、阻塞和延期。限写、只读或用户要求不改计划时只在对话中汇报。状态限未开始、进行中、已完成、受阻、已延期。仅规划时不执行任务，不虚构验证结果。
+During authorized implementation of a named formal plan update the original progress section at milestones with latest results, current task, next step, blockers and deferrals. Under write limits, read-only instructions or a request to leave the plan unchanged report only in chat. Use only 未开始, 进行中, 已完成, 受阻, 已延期. Planning alone never executes tasks or fabricates results.
 
-### Step 3: 落盘（仅 decision-complete）
+### Step 3: Save only when decision-complete
 
-同时满足才写入文件：
+Write to disk only when all of these hold:
 
-- 目标与成功标准明确；
-- 范围与「不做什么」已写清；
-- 高影响选择已决定；
-- 任务能按验收标准逐项完成。
+- Goal and success criteria are clear.
+- Scope and exclusions are explicit.
+- High-impact choices are settled.
+- Tasks can be completed against individual acceptance criteria.
 
-否则只留在对话中继续收束，**不要**写入 plans。
+Otherwise refine in chat only. **Do not write to plans.**
 
-**落盘要求**：
+**Saving requirements**
 
-- 路径：项目约定 plans 目录（默认 `.agents/plans/`；项目说明覆盖则从其约定）。
-- 文件名：清晰主题名，必要时带日期。
-- 执行上下文补全：Summary、Current State、Relevant Context、Implementation、Test Plan、Risks/Assumptions、Handoff Notes（先读什么、先验证什么、不要做什么）。
-- 回复用户完整路径与关键范围。
-- 收尾约定仅适用于实施阶段。最终验收后按项目约定和授权迁移长期结论、更新知识索引。仅在项目要求、已获删除授权且最终记录已有版本历史时清理计划，否则保留可恢复的执行记录。
+- Use the project's plans directory, default .agents/plans/ unless project instructions override.
+- Name files descriptively and add a date when necessary.
+- Supply execution context including Summary, Current State, Relevant Context, Implementation, Test Plan, Risks/Assumptions and Handoff Notes (what to read first, verify first and avoid).
+- Return the full path and key scope.
+- Closure applies only during implementation. After final acceptance migrate durable conclusions and update the knowledge index per project rules and authorization. Remove a plan only if required by the project, deletion is authorized and the final record has version history. Otherwise preserve the execution record.
 
-### Step 4: 强制写入「人话版」
+### Step 4: Mandatory plain-language section
 
-**无论计划只在聊天还是写入文件，都要人话化。** 写入文件时，节标题固定：
+**Both chat and saved plans require a plain-language overview.** For saved plans use these literal headings in the fixed order. Localize the content for the user.
 
 ```markdown
 ## 人话版
@@ -182,70 +182,70 @@ description: "Use when generating, refining, saving, or explaining a development
 …
 ```
 
-**位置**：`Summary` 之后（聊天内无 Summary 则在标题后、实现细节之前）。全文档只出现一处。
+**Position:** immediately after Summary, or after the title and before details for chat without Summary. Include exactly once.
 
-**各段合同**：
+**Section contracts**
 
-| 段 | 要求 |
+| Section | Requirement |
 |----|------|
-| 一句话 | 计划要改变什么；≤40 字优先 |
-| 为什么 | 不做会怎样 / 解决的真实痛点；≤2 句 |
-| 步骤白话 | 把 Tasks 译成「先…再…；做完能看到…」；禁止复读任务标题 |
-| 怎样算完成 | 可观察结果；对照验收但用短句 |
-| 易踩坑 | 1–3 条最易误解的边界/假设/术语；没有则写「暂无」 |
+| 一句话 | What changes, preferably within 40 Chinese characters |
+| 为什么 | Consequences of inaction or the actual pain point, at most two sentences |
+| 步骤白话 | Translate tasks into concrete sequence and visible results. Never just repeat task titles |
+| 怎样算完成 | Short observable outcomes aligned to acceptance |
+| 易踩坑 | One to three easily misunderstood boundaries, assumptions or terms. If none use 暂无 |
 
-**语言规则**（开发者受众）：
+**Language rules for developers**
 
-- 短句；先结论后细节。
-- 不出现未解释的内部缩写；必要术语括号内一句定义。
-- 类比可以有，但必须紧挨字面含义；禁止只有类比没有机制。
-- 不夸大、不隐藏重要限制。
-- **与正文事实一致**：不引入计划里没有的承诺，不删掉已写明的禁止项。
-- 长度一屏优先（约 15–35 行）；任务多时步骤白话可按阶段合并，但每步都要有「完成时能看到什么」。
+- Short sentences. Conclusion before details.
+- Never leave internal abbreviations unexplained. Define necessary terms in one parenthetical sentence.
+- Analogies require the literal explanation alongside them. Never substitute an analogy for the mechanism.
+- Do not exaggerate or hide material restrictions.
+- **Match the body:** no additional promises or omitted prohibitions.
+- Prefer one screen (about 15–35 lines). For long plans you may group steps by phase, but each step must show a visible completion outcome.
 
-### Step 5: Self-Review（写完计划后）
+### Step 5: Self-review after drafting
 
-先做一次无人值守检查。假设用户授权实施后离开，能否按计划推进到最终交付？把能提前解决的决策、失败恢复、可并行或独立推进的工作、必须人工介入的节点和最终验收补清楚。真正缺少关键决策时回到澄清，普通技术选择不交回用户。
+Perform an unattended readiness check. Could work continue to final delivery if the user authorizes implementation and leaves? Resolve foreseeable decisions, failure recovery, independent or parallel work, essential human steps and final checks. Return to clarification only for genuinely missing key decisions. Do not hand routine technical choices back.
 
-1. 需求每项都能指向某个 Task？缺口补任务或写明 Out of Scope。
-2. 占位符扫描：命中「禁止占位符」任一模式则改掉。
-3. 一致性：跨 Task 命名/路径/接口一致。
-4. 人话版五段齐全、顺序正确、与正文无事实冲突。
+1. Does each requirement map to a task? Add missing work or mark it out of scope.
+2. Scan for prohibited placeholders. Any match fails the plan and must be replaced.
+3. Check names, paths and interfaces across tasks for consistency.
+4. Verify the five overview sections, correct order and consistency with the body.
 
-自检后交付计划或解释。若已保存，附文件路径。仅规划时到此结束，不自动开始第一个任务。
+After self-review deliver the plan or explanation. Give the path if saved. For planning only stop here without starting the first task.
 
 ## Anti-patterns
 
-| 错误 | 正确 | 原因 |
+| Wrong | Correct | Why |
 |------|------|------|
-| 只交任务列表不写人话版 | 强制 `## 人话版` 五段 | 人看不懂的计划无法审阅 |
-| 步骤白话复读任务标题 | 写成「做什么 + 做完能看到什么」 | 复读不降低理解成本 |
-| 只有类比没有字面含义 | 类比与真实机制成对出现 | 类比会误导边界 |
-| 未澄清就输出完整计划 | 先 P0→P3 收集关键信息 | 避免计划偏离真实目标 |
-| 默认可改基础库/工具链/结构 | 未获许可写入 Assumptions/Risks | 避免越权规划 |
-| 验收标准写「完成实现」 | 写可观察行为或检查命令 | 否则无法判断是否完成 |
-| 验收含 TBD/TODO | 写具体可验证内容 | 占位符使计划不可执行 |
-| 按技术分层拆 Task | 按垂直切片/用户价值拆 | 便于迭代和验收 |
-| 草案写入 plans | 只保存 decision-complete | 减少死计划 |
-| 人话版擅自加戏/删禁止项 | 与计划正文逐条对齐 | 解释不得改变承诺 |
-| 解释任意技术话题 | 转 `eli5` 或普通回答 | 本 skill 只服务计划节点 |
+| Task list alone | Require all five sections of `## 人话版` | An incomprehensible plan cannot be reviewed |
+| Repeat task titles | Explain what happens and what becomes visible | Repetition does not clarify |
+| Analogies alone | Explain the literal mechanism too | Analogies can misrepresent boundaries |
+| Full plan without necessary clarification | Resolve P0 through P3 first | Avoid misalignment |
+| Assume permission for libraries, tools or structure | Confirm authority or list assumptions and risks | Prevent overreach |
+| “Complete implementation” as acceptance | Specify observable behavior or a check command | Must be verifiable |
+| TBD or TODO in acceptance | Use concrete criteria | Placeholders prevent execution |
+| Tasks split by technical layer | Deliver vertical slices by user value | Support iteration and acceptance |
+| Drafts in plans | Save settled plans only | Avoid unusable plans |
+| Add promises or drop prohibitions in overview | Check each item against the body | Explanations must preserve commitments |
+| Explain arbitrary technical topics | Use eli5 or an ordinary answer | This skill serves planning points only |
 
 ## Checklist
 
-- [ ] 已识别为计划节点（或用户显式调用）
-- [ ] 澄清覆盖 P0–P3 中必要轴；未授权基础改动未默认纳入
-- [ ] 计划含 Background / Scope / File Structure / Tasks
-- [ ] Task 垂直切片、可独立、可验证、无占位符
-- [ ] decision-complete 才落盘；路径已告知用户
-- [ ] `## 人话版` 五段固定顺序且位置正确
-- [ ] 语言为开发者可读短句；术语已解释；类比不空心
-- [ ] 人话版与正文事实一致
-- [ ] 已执行 Self-Review
-- [ ] 整体验收可验证，复杂计划有执行边界，落盘时含进度区块，编号带具体内容。
-- [ ] 已核对用户授权。仅规划时，除约定的计划文件外未改动项目，交付后停止。
+- [ ] Identified a planning point or explicit invocation.
+- [ ] Addressed necessary P0–P3 questions without assuming permission for foundational changes.
+- [ ] Included Background, Scope, File Structure and Tasks.
+- [ ] Tasks are independent, verifiable vertical slices without placeholders.
+- [ ] Saved only decision-complete plans. Gave the user the path.
+- [ ] Fixed ## 人话版 with five ordered sections and correct position.
+- [ ] Short developer-friendly sentences and explained terms. Pair analogies with literal mechanisms.
+- [ ] Overview agrees with facts in body.
+- [ ] Self-review complete.
+- [ ] Overall acceptance is verifiable. Complex plans define execution boundaries and include progress when saved. Numbered references include specific descriptions.
+- [ ] Checked authorization. Planning alone changes only the agreed plan file. Stop after delivery.
 
-## 协作关系
+## Related skills
 
-- 任意主题、任意受众的通俗解释 → `eli5`
-- 文档位置与完成后清理 → 项目约定（如 `project-doc-organization`）
-- 会话边界交接文档 → `session-handoff`（计划文件里的 Handoff Notes 只服务本计划；跨会话状态由 `session-handoff` 承担，且只指向计划路径）
+- Plain explanations for any topic or audience → eli5.
+- Document placement and retirement → project conventions such as project-doc-organization.
+- Session transitions → session-handoff. Plan Handoff Notes only support that plan. A cross-session handoff references the plan path without repeating it.

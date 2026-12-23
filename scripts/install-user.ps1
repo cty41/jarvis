@@ -29,6 +29,7 @@ param(
     [string]$ProjectRoot,
     [switch]$IncludeClaude,
     [switch]$ScopeGuard,
+    [string]$GlobalRule,
     [ValidateSet('All','Codex','Cursor','Qoder')]
     [string]$HostTarget = 'All',
     [switch]$IncludeRules,
@@ -160,6 +161,14 @@ try {
     $manifest = Get-InstallManifest
     $knownPackSkills = @($manifest.defaultSkills)
     . (Join-Path $PSScriptRoot 'scope-guard-install.ps1')
+    if ($PSBoundParameters.ContainsKey("GlobalRule")) {
+        if ($ScopeGuard -or $IncludeRules -or $RulesOnly -or $IncludeClaude -or $ProjectRoot -or
+            $PSBoundParameters.ContainsKey("Scope") -or ($Status -and ($Remove -or $DryRun))) {
+            throw "Incompatible global rule options."
+        }
+        Invoke-GlobalRule $GlobalRule
+        exit 0
+    }
     if ($ScopeGuard) {
         if ($Scope -ne 'User' -or $ProjectRoot -or $IncludeClaude) { throw 'Scope Guard requires user scope without IncludeClaude or ProjectRoot.' }
         if (($Status -and ($Remove -or $DryRun -or $RulesOnly -or $IncludeRules)) -or ($RulesOnly -and $IncludeRules)) { throw 'Incompatible Scope Guard options.' }
@@ -269,6 +278,15 @@ try {
         events = @($events)
     }
     if ($Json) { $result | ConvertTo-Json -Depth 6 } else { Write-Host "`n[done ] requested=$($skills.Count) conflicts=$conflicts (inspect events)" }
+    if (!$Json -and !$DryRun -and !$conflicts) {
+        Write-Host '[links] Linked skills only. Checking prerequisites without installing packages...'
+        $doctorOptions = if ($resolvedProjectRoot) { @{ProjectRoot=$resolvedProjectRoot} } else { @{} }
+        try {
+            & "$PSScriptRoot/doctor.ps1" @doctorOptions
+        } catch {
+            Write-Warning "Runtime readiness unknown. Run scripts/doctor.ps1. $_"
+        }
+    }
     if ($conflicts -gt 0) { exit 2 }
     exit 0
 } catch {

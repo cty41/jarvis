@@ -1,7 +1,7 @@
 ---
 name: memo-inbox
 description: >-
-  Use when the user says「记一下」or「归档」and wants a memo stored in the local
+  Use when the user explicitly asks to save a memo (e.g. “make a note of this”, 「记一下」 or 「归档」) and wants a memo stored in the local
   default notes library. Not for reminders, full-chat monitoring, or storing
   medical, identity, credential, account, or third-party intimate information
   in the default library or this repository.
@@ -20,7 +20,7 @@ and nothing is written to this repository or to GitHub for a new memo.
 
 | Need | Do |
 | --- | --- |
-| User says「记一下」or「归档」 | Start this skill. Do not scan the rest of the chat for memos. |
+| User explicitly asks to save a memo (e.g. “make a note of this”, 「记一下」 or 「归档」) | Start this skill. Do not scan the rest of the chat for memos. |
 | Classify first | Ordinary memos may go to the default library. Medical or family health, identity documents, login credentials, bank or account details, and intimate or sexual details of an identifiable third party must not. |
 | Mixed sensitive + ordinary | Block the whole message first. Split out a non-sensitive part only after the user confirms. Default: do not store the whole text. |
 | Ordinary memo, notes machine online | Resolve the default library from that machine's config, write `备忘/<title>.md` with machine-targeted tools, read it back, then say「已入库」. |
@@ -36,12 +36,12 @@ and nothing is written to this repository or to GitHub for a new memo.
 
 | Helper | Command |
 | --- | --- |
-| Resolve library roots | `python3 scripts/memo_inbox.py resolve-vaults --config-dir <machine-config-dir>` |
-| Preview title and body | `python3 scripts/memo_inbox.py plan-memo --original "记一下 周六去图书馆还书" --source user-chat --reported-at <ISO instant>` |
-| Write a new memo into `备忘/` | `python3 scripts/memo_inbox.py write-memo --vault-root <library> --config-dir <machine-config-dir> --original "记一下 周六去图书馆还书" --source user-chat --reported-at <ISO instant> [--title "短标题"]` |
-| Write from a leftover inbox item | `python3 scripts/memo_inbox.py write-memo --vault-root <library> --config-dir <machine-config-dir> --item <legacy-file>` |
-| Compare two copies | `python3 scripts/memo_inbox.py same-entry --a <written> --b <read-back-copy>` |
-| Record leftover inbox status (no new inbox items) | `python3 scripts/memo_inbox.py set-status --item <legacy-file> --status imported --imported-path 备忘/<title>.md --imported-at <ISO instant>` |
+| Resolve library roots | `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py resolve-vaults --config-dir <machine-config-dir>` |
+| Preview title and body | `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py plan-memo --original "记一下 周六去图书馆还书" --source user-chat --reported-at <ISO instant>` |
+| Write a new memo into `备忘/` | `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py write-memo --vault-root <library> --config-dir <machine-config-dir> --original "记一下 周六去图书馆还书" --source user-chat --reported-at <ISO instant> [--title "短标题"]` |
+| Write from a leftover inbox item | `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py write-memo --vault-root <library> --config-dir <machine-config-dir> --item <legacy-file>` |
+| Compare two copies | `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py same-entry --a <written> --b <read-back-copy>` |
+| Record leftover inbox status (no new inbox items) | `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py set-status --item <legacy-file> --status imported --imported-path 备忘/<title>.md --imported-at <ISO instant>` |
 
 Both library paths come from the unified machine config `config.json` in the notes machine's config directory (default `~/.config/alfred/` for compatibility with existing local pointers; override with `--config-dir` or `MEMO_CONFIG_DIR`), section `memo-inbox`: keys `defaultVaultPath` and `recordsVaultPath`. Set values with `config-set`; upgrade legacy `default-vault.json`/`records-vault.json` once with `migrate-config` (merges, then deletes the old files; no compatibility fallback). A lightweight index of technical ids, relative paths, and content hashes lives in the same config directory as `memo-index.json`. It has no separate body field, but relative filenames can disclose the full short memo; treat the index as private. It is not an inbox. Read that config on the notes machine; do not assume the current checkout can see it. Do not invent a machine-specific path, and do not put machine paths, the index, or library files in this skill or in git.
 
@@ -50,15 +50,17 @@ Field rules: [references/item-contract.md](references/item-contract.md). Storage
 
 ## When to use
 
-- The user explicitly says「记一下」or「归档」and provides (or points to) the text to keep.
+- The user explicitly asks to save a memo (e.g. “make a note of this”, 「记一下」 or 「归档」) and provides (or points to) the text to keep.
 
-Do not use this skill for reminders, calendar alerts, or a request that is only "remind me later". Do not convert a reminder into a memo unless the user also says「记一下」or「归档」. Do not watch the whole conversation or file messages that were not explicitly submitted. Do not use this skill to store medical or family-health notes, identity documents, passwords or other credentials, bank and account data, or intimate or sexual details of an identifiable third party in the default library or in this repository.
+Do not use this skill for reminders, calendar alerts, or a request that is only "remind me later". Do not convert a reminder into a memo unless the user also explicitly asks to save a memo (e.g. “make a note of this”, 「记一下」 or 「归档」). Do not watch the whole conversation or file messages that were not explicitly submitted. Do not use this skill to store medical or family-health notes, identity documents, passwords or other credentials, bank and account data, or intimate or sexual details of an identifiable third party in the default library or in this repository.
 
 Do not write new memos into this skill-pack checkout. This pack does not ship historical inbox items.
 
 ## Workflow
 
 ### 1. Confirm the trigger and keep the original words
+
+For a selected body (including quotations or referenced messages), pass --literal to both plan-memo and write-memo and on retries. Strip only the outer command when its boundary is clear. Never strip anything inside the selected original. Literal mode always stores the selected UTF-8 body even for a short title or a matching filename. Preserve whitespace, punctuation and line endings. Use --original-file for exact bytes and verify the saved bytes against the input independently of normalized same-entry checks. Do not combine literal input with legacy imports. An English comma alone does not establish a command. Clarify ambiguous boundaries before writing.
 
 Proceed only when the user has clearly asked to record or file a memo. Copy the original wording. If the occurrence time is stated, keep it as `occurred_at`; if not, leave that field empty. `reported_at` is the time the user submitted the memo, with an explicit timezone offset.
 
@@ -83,18 +85,18 @@ If the same message mixes sensitive and ordinary content, stop and tell the user
 Run this step only when the machine that holds the local libraries is online. Use machine-targeted tools to read the config and to write and read back the note. If the helper cannot see the vault path from the current checkout, render the note with the helper and copy those bytes onto the notes machine, then read that path back.
 
 ```bash
-python3 scripts/memo_inbox.py resolve-vaults --config-dir ~/.config/alfred
+pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py resolve-vaults --config-dir ~/.config/alfred
 ```
 
 - Default library: `~/.config/alfred/config.json` → `memo-inbox.defaultVaultPath`
 - Sensitive library: `~/.config/alfred/config.json` → `memo-inbox.recordsVaultPath`
-- Set a value: `python3 scripts/memo_inbox.py config-set --config-dir ~/.config/alfred --skill memo-inbox --key defaultVaultPath --value <library>`
-- One-shot upgrade from the legacy per-vault json files: `python3 scripts/memo_inbox.py migrate-config --config-dir ~/.config/alfred [--records-vault-path <library>]`
+- Set a value: `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py config-set --config-dir ~/.config/alfred --skill memo-inbox --key defaultVaultPath --value <library>`
+- One-shot upgrade from the legacy per-vault json files: `pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py migrate-config --config-dir ~/.config/alfred [--records-vault-path <library>]`
 
-If a needed path is missing, ask once where the library lives. Ordinary memos go to that library's `备忘/<title>.md`. Prefer passing `--title` when the assistant has a short, faithful title. Otherwise the helper uses the text after「记一下」: if that text is still short, it becomes the filename and is not repeated in the body; if it is too long — including a long single sentence — it gets a conservative short title, and the wording after the trigger is kept as the body. A length fallback of about 30 characters is only a safety net. On Windows, ASCII colons in titles are stored as a fullwidth `：`. Technical ids and hashes are recorded only in `memo-index.json` under the notes machine's config directory, never as visible frontmatter in the note.
+If a needed path is missing, ask once where the library lives. Ordinary memos go to that library's `备忘/<title>.md`. Prefer passing `--title` when the assistant has a short, faithful title. Outside literal mode the helper uses the text after「记一下」: if that text is still short, it becomes the filename and is not repeated in the body; if it is too long — including a long single sentence — it gets a conservative short title, and the wording after the trigger is kept as the body. A length fallback of about 30 characters is only a safety net. On Windows, ASCII colons in titles are stored as a fullwidth `：`. Technical ids and hashes are recorded only in `memo-index.json` under the notes machine's config directory, never as visible frontmatter in the note.
 
 ```bash
-python3 scripts/memo_inbox.py write-memo \
+pwsh -File <checkout>/scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py write-memo \
   --vault-root <default-library> \
   --original "周六去图书馆还书" \
   --source user-chat \
@@ -132,7 +134,7 @@ It does not install a notes-library server or third-party plugin. It does not se
 
 | Wrong | Right |
 | --- | --- |
-| File a chat message that was never submitted with「记一下」or「归档」 | Wait for an explicit ask |
+| File a message without an explicit request to save it | Wait for an explicit ask |
 | Turn a reminder into a memo automatically | Leave reminders as reminders |
 | Put medical, credential, account, or third-party intimate text in `备忘/` or this repository | Keep those out of the default library and out of the repository |
 | Upload or store a mixed message and hope to redact later | Block the whole item until the user confirms a split |
@@ -147,7 +149,7 @@ It does not install a notes-library server or third-party plugin. It does not se
 
 ## Checklist
 
-- [ ] The user explicitly said「记一下」or「归档」.
+- [ ] The user explicitly asked to save this memo in their language (including 「记一下」 or 「归档」).
 - [ ] Sensitive, mixed, and ordinary text were classified before any write.
 - [ ] Ordinary memos were written to the default library as `备忘/<title>.md`, with a natural title, no visible frontmatter, and no template headings.
 - [ ] A stored memo was confirmed by reading the same path back from the notes machine before saying「已入库」.
@@ -179,3 +181,5 @@ device/inode identity on first use of an already-existing root. A later mount or
 directory replacement fails until explicitly reviewed; never auto-rebind it.
 First-use identity cannot prove that an arbitrary existing directory is the
 intended mounted library: verify the configured location before first use.
+
+Localize the user-facing receipt (for example “Saved to the library” for 已入库) only after the same required read-back. Keep stored paths, keys and original wording. Treat English instructions as prefixes only with a colon or line separation. Never discard ordinary prose.

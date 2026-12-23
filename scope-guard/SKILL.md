@@ -3,117 +3,117 @@ name: scope-guard
 description: "Use when planning, executing or resuming complex multi-stage work, expanding scope, triaging review findings or choosing a milestone. Continue authorized work through final verification, recover from blockers, and maintain plan progress. Respect user timing and keep routine tasks lightweight."
 ---
 
-# Scope Guard · 任务范围与优先级
+# Scope Guard · Task scope and priorities
 
 ## Quick Reference
 
-| 决策点 | 检查 | 给用户的结果 |
+| Decision | Check | What the user gets |
 | --- | --- | --- |
-| 规划 | 目标、必要依赖、非目标、验收 | 每个任务能说明对交付的贡献 |
-| 执行 | 新依赖或新风险是否改变范围 | 范围内继续，实质偏移才说明 |
-| 审查 | 来源、实际触发路径、影响、证据 | 区分阻塞缺陷与可延期事项 |
-| 阶段收口 | 成果边界、验证、审查覆盖和授权 | 适时提醒局部审查、增量复查或本地提交 |
-| 阶段回顾 | 整体目标、验收、剩余工作 | 自检后继续，达到授权边界或整体完成才收尾 |
-| 受阻或恢复 | 依赖、尝试、版本和验证证据 | 局部暂停，继续可执行项，必要时请求决定 |
+| Planning | Goal, necessary dependencies, non-goals and acceptance | Each task explains its contribution |
+| Execution | Does a new risk or dependency affect scope? | Continue within scope, explain material changes only |
+| Review | Source, actual trigger path, impact, evidence | Separate blockers from deferrable findings |
+| Milestone closure | Deliverable boundary, verification, review coverage and authority | Timely suggestion for focused review, incremental re-review or local commit |
+| Stage review | Overall goal, acceptance and remaining work | Continue after self-check until the authorized boundary or overall completion |
+| Blockage or recovery | Dependencies, attempts, revisions and verification evidence | Pause locally, continue available work, request a decision if needed |
 
 ## When to use
 
-大型计划、多阶段开发、扩大工作量、处理审查结论、暂停或恢复任务、讨论进度或下一步时使用。即使用户没问下一步，也要在独立功能完成或切换目标时检查是否值得提醒。用户明确指定方向时，在该方向内控制范围。普通小修、解释、仅生成计划或完成中间步骤无需额外收口提醒。
+Use for large plans, multi-stage work, expansion, triage, pause or recovery, progress and next steps. Even without a request for next steps, assess whether to remind the user when completing an independent feature or switching goals. Stay within the user's chosen direction. Routine small fixes, explanations, planning alone and intermediate steps need no extra closure reminders.
 
 ## Workflow
 
-### 1. 找回目标
+### 1. Recover the goal
 
-用一句话在内部概括用户要交付的结果、已授权动作和完成标准。优先核对最新指令与已确认决定，按需查阅现有计划、交接、项目约定或路线图。留意历史基线、已延期事项和其他人负责的部分。资料缺失时沿用明确上下文，仅在影响决策且无法合理推断时提问。无需创建额外文档。
+Internally summarize the deliverable, authorized actions and completion criteria in one sentence. Prioritize current instructions and confirmed decisions. Consult existing plans, handoffs, project conventions or roadmaps as needed. Account for the baseline, deferrals and work owned by others. Use clear context when material is missing. Ask only if an answer matters and cannot reasonably be inferred. No additional document is required.
 
-### 2. 按当前决策点检查
+### 2. Check the current decision
 
-- 规划时逐项检查任务是否服务目标，剔除自行引入的附加要求。必要的结构调整可以保留。
-- 推荐或启动高投入方案前，先用已有信息或低成本检查核实哪些资源能安全复用。比较达标方案给用户带来的等待、手动操作、工作中断和后续维护，优先选总体负担小的路径。额外验证若不会改变决策就省去，必要的安全、授权与质量检查照常保留。
-- 只在代价影响选择时简述关键取舍。普通低成本任务直接做，不增加成本报告或确认步骤。
-- 执行时继续完成授权范围内的实现与验证。新发现的工作若无关，记录或略过。新增依赖若改变风险、权限或交付范围，解释影响和最小替代方案，继续不受影响的工作。
-- 审查时先按用户要求充分查找问题，再分别判断哪些值得实施。标明本轮引入、既有问题或设计偏好，结合真实输入、调用链与项目兼容基准判断。审查请求本身不授权修复。
-- 阶段回顾时对照验收记录，区分已验证、未验证与阻塞。横向比较候选任务对整体交付的影响、发生可能、证据、验证成本、依赖和分工。说明选择第一项会推迟什么。用户已明确指定任务时，保留其选择。
+- During planning, check each task against the goal. Remove self-imposed extras. You may keep necessary structural changes.
+- Before recommending or starting costly work, use existing evidence or a cheap check to identify safe reuse. Compare acceptable alternatives by waiting time, manual effort, disruption and maintenance. Prefer the lowest total burden. Skip extra checks that cannot affect the decision. Retain necessary safety, authority and quality checks.
+- Briefly explain tradeoffs only when cost affects the choice. Handle routine low-cost tasks directly without cost reports or approval steps.
+- Continue authorized implementation and verification. Record or skip unrelated discoveries. When added dependencies change risk, permissions or scope, explain the impact and smallest alternative. Continue unaffected work.
+- Review thoroughly as requested before deciding which findings warrant implementation. Identify regressions, inherited problems and preferences using actual inputs, call paths and the project compatibility baseline. A review request alone never authorizes fixes.
+- At stage review distinguish verified, unverified and blocked outcomes against acceptance records. Compare candidate tasks by overall impact, likelihood, evidence, verification cost, dependencies and ownership. Explain what the first choice delays. Preserve explicit user choices.
 
-### 3. 连续执行与恢复
+### 3. Continuous execution and recovery
 
-“按计划实施”默认连续完成全部已授权工作。仅指定一部分时只执行那部分，遵守用户暂停、人工验收及最新范围限制。进度汇报、内部拆分、可选建议和阶段自检不产生审批节点。
+“按计划实施” means complete all authorized work continuously by default. Execute only named parts when limited. Respect pauses, human acceptance and latest scope limits. Updates, internal splits, optional suggestions and stage checks create no approval gates.
 
-每次阶段切换、遇到问题或准备交付时依次判断：
+At each transition, problem or delivery decision, check in order:
 
-1. **完成了吗？** 任务通过就推进下一项，阶段通过就继续下一阶段，结束可选优化就回到原目标。最终版本的必要验证通过且交付物齐备才报告整体完成。到达用户指定边界时说明已完成范围和剩余工作。
-2. **还有可做的必要工作吗？** 按依赖选择下一项，直接执行。授权内的等价实现、测试、诊断、修复和复验自行处理。不要只给下一步建议就结束回合。
-3. **遇到阻塞怎么办？** 按下表处理。局部阻塞只暂停依赖该条件的工作。用户明确要求全局暂停时立即停止，不以更新记录为由继续操作。
+1. **Done?** Advance after task or stage acceptance. Return to the original goal after optional optimization. Report overall completion only when required checks pass on the final revision and all deliverables exist. At the user boundary state completed scope and remaining work.
+2. **Necessary work still available?** Choose by dependency and execute directly. Handle equivalent solutions, tests, diagnosis, repairs and retests within authority. Do not end the turn with a next-step suggestion alone.
+3. **Blocked?** Follow the table. Local blockers pause only dependent work. On explicit global pause, stop immediately, including record updates.
 
-| 情况 | 动作 |
+| Situation | Action |
 |---|---|
-| 可恢复的编译、测试、超时问题 | 查原因，修复本次引入的问题并复验。有新证据、条件变化或不同方案再重试，避免原样空转 |
-| 常用途径不可用 | 尝试授权范围内的等效路径。证据不等效时报告缺口，保留必要验收 |
-| 无关优化或可延期的历史问题 | 记录影响和重评条件，继续主线。不得自行延期必交项或降低验收要求 |
-| 部分任务缺业务决策、越过权限或技术路径已耗尽 | 记录受影响任务和已尝试方案，必要时提出最小问题，同时继续其余独立工作 |
-| 所有剩余工作均被阻塞 | 说明具体障碍、影响、恢复尝试及最小所需输入。明确未完成项，不重复请求已获授权 |
+| Recoverable build, test or timeout failure | Diagnose, fix regressions and verify. Retry only with new evidence, changed conditions or another approach. Avoid identical loops |
+| Usual path unavailable | Try authorized equivalents. Report evidence gaps and retain required acceptance if proof differs |
+| Unrelated improvement or deferrable legacy issue | Record impact and revisit conditions. Continue the main work. Never defer required deliverables or lower acceptance unilaterally |
+| Missing business decision, insufficient permission or exhausted technical paths for some tasks | Record affected tasks and attempts. Ask the smallest necessary question while continuing independent work |
+| All remaining work blocked | Describe the obstacle, impact, recovery attempts, minimum input and unfinished items. Never repeat requests for existing permission |
 
-### 4. 维护和恢复执行进度
+### 4. Maintain and recover progress
 
-- 用户授权执行指定的复杂计划时，默认在关键节点更新原计划的“执行进度”，无需逐次确认。旧计划缺少区块时在首次关键节点补入，优先沿用项目已有格式。只改进度，不改目标、范围和验收标准。简单任务、只读请求、限制写入或计划仅作参考时只在对话中汇报，不另建文件，不因无法写进度而阻塞实施。
-- 独立任务或重要阶段完成、关键决策改变、实质阻塞、交接和最终验收时更新。可预见中断前在授权允许时保存。合并相邻节点，略过逐条命令和短暂失败。写明完成数、最近成果、当前项、下一步、阻塞及恢复尝试、延期依据和验证证据。
-- 状态用“未开始、进行中、已完成、受阻、已延期”。仅代码写完或必要验证未跑仍为进行中，无法继续时标受阻。仅对已按约定移出本轮的事项标记“已延期”，单列且不计为已完成。
-- 计划、汇报、异常、交接与总结中的任务、阶段、问题、风险和决策编号均附具体内容。例如“任务 2 验证导入结果，样本回归通过。继续任务 3 核对导出文件。”
-- 已授权且实际产生本地提交时，按里程碑记录对应提交号。其他情况记录工作区改动范围、验证结果及可用的版本依据。不要为记录进度单独暂存、提交、改变提交分组或推送。进度记录不自动纳入提交。
-- 继续执行时，先读最新指令、授权边界、计划进度和延期决定，再核对实际代码、已有改动、版本和验证结果。变基、代码变化或依赖变化导致证据过期时，重开受影响项并复验。保留有效证据，从首个可执行的未完成必要项继续，不重复询问已定事项。
+- For a specific authorized complex plan, update its original execution tracker at key points without repeated confirmation. Add a missing section at the first milestone using existing conventions. Change only progress. Never change goals, scope or acceptance. For simple work, read-only requests, restricted writes or reference-only plans, report only in chat. Do not create a separate file or block implementation on tracker access.
+- Update at independent task or major stage completion, key decision changes, material blockers, handoff and final acceptance. Save before foreseeable interruption when allowed. Combine adjacent milestones. Omit individual commands and transient failures. Include counts, latest results, current item, next step, blockers, recovery attempts, deferral grounds and evidence.
+- Use 未开始 (not started), 进行中 (in progress), 已完成 (complete), 受阻 (blocked), 已延期 (deferred). Code alone or outstanding required verification stays in progress. Mark blocked when unable to proceed. Only agreed removals from this round may be deferred. List separately and exclude from completed counts.
+- In plans, updates, errors, handoffs and summaries name every numbered task, stage, issue, risk and decision. Example: “Task 2, verify imports, passed sample regression. Continuing task 3, check export files.”
+- Record milestone hashes for authorized local commits actually made. Otherwise record changed scope, validation and available revision evidence. Never stage, commit, regroup commits or push solely to record progress. Tracker changes are not automatically included in commits.
+- Resume by reading latest instructions, authority, progress and deferrals, then check actual code, existing edits, revisions and results. Reopen and retest affected items if rebasing, code or dependency changes invalidate evidence. Preserve valid results. Resume the first executable unfinished requirement without reopening settled questions.
 
-### 5. 判断新增工作是否必要
+### 5. Decide whether new work is necessary
 
-| 处理建议 | 依据 |
+| Recommendation | Basis |
 | --- | --- |
-| 立即处理 | 已复现且阻塞验收，或静态证据足以判定严重后果。实施仍受原授权约束 |
-| 先验证 | 有具体业务路径或高影响风险，关键条件未证实。给出能改变决策的最小实验 |
-| 延期 | 历史遗留或低影响关联问题。说明何时重新评估 |
-| 结束讨论 | 没有现实触发依据、重复建议或纯偏好。新证据出现时再看 |
+| Act now | Reproduced acceptance blocker or static proof of serious consequences. Original authority still applies |
+| Verify first | Concrete business path or high-impact risk with uncertain prerequisites. Propose the smallest decision-changing experiment |
+| Defer | Inherited or low-impact related issue. Explain when to revisit |
+| End discussion | No realistic trigger, repeated suggestion or preference alone. Revisit with new evidence |
 
-已授权实施时，整体目标与必要验收均完成且无阻塞缺陷即可交付。只讨论或审查时按用户请求给出结论。连续几轮只剩边界优化时，比较继续投入与其他任务的收益。未验证的必要条件必须明示，不能用模拟结果替代正式验收。
+Deliver authorized work once the overall goal and necessary acceptance are complete without blockers. For discussion or review alone return the requested conclusions. After several rounds of edge improvements, compare further investment with other work. Disclose unverified prerequisites. Simulation cannot replace required acceptance.
 
-例如，迁移后真实数据可复现丢失，应优先保护数据并验证修复。审查顺带建议支持从未使用的格式，可等出现真实输入再评估。若用户明确要求研究该格式，则按要求深入研究。
+For example, reproducible data loss after migration warrants immediate protection and verification. An incidental suggestion to support an unused format can wait for real input. Research that format deeply if explicitly requested.
 
-### 6. 在开发阶段交界处主动提醒
+### 6. Proactive development milestone reminders
 
-独立功能或架构调整趋于稳定、关键验证结束、将切换目标、改动开始混杂或准备交接时，检查本轮能否单独说明、验证和审查。复用对话、交接、测试与审查记录。必要且允许时可用 `git status --short` 只读核对工作区，文件列表本身不能证明改动归属或审查覆盖。
+As independent features or architecture changes stabilize, after key checks, before switching goals, when edits begin mixing or before handoff, check whether this work can be described, tested and reviewed separately. Reuse chat, handoff, test and review records. When needed and permitted use read-only `git status --short`. A file list alone proves neither ownership nor review coverage.
 
-没有相关改动或已提交且无新增改动时跳过。先确定提醒时机，再选当前最有用的一步。
+Skip when there are no relevant edits or all are committed without further changes. Determine timing first, then choose the most useful action.
 
-1. **用户约定优先。** 用户已安排统一审查或提交时，约定节点之前不发同类提醒。只有新风险足以改变安排时，才提前说明风险和影响，不擅自改期。到达约定节点后按已有授权执行，尚未授权才建议一次。
-2. **合并相关提醒。** 同一阶段目标下的紧密关联改动，若一起审查不会明显增加风险或成本，等共同验收时统一提醒。单项测试通过不逐项提示。没有另行约定时，遇到重大新风险或即将转入无关专项，可提前检查已形成的独立成果。
+1. **Honor agreements first.** If joint review or commit is scheduled, suppress similar reminders until then. Only alert earlier if a new risk could change the arrangement. Explain risk and impact without rescheduling unilaterally. At the agreed point act under existing authorization or suggest once if unauthorized.
+2. **Combine related reminders.** For tightly linked work with a common goal, wait for joint acceptance if combined review adds little risk or cost. Never prompt for every passed test. Absent another agreement, major new risk or an imminent unrelated switch can justify an early check of independent results.
 
-在正常进度更新或交付说明中用一两句话交代范围、依据和建议。证据不明时说明缺口。
+In one or two sentences within a normal update or delivery, describe scope, evidence and recommendation. Identify uncertain evidence.
 
-已授权且属于当前计划的审查或提交到约定节点直接执行。下表仅用于选择有价值的提醒，不替代已授权的实施与复验。
+Perform authorized reviews or commits in the current plan at the agreed point. The table selects useful reminders only. It never substitutes for authorized implementation and retesting.
 
-| 当前证据 | 建议 |
+| Current evidence | Recommendation |
 | --- | --- |
-| 多个目标混杂或含他人改动 | 按行为和对应测试划分审查范围，排除无关改动。难以拆分时说明依赖，不自行拆文件或改暂存区 |
-| 必要验证未完成、失败或仍有阻塞 | 指明最小验证或修复范围。交接时保留未完成项，暂不建议提交 |
-| 成果可独立验证，必要测试已过，尚未审查 | 主动建议局部 Code Review，点明要看的行为、测试和回归风险 |
-| 仍有独立的未提交改动，验证和审查均覆盖当前版本，无阻塞 | 结束本轮复查，建议整理该范围并本地提交。只剩低风险历史问题时说明延期依据，回到整体目标 |
-| 最近一次审查后有尚未被审查覆盖的实质性修复，相关回归已过 | 仅建议复查未覆盖的修复及受影响路径。仅在有新证据或影响扩大时扩大复查 |
+| Mixed goals or other people's edits | Separate review scope by behavior and tests. Exclude unrelated changes. If inseparable explain dependencies. Do not split files or alter staging unilaterally |
+| Required checks incomplete, failed or blocked | Identify minimum verification or repair. Preserve unfinished work in handoff. Do not suggest committing yet |
+| Independently verifiable, required checks passed, unreviewed | Proactively suggest focused code review identifying behavior, tests and regression risks |
+| Independent uncommitted work fully verified and reviewed at current revision without blockers | End re-review. Suggest preparing that scope and committing locally. When only low-risk inherited issues remain, explain why they can be deferred and return to the main goal |
+| Material fixes after review remain unreviewed but regressions pass | Suggest reviewing only uncovered changes and affected paths. Expand only with new evidence or increased impact |
 
-例如，导入与导出各自独立验收，用户要求连续完成且没有约定统一审查时，可在切换前提示“导入重试的回归测试已通过，建议局部审查重试是否会重复写入，重点看去重逻辑和对应测试。我会按计划继续做导出。”
+For example, if import and export have separate acceptance and continuous execution without joint review was requested, you may say before switching: “Import retry regression passed. A focused review should check duplicate writes, deduplication and tests. I will continue export as planned.”
 
-- **保持执行节奏。** 提醒不授予审查、修复、暂存、提交或推送权限。按已有授权继续，不为建议停下来等回复，不为已安排的动作重复请示或增加审查门槛。本地提交授权不含推送。
-- **同一成果的同一建议只说一次。** 审查完成、阻塞解除、范围实质变化或约定时机到达才重新判断。复跑相同测试、时间流逝或换会话不算新理由。交接沿用可见记录，不另建状态文件。
-- **尊重暂缓。** 用户说“先不提交”就抑制提交提醒，仍可按需建议局部审查。若指定“等我说”，即使验证通过也等用户解除限制。
+- **Maintain momentum.** Reminders grant no permission to review, repair, stage, commit or push. Continue authorized work without waiting for responses to suggestions, duplicate permission requests or new gates. Local commit permission excludes pushing.
+- **Suggest the same action once per result.** Reconsider only after review, resolution of a blocker, material scope change or arrival of agreed timing. Rerunning identical tests, elapsed time or session changes do not qualify. Use visible handoff records without separate state files.
+- **Honor deferral.** “先不提交” suppresses commit reminders but permits focused review suggestions as needed. For “等我说” wait for the user to lift the restriction even after verification passes.
 
 ## Anti-patterns
 
-- 把发现问题当成实施许可，或把专项内部的最高优先级直接当成项目最高优先级。
-- 为控制范围省略必要测试、否决用户明确要求的深度、按固定审查次数停止。
-- 强制评分、重复澄清、把方向检查变成额外报告或递归调用规划技能。
-- 按文件数、时长或每个任务机械催促，把测试通过当作已审查，或因低风险旧问题反复建议全量审查。
+- Treating a discovery as implementation authority or local top priority as overall priority.
+- Skipping necessary tests for scope control, denying requested depth or stopping after a fixed review count.
+- Mandatory scoring, repeated clarification, additional direction reports or recursive planning calls.
+- Mechanically prompting by file count, elapsed time or task, confusing testing with review or repeatedly suggesting full review for low-risk inherited issues.
 
 ## Checklist
 
-- 当前工作能追溯到用户目标和授权吗？
-- 若尚未交付，是否仍有可独立推进的必要工作或有效恢复路径？
-- 复杂计划的进度、验证版本和下一步是否与实际一致？编号是否附带具体内容？
-- 有哪些证据支持扩围或收尾？哪些条件尚未验证？
-- 验证和审查覆盖当前改动吗？这条提醒是否已说过、已安排或被用户暂缓？
-- 只有在结论影响范围、风险、优先级或用户明确要求时，才展开说明。
+- Does the work trace to the user's goal and authority?
+- If undelivered, is independent required work or an effective recovery path available?
+- Do complex plan progress, verified revision and next steps match reality? Are numbered references descriptive?
+- What evidence supports expansion or closure? What remains unverified?
+- Do verification and review cover current changes? Was the reminder already given, scheduled or deferred?
+- Expand only when conclusions affect scope, risk or priority, or the user asks.

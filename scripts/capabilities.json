@@ -1,0 +1,87 @@
+{
+  "answer-to-pdf": {
+    "requires": [
+      "tools/pdf-render/render.py",
+      "tools/pdf-render/assets.py",
+      "tools/pdf-render/browser-assets.json",
+      "tools/pdf-render/chart.js",
+      "tools/pdf-render/prepare.js",
+      "tools/pdf-render/print.css",
+      "tools/pdf-render/package-lock.json",
+      "answer-to-pdf/scripts/export.py",
+      "answer-to-pdf/references/edition.css",
+      "tools/pdf-render/probe.py"
+    ],
+    "tests": [
+      "tools/pdf-render/tests/export.test.mjs",
+      "answer-to-pdf/tests/edition.test.mjs",
+      "tools/pdf-render/tests/test_pdf.py",
+      "tools/pdf-render/tests/test_parity.py",
+      "answer-to-pdf/tests/edition.Tests.ps1"
+    ],
+    "group": "pdf",
+    "external": [
+      "Chromium-compatible browser",
+      "fonts for source text"
+    ]
+  },
+  "audio-transcribe": {
+    "requires": [
+      "audio-transcribe/scripts/transcribe.py"
+    ],
+    "tests": [
+      "audio-transcribe/scripts/test_transcribe.py"
+    ],
+    "group": "audio",
+    "external": [
+      "ffmpeg",
+      "cached model"
+    ]
+  },
+  "memo-inbox": {
+    "requires": [
+      "memo-inbox/scripts/memo_inbox.py"
+    ],
+    "tests": [
+      "memo-inbox/scripts/test_storage_safety.py",
+      "memo-inbox/scripts/test_memo_inbox.py"
+    ],
+    "group": "base"
+  },
+  "life-knowledge": {
+    "requires": [
+      "life-knowledge/kit/kb.ps1"
+    ],
+    "tests": [
+      "life-knowledge/kit/tests/InitDoctor.Tests.ps1",
+      "life-knowledge/kit/tests/Config.Tests.ps1",
+      "life-knowledge/kit/tests/DryRun.Tests.ps1",
+      "life-knowledge/kit/tests/Links.Tests.ps1",
+      "life-knowledge/kit/tests/PrivacyScan.Tests.ps1",
+      "life-knowledge/kit/tests/StorageSafety.Tests.ps1"
+    ],
+    "external": [
+      "pwsh"
+    ]
+  },
+  "knowledge-maintenance": {
+    "requires": [
+      "tools/okf-lite/catalog_impact.py",
+      "tools/okf-lite/validate_bundle.py"
+    ],
+    "tests": [
+      "tools/okf-lite/test_validate_bundle.py",
+      "tools/okf-lite/test_catalog_impact.py",
+      "tools/okf-lite/test_sync_safety.py"
+    ],
+    "group": "base",
+    "external": [
+      "git"
+    ]
+  },
+  "grill-me": {
+    "requires": [
+      "grilling/SKILL.md"
+    ]
+  }
+}

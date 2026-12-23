@@ -1,28 +1,28 @@
 ---
 name: skill-writing
-description: "Use when creating new skills or editing existing skills — ensures all skills follow progressive disclosure pattern"
+description: "Use when creating, editing or reviewing skills for progressive disclosure and portability."
 ---
 
 # Skill Writing Guide
 
-创建 skill 时必须遵循渐进式披露规范，确保 AI 能快速查找、正确使用。
+Skills must follow progressive disclosure so agents can locate and use them correctly.
 
 ## Quick Reference
 
-| 元素 | 必需 | 作用 |
+| Element | Required | Purpose |
 |------|------|------|
-| Frontmatter | ✅ | 仅 `name` + `description`，兼容 Codex/OpenCode |
-| Quick Reference | ✅ | 一行表格快速查找 |
-| When to use | ✅ | 明确触发条件 |
-| Workflow | ✅ | 分步指南 + 代码示例 |
-| Anti-patterns | 推荐 | 反模式警示 |
-| Checklist | 推荐 | 验证完成度 |
+| Frontmatter | Yes | Only name and description for Codex/OpenCode portability |
+| Quick Reference | Yes | One-line table entries for quick lookup |
+| When to use | Yes | Explicit triggers |
+| Workflow | Yes | Steps with code examples |
+| Anti-patterns | Recommended | Warn against mistakes |
+| Checklist | Recommended | Check completeness |
 
 ## When to use
 
-- 创建新的 skill 文件
-- 修改现有的 skill 内容
-- 审查 skill 是否符合规范
+- Create new skill files.
+- Modify existing skills.
+- Review skill conformance.
 
 ## Workflow
 
@@ -31,23 +31,23 @@ description: "Use when creating new skills or editing existing skills — ensure
 ```markdown
 ---
 name: my-skill
-description: "Use when [触发条件] — [核心价值]"
+description: "Use when [trigger] — [core value]"
 ---
 ```
 
-只使用 `name` 和 `description`。Codex 只依赖这两个字段触发技能；OpenCode 也支持 `.agents/skills/<name>/SKILL.md` 并通过 `name`/`description` 暴露技能。不要把 `allowed-tools`、`argument-hint`、`tools` 等单端字段写入 skill frontmatter；如需说明工具限制，写在正文 Workflow 中。
+Use only name and description. Codex relies on these for discovery. OpenCode also discovers .agents/skills/<name>/SKILL.md and exposes these fields. Keep allowed-tools, argument-hint, tools and host-specific fields out of portable frontmatter. Put tool limits in Workflow.
 
-`description` 必须包含用途和触发条件，因为正文只有在技能被加载后才可见。
+The description must state purpose and trigger conditions because the body becomes visible only after loading.
 
 ### Step 2: Quick Reference
 
 ```markdown
 ## Quick Reference
 
-| 操作 | API / 命令 |
+| Operation | API / command |
 |------|-----------|
-| 操作1 | `API1` |
-| 操作2 | `API2` |
+| Action 1 | API1 |
+| Action 2 | API2 |
 ```
 
 ### Step 3: When to use
@@ -55,37 +55,37 @@ description: "Use when [触发条件] — [核心价值]"
 ```markdown
 ## When to use
 
-- 场景1
-- 场景2
-- 场景3
+- Scenario 1
+- Scenario 2
+- Scenario 3
 ```
 
 ### Step 4: Workflow
 
-```markdown
+````markdown
 ## Workflow
 
-### Step 1: [步骤名]
+### Step 1: [step name]
 
-[说明]
+[explanation]
 
 ```csharp
-// 代码示例
+// Code example
 ```
 
-### Step 2: [步骤名]
+### Step 2: [step name]
 ...
-```
+````
 
 ### Step 5: Anti-patterns
 
 ```markdown
 ## Anti-patterns
 
-| ❌ 错误 | ✅ 正确 | 原因 |
+| Wrong | Correct | Reason |
 |---------|---------|------|
-| 错误做法1 | 正确做法1 | 原因1 |
-| 错误做法2 | 正确做法2 | 原因2 |
+| Mistake 1 | Correct action 1 | Reason 1 |
+| Mistake 2 | Correct action 2 | Reason 2 |
 ```
 
 ### Step 6: Checklist
@@ -93,27 +93,29 @@ description: "Use when [触发条件] — [核心价值]"
 ```markdown
 ## Checklist
 
-- [ ] 检查项1
-- [ ] 检查项2
-- [ ] 检查项3
+- [ ] Check 1
+- [ ] Check 2
+- [ ] Check 3
 ```
 
 ## Anti-patterns
 
-| ❌ 错误 | ✅ 正确 | 原因 |
+| Wrong | Correct | Reason |
 |---------|---------|------|
-| 没有 Quick Reference | 包含 Quick Reference | AI 无法快速查找 |
-| 没有 When to use | 包含 When to use | AI 不知道何时使用 |
-| 没有代码示例 | 包含代码示例 | AI 无法正确实现 |
-| 没有反模式 | 包含反模式 | AI 可能重复错误 |
+| No Quick Reference | Include Quick Reference | Enable quick lookup |
+| No When to use | Include When to use | Make activation clear |
+| No code example | Include a code example | Show how to implement correctly |
+| No anti-patterns | Include anti-patterns | Avoid repeated mistakes |
 
 ## Checklist
 
-- [ ] 包含 Frontmatter（name + description）
-- [ ] Frontmatter 不包含 `allowed-tools`、`argument-hint` 等非双端稳定字段
-- [ ] 包含 Quick Reference 表格
-- [ ] 包含 When to use 触发条件
-- [ ] 包含 Workflow 分步指南
-- [ ] 包含代码示例
-- [ ] 包含 Anti-patterns（推荐）
-- [ ] 包含 Checklist（推荐）
+- [ ] Frontmatter includes name and description.
+- [ ] Only name and description. Exclude host-specific fields such as allowed-tools and argument-hint.
+- [ ] Quick Reference table present.
+- [ ] When to use specifies trigger conditions.
+- [ ] Workflow provides a step-by-step guide.
+- [ ] Code example present. For instruction-only skills a fenced invocation example needs no additional runtime.
+- [ ] Anti-patterns included (recommended).
+- [ ] Checklist included (recommended).
+
+For Jarvis extensions also follow the repository extension principles. Verify semantic parity against the original clauses and declare runtime groups, probes and tests for bundled code.

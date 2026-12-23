@@ -48,7 +48,7 @@ Each numbered human step must say:
 
 - **操作**: exact user action.
 - **预期**: visible or experiential result.
-- **观察**: HUD、Output、Inspector 或其他明确命名的观察位置。
+- **观察**: HUD, Output, Inspector or another explicitly named observation location.
 - **失败保留**: screenshot, exact log, current scene/run state, seed, or save copy.
 - **存档边界**: production save, isolated run, read-only scene, or destructive consequence.
 
@@ -75,3 +75,5 @@ Output：无异常
 | Logic is fully asserted by automation | Put it under `无需重复人工验证`, not the human list. |
 
 Explicit and implicit `manual-qa-handoff` invocation must produce the same structure.
+
+Keep these Chinese headings and labels in existing contracts. For English presentation use the same order and meanings (This round, Pending from earlier rounds, No repeat manual verification, Environment and cleanup) with Action, Expected, Observe, Failure evidence and Save boundary. Keep ledger keys and stable IDs unchanged.

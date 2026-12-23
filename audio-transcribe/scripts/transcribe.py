@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["faster-whisper>=1.0"]
-# ///
 """Transcribe an audio file to JSON segments on stdout."""
 
 import argparse
@@ -18,6 +14,7 @@ def main() -> int:
     parser.add_argument("path")
     parser.add_argument("--language", default=None)
     parser.add_argument("--model", default="medium", choices=["small", "medium", "large-v3"])
+    parser.add_argument("--download-model", action="store_true", help="Allow a network download if the selected model is absent")
     args = parser.parse_args()
 
     if not os.path.isfile(args.path):
@@ -47,7 +44,11 @@ def main() -> int:
     from faster_whisper import WhisperModel
 
     audio = np.frombuffer(pcm, dtype=np.float32)
-    model = WhisperModel(args.model, compute_type="int8")
+    try:
+        model = WhisperModel(args.model, compute_type="int8", local_files_only=not args.download_model)
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"Cannot load {args.model}: {error}. Check cache or explicitly allow --download-model.", file=sys.stderr)
+        return 4
     segments, info = model.transcribe(audio, language=args.language, vad_filter=True)
     result = {
         "language": info.language,

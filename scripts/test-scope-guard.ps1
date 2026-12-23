@@ -49,7 +49,7 @@ Remove-TestLink $plan
 $copy = Join-Path $tempRoot 'guard checkout'
 $dir = Join-Path $copy 'scripts'
 New-Item -ItemType Directory -Path "$dir/user-instructions","$copy/scope-guard","$copy/plan-plain" | Out-Null
-foreach ($name in 'install-user.ps1','scope-guard-install.ps1','install-skills.json','user-instructions/scope-guard.md') {
+foreach ($name in 'install-user.ps1','scope-guard-install.ps1','global-rules.ps1','install-skills.json','user-instructions/scope-guard.md') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $dir $name)
 }
 foreach ($name in 'scope-guard','plan-plain') {

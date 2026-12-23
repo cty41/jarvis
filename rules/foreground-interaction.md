@@ -1,62 +1,62 @@
 <!-- policy-id: foreground-interaction -->
 
-# 前台交互与焦点保护规则
+# Foreground interaction and focus protection
 
-本规则约束 Agent 对桌面应用的前台控制。任务默认采用 `default-deny`：除非通过本规则的唯一例外门槛，不得抢占用户焦点。项目可在自己的规则中定义 "canonical 应用" 例外；无定义时不允许任何自动前台操作。
+Controls agent interaction with desktop applications. Deny by default. Never take focus without passing the sole exception gate below. Projects may define a canonical application lifecycle exception in their rules. Without one no automatic foreground action is allowed.
 
 ## Quick Reference
 
-| 场景 | 允许 | 禁止或停止条件 |
+| Scenario | Allowed | Prohibited or stop condition |
 |---|---|---|
-| 截图与视觉检查 | 后台测试产物、已有图片或获准的后台截图 | 不激活应用窗口，不用物理鼠标键盘补画面 |
-| 交互验证 | 后台运行时测试与受控输入注入链 | 不点击真实运行窗口；后台无法构造状态时标记人工视觉 QA 待办 |
-| 工具/MCP 故障恢复 | 配置、端口、进程、日志和状态的只读诊断 | 不点击连接控件、发送快捷键或切换焦点 |
-| Canonical 应用生命周期（仅当项目定义） | 已授权任务通过生命周期流程正常关闭并恢复 | 不激活窗口、不注入输入、不强杀、不打开原本未打开的应用 |
-| 其他桌面应用 | 后台 API、专用 connector、文件级工具 | 默认不调用 UI 自动化或窗口激活 |
+| Screenshots and visual review | Background test outputs, existing images or approved background capture | Never activate an application or use physical mouse or keyboard to fill gaps |
+| Interaction testing | Background runtime tests and controlled input injection | Never click real runtime windows. Record pending manual visual QA if state is unavailable |
+| Tool/MCP recovery | Read-only configuration, port, process, log and status checks | No connection clicks, keyboard shortcuts or focus changes |
+| Canonical application lifecycle (only if project-defined) | Graceful shutdown and restoration by an authorized lifecycle workflow | No window activation, input injection, force termination or opening applications that were not already running |
+| Other desktop software | Background APIs, dedicated connectors and file tools | No UI automation or window activation by default |
 
-## 定义
+## Definition
 
-以下任一行为都属于前台交互：
+Each of these counts as foreground interaction:
 
-- 对桌面应用调用 OS UI 自动化（Computer Use 或等价物）。
-- 调用 `activate_window`，或以点击、按键、输入、拖动、滚动等方式隐式激活窗口。
-- 切换窗口、改变当前焦点、控制真实鼠标或键盘。
-- 为截图、视觉 QA、编译、测试、构建、连接恢复或补充演示状态操作用户前台应用。
+- OS-level desktop UI automation (Computer Use or equivalent).
+- Calling activate_window or implicitly activating windows by clicking, keystrokes, typing, dragging or scrolling.
+- Switching windows, changing focus or controlling real mouse or keyboard.
+- Operating foreground applications for screenshots, visual QA, compilation, tests, builds, reconnection or completing a demo state.
 
-普通的“实现计划”“完成测试”“做视觉 QA”“生成截图”或类似任务授权不等于前台交互授权。
+Ordinary instructions to implement a plan, finish testing, perform visual QA or generate screenshots do not authorize foreground interaction.
 
 ## Default workflow
 
-1. 先判断计划动作是否会激活窗口或注入真实输入；会则按前台交互处理。
-2. 优先使用后台 API、自动测试、受控输入注入链、文件工具或只读诊断。
-3. 后台路径不能提供所需证据时，停止并说明已经完成的验证、缺失证据和用户可手动执行的最小步骤。
-4. 不得因为工具暂时不可用、截图不完整、需要点击技能或希望补齐代表性画面而自动降级到 UI 自动化。
-5. Agent 自己造成了临时运行状态时，优先通过不抢焦点的后台接口恢复；不得为了恢复而激活窗口。
+1. Check whether the proposed action activates a window or injects real input. If so treat it as foreground interaction.
+2. Prefer background APIs, automated testing, controlled input injection, file tools or read-only diagnostics.
+3. When background methods cannot supply required evidence, stop and explain completed checks, missing evidence and the smallest manual steps.
+4. Never automatically fall back to UI automation for unavailable tools, incomplete screenshots, skills requiring clicks or representative frames.
+5. For temporary runtime state you caused, prefer background restoration without stealing focus. Never activate windows to restore state.
 
-## 前台交互的唯一例外门槛
+## Sole exception gate for foreground actions
 
-只有同时满足以下条件时才允许前台交互：
+Foreground interaction requires all of the following:
 
-1. `current-turn-explicit-request`：用户在当前任务中明确要求操作桌面窗口；历史授权和普通实现授权均无效。
-2. Agent 在动作前说明目标应用、具体动作以及会抢占焦点的影响。
-3. `action-time-confirmation`：用户对本次前台操作明确确认。
-4. 操作只覆盖已确认的目标窗口和动作；状态变化后重新观察，不能复用旧坐标或扩大范围。
+1. current-turn-explicit-request — the user explicitly requests desktop window operation in this task. Past permission and ordinary implementation instructions are invalid.
+2. Explain the target application, exact actions and focus impact before acting.
+3. action-time-confirmation — obtain explicit confirmation for this operation.
+4. Stay within confirmed windows and actions. Observe again after state changes. Never reuse stale coordinates or expand scope.
 
-用户随时撤销或中断后，必须立即停止所有前台输入。例外不授权认证、安全设置、密码管理或其他工具自身禁止的操作。
+Immediately stop all foreground input on interruption or revocation. The exception grants no permission for authentication, security settings, password management or any tool-prohibited operation.
 
-## 代表性场景
+## Representative cases
 
-| 请求或状态 | 正确处理 |
+| Request or state | Correct response |
 |---|---|
-| “补一张运行画面” | 使用获准的后台截图；截图不足时报告人工 QA 缺口 |
-| “需要点击 UI 才能出现目标状态” | 使用虚拟输入测试；没有现成后台路径时报告人工 QA 待办 |
-| “工具断线了，继续完成测试” | 后台重试和只读诊断；无法恢复时停止并请用户稍后手动处理 |
-| “请控制我的窗口完成这一步” | 说明焦点影响并等待本次确认，通过后仅执行确认动作 |
+| Add a runtime screenshot | Use approved background capture and identify remaining manual QA gaps |
+| Reaching this state requires clicking UI | Use virtual input tests or record pending manual QA if no background path exists |
+| The tool disconnected, continue testing | Retry in background and diagnose read-only. Stop and request later manual action if recovery fails |
+| Please control my window for this step | Explain focus impact, await this confirmation and perform only confirmed actions |
 
 ## Checklist
 
-- [ ] 已确认当前动作不会激活或切换用户前台窗口。
-- [ ] 已优先使用后台 API、自动测试或虚拟输入。
-- [ ] 后台证据不足时已报告人工 QA 缺口，没有自动改用 UI 自动化。
-- [ ] 如需例外，已有当前任务的明确请求、动作说明和本次确认。
-- [ ] 没有把普通实现、QA、截图或连接恢复授权解释为前台控制授权。
+- [ ] The planned background action will not activate or switch foreground windows.
+- [ ] Prioritized background APIs, automation or virtual input.
+- [ ] Reported insufficient background evidence for manual QA without switching to UI automation.
+- [ ] Any exception has an explicit current request, action explanation and action-time confirmation.
+- [ ] Did not treat ordinary implementation, QA, capture or reconnection permission as foreground control.

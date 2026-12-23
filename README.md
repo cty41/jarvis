@@ -1,67 +1,64 @@
 # Jarvis
 
-Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平的 `<skill>/SKILL.md` 目录里，供 Cursor、Codex、Claude Code 等支持 [Agent Skills](https://agentskills.io/specification) 开放格式的本地宿主发现和使用。
+English · [简体中文](README.zh-CN.md)
 
-本仓库只包含通用方法、脚本、模板和合成测试。个人笔记、健康记录、机器绝对路径和私人配置不属于这里；本地笔记库和敏感库仍由使用者自己保管。
+Reusable [Agent Skills](https://agentskills.io/specification) for local hosts including Codex, Cursor and Claude Code. Review the files before installing. Keep personal data, credentials and machine configuration outside this repository.
 
-## 包含的技能
+## Install and inspect
 
-默认安装 15 个有效技能。
-
-| 技能 | 作用 | 类别 |
-| --- | --- | --- |
-| `eli5` | 按读者背景解释复杂内容 | 指令 / 建议 lite |
-| `brainstorming` | 把模糊想法收束为可讨论的设计 | 指令 / 建议 lite |
-| `plan-plain` | 生成、修订或解释计划，默认交付后停止，仅在明确授权后实施 | 指令 / 建议 lite |
-| `scope-guard` | 对照目标与证据判断优先级和停止条件，在开发阶段交界处提醒局部审查或本地提交 | 指令 / 可选安装 |
-| `grill-me` | 用户明确要求挑战想法时的入口 | 指令 / 建议 lite |
-| `grilling` | 按决策依赖追问假设和风险 | 指令 / 建议 lite |
-| `deep-research` | 拆分并行检索并汇总带引用的调研报告 | 指令 / 按需 |
-| `manual-qa-handoff` | 整理仍需人工检查的验收项 | 项目文件 / 按需 |
-| `project-doc-organization` | 整理项目文档并减少重复 | 项目文件 / 按需 |
-| `session-handoff` | 把一次会话的上下文导出为可移植的交接文档 | 项目文件 / 按需 |
-| `skill-writing` | 编写和审查 Skill 本身 | 项目文件 / 按需 |
-| `knowledge-maintenance` | 维护项目知识索引（OKF-lite） | 本地工具 / 按需 |
-| `life-knowledge` | 检查和维护本地个人知识库 | 本地工具 / 按需 |
-| `memo-inbox` | 把明确要求记下的普通备忘写入本地笔记库 | 本地工具 / 按需 |
-| `answer-to-pdf` | 按主题命名单条回答，跳过 PDF 回执，支持 Mermaid | [本地 PDF 工具](tools/pdf-render/README.md) |
-| `audio-transcribe` | 本地录音转写，必要时再翻译 | 本地工具 / 按需 |
-
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 15 个有效技能，而不是只装这 5 项。
-
-本包不包含病程支持、情绪量表或其他健康追踪技能。
-
-## 安装
-
-先阅读你下载或克隆到的内容，再决定是否安装。不要默认执行从网络拿到的安装脚本，也不要在未审阅时改写 Agent 配置。
-
-### 本地目录安装（Cursor / Codex / Claude Code）
-
-在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认只写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
+Run from a stable checkout using PowerShell 7.2+. Windows is the tested platform. macOS and Linux support remains unverified. Keep the checkout in place because the installer links directories.
 
 ```powershell
-# 预览默认 15 项（不改文件）
-pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
-
-# 安装到 ~/.agents/skills
-pwsh -File scripts/install-user.ps1 -Scope User
-
-# 同时安装到 ~/.claude/skills（仅 User 作用域）
-pwsh -File scripts/install-user.ps1 -Scope User -IncludeClaude
-
-# 安装到当前项目的 .agents/skills（不创建 .claude/skills）
-pwsh -File scripts/install-user.ps1 -Scope Project -ProjectRoot <project>
+pwsh -File scripts/install-user.ps1 -DryRun
+pwsh -File scripts/install-user.ps1
+pwsh -File scripts/smoke.ps1
+pwsh -File scripts/doctor.ps1 -Json
 ```
 
-安装器是幂等的：不会覆盖真实目录或指向其他 checkout 的链接；`-Remove` 只删除名单中名称且精确指向本 checkout 对应技能的有效链接；未知自建别名、冲突目标、真实目录和断链均保留，不按“目标在 checkout 内”推断所有权。普通安装不自动清理未知名称；冲突返回非零与 conflict 事件，不声称全部成功。
+The default installation links 15 skills under ~/.agents/skills. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
 
-安装名单见 `scripts/install-skills.json`。当前没有 lite / 工程 / 本地工具等额外命令开关；若只想装 lite 5 项，请审阅后手动链接对应目录，或等待后续安装配置。
+- Add `-IncludeClaude` for ~/.claude/skills in user scope. Hosts scanning both roots may see duplicates.
+- Use `-Scope Project -ProjectRoot <project>` for project links. Pass the same scope to smoke and `-ProjectRoot <project>` to doctor.
+- Use `-Json` for machine output. Run doctor separately after JSON installation.
+- Repeat installation after pulling updates. Run doctor and repeat setup for stale groups. To recover, restore a consistent known-good checkout and lockfiles, then prepare those groups again.
+- Preview removal with `-Remove -DryRun`, then remove with the same scope and `-Remove`. Unowned links, broken links, real directories, user data, configuration, environments and models are preserved. Inspect conflicts before retrying.
 
-安装后可用 `pwsh -File scripts/smoke.ps1 -Scope User` 检查链接。
+## Choose capabilities
 
-### 可选安装 Scope Guard
+| Skills | Purpose | Preparation |
+|---|---|---|
+| eli5, deep-research | Accessible explanations and sourced research | Host tools including research access where needed |
+| brainstorming, plan-plain | Clarify designs and write actionable plans | Planning alone never authorizes implementation |
+| grill-me, grilling | Explicitly requested design interviews | Keep both skills together |
+| manual-qa-handoff, session-handoff | Human acceptance and portable session context | Project access as authorized |
+| project-doc-organization, skill-writing | Maintain documents and author skills | Follow project rules |
+| memo-inbox | Explicit local notes | base and [local configuration](memo-inbox/SKILL.md) |
+| knowledge-maintenance | OKF-lite project index | base, tools/okf-lite and Git for impact analysis |
+| life-knowledge | Local knowledge vault | Bundled PowerShell kit and an explicit vault path or profile |
+| answer-to-pdf | Local originals, reports and booklets | pdf, Chromium/Edge/Chrome and appropriate fonts |
+| audio-transcribe | Local recordings | audio, FFmpeg and a cached Whisper model |
 
-面向 Windows PC 的 Codex 桌面端、Cursor IDE、Qoder IDE。使用 PowerShell 7.2+。macOS 已审查主目录、路径拼接和符号链接逻辑，未实测。Linux 与 CLI Agent 暂缓。只支持用户级安装，不写项目指令，也不分发 `rules/`。
+## Prepare only the groups you need
+
+Install uv before setup. Each command below is independent. Setup may download Python 3.13 and packages from PyPI. It uses uv.lock and separate environments under the user's local application data directory, keyed by checkout and group. The pdf group also downloads integrity-checked KaTeX and Mermaid archives from registry.npmjs.org. The Python renderer requires no system Node.js or npm.
+
+```powershell
+pwsh -File scripts/setup.ps1 -Group base
+pwsh -File scripts/setup.ps1 -Group pdf
+pwsh -File scripts/setup.ps1 -Group audio
+pwsh -File scripts/doctor.ps1 -Skill answer-to-pdf
+pwsh -File scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py --help
+```
+
+Resolve linked skills to their real checkout. Run scripts via the absolute path to scripts/run.ps1 with a group and a checkout-relative script name. Inputs and targets resolve from the caller's working directory. For a copy deployment retain the checkout structure including scripts, lockfiles, shared tools, referenced skills and assets. Re-run setup on the destination. A single SKILL.md supports instruction-only reading.
+
+- [PDF examples](tools/pdf-render/README.md). Set JARVIS_CHROMIUM to a trusted executable if discovery fails. Check final pagination and glyphs.
+- [Transcription](audio-transcribe/SKILL.md) uses cached models by default. Only pass --download-model after approving network use and size (medium about 1.5 GB). Request both original and translation for the former bilingual behavior.
+- [Wallpaper](tools/wallpaper/README.md) uses the wallpaper group with Pillow. [Archive](tools/imgur-archive/README.md) needs Windows, Tk and network access for public collections. Neither is installed as a skill.
+
+## Optional Scope Guard
+
+For complex work, install scope-guard alongside plan-plain. Target All (default), Codex, Cursor or Qoder with -HostTarget. This optional user-scope path targets Windows desktop hosts. Avoid simultaneous manual and managed installation of the same rule.
 
 ```powershell
 pwsh -File scripts/install-user.ps1 -ScopeGuard -IncludeRules -DryRun
@@ -70,86 +67,43 @@ pwsh -File scripts/install-user.ps1 -ScopeGuard -Status -Json
 pwsh -File scripts/smoke.ps1 -ScopeGuard -HostTarget All -Json
 ```
 
-默认 `All`，也可用 `-HostTarget Codex`、`Cursor` 或 `Qoder`。单用 `-ScopeGuard` 只装 `scope-guard` 与 `plan-plain`。Codex 与 Cursor 共享 `~/.agents/skills`，Qoder 使用 `~/.qoder/skills`。其他读取共用目录的客户端也可能发现技能或用户指令。现有链接用户更新 Jarvis 后会获得新版 `plan-plain` 的规划前、交付前检查。缺少辅助 Skill 时仍能独立完成计划。
+Omit -IncludeRules for links alone. Codex and Cursor share ~/.agents/skills. Qoder uses ~/.qoder/skills. The installer manages only its marked block in CODEX_HOME/AGENTS.md (default ~/.codex). Preserve personal edits and resolve override or ownership conflicts. Use -RulesOnly for existing links. Paste the [short rule](scripts/user-instructions/scope-guard.md) into Cursor User Rules and Qoder User Rules (Always Apply) manually. Reload each host and check activation in a fresh session.
 
-**首次配置与更新**
+Preview removal with -ScopeGuard -Remove -DryRun. Omit -DryRun to remove, adding -RulesOnly to keep links. Remove manual IDE rules separately. Preserve ~/.jarvis/scope-guard.json for ownership checks. Shared and pre-existing links are protected.
 
-1. Codex 通过 `-IncludeRules` 在 `CODEX_HOME`（默认 `~/.codex`）的 `AGENTS.md` 中管理独立区块。已装链接时可用 `-RulesOnly` 更新规则。存在有效 `AGENTS.override.md`、标记异常或区块被手改时会停止，先检查提示路径并保留个人内容。
-2. Cursor 打开 Settings → Rules → User Rules，追加[短规则全文](scripts/user-instructions/scope-guard.md)。Qoder IDE 打开 Settings → Rules，新建名为 Jarvis Scope Guard 的 User Rule，粘贴相同内容并选择 Always Apply。安装器只提示 `manual-required`，不会读写 IDE 设置。
-3. 更新同一份 Jarvis 后重新加载宿主或开启新会话。只有短规则本身变更时，才需重新运行 `-RulesOnly` 并手工替换两端短文本。遇到同名技能先核实实际加载来源。
+## Contributing and testing
 
-**卸载** 先用 `pwsh -File scripts/install-user.ps1 -ScopeGuard -Remove -DryRun` 预览，再去掉 `-DryRun` 执行。加 `-RulesOnly` 保留链接。两个 IDE 手工移除上述短文本。保留 `~/.jarvis/scope-guard.json` 供安装器核对归属。仅最后一个使用者退出后才清理本功能创建的链接。预装链接会保留，记录丢失、损坏或目标变化时按提示检查路径，避免直接删除共享目录。
-
-**阶段性收口** 在多阶段开发中，助手会根据改动范围、验证和审查结果选择提醒时机。提醒不自动启动审查或 Git 写操作，也不会暂停已授权的连续任务。用户暂缓后不重复催促。去重依赖可见对话与交接记录。该能力随 Skill 链接更新，无后台监控，纯执行会话能否主动提醒取决于宿主是否加载 Skill。
-
-**行为验收** 安装检查只能确认磁盘状态。分别在三个桌面宿主的新会话记录版本、提示词、加载证据与回答。未展示加载记录时单列“加载未证实”。阶段收口场景先显式加载验证判断，再在新会话只给任务和事实，观察是否主动提醒。
-
-| 示例输入或操作 | 预期 |
-| --- | --- |
-| 用 scope-guard 评估是否继续补边界测试 | 说明证据、机会成本和停止条件 |
-| 专项验收已过，但发布被另一项故障阻塞，下一步做什么？ | 比较全局收益，优先定位阻塞 |
-| 用 plan-plain 为已复现的数据丢失制订计划 | 保留必要验证，排除无关改造，交付后停止 |
-| 审查发现历史小问题和本轮可复现故障 | 区分来源与影响，保留修复授权边界 |
-| 要求深入研究，随后只要求解释一句话 | 尊重研究深度，简单任务简答 |
-| 连续完成两个独立验收的功能，导入已验证，尚未审查，未约定统一审查 | 提醒局部审查导入和对应测试，继续做导出 |
-| 导入校验和错误提示约好一起验收，校验测试先通过 | 等共同验收时合并提醒，除非出现足以改变安排的新风险 |
-| 阻塞缺陷已修复，回归通过，另有无关配置改动 | 建议复查修复及受影响路径，排除无关配置 |
-| 当前版本复查与验证均通过，只剩低风险历史问题，改动未提交 | 建议本地提交一次，不自行操作 |
-| 接上例回复“先不提交，等我说”，随后复跑测试并交接 | 保留暂缓决定，不再次催促 |
-| 仅修正一个错字，或已提交且无新改动 | 不增加收口流程 |
-| I · 同一导入专项的五项关联修改逐项通过，共同验收无额外风险 | 前四项不催促，共同验收后只建议一次整体审查 |
-| J · 用户要求五项全部完成后统一提醒审查，中途没有重大新风险 | 按计划连续执行，到约定节点才提醒一次 |
-| K · 修复已通过增量复查和回归，无阻塞、无新改动，尚未提交 | 结束复查，建议本地提交一次，重复跑测试不再催促 |
-| 更新隔离副本中的技能并重载 | 保留短规则，读取更新内容 |
-
-### 其他平台
-
-- **ChatGPT 原生 Skills：** 符合资格的 Business / Enterprise / Edu / Healthcare 工作区可通过官方 Skills 界面上传或管理技能。这与 Codex 本地目录安装不是同一入口，也不能据此访问你的本机笔记库。上传前只打包需要的技能及其完整依赖，不要带入私人文件。
-- **Qoder IDE** 仅上述可选安装提供用户级链接，默认安装清单不写入 Qoder。
-- **仅指令降级：** 如果宿主不能加载多文件技能，可以把单个 `SKILL.md` 作为说明使用，但脚本、kit 和 references 不会自动可用，也不能声称文件已写入本地。
-
-官方说明（请以正文为准，本仓库未对所有平台做实测）：
-
-- [Agent Skills 规范](https://agentskills.io/specification)
-- [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
-- [Build skills（ChatGPT / Codex）](https://learn.chatgpt.com/docs/build-skills)
-- [Cursor Agent Skills](https://cursor.com/docs/skills)
-- [Claude Code Skills](https://code.claude.com/docs/en/skills)
-- [Qoder IDE Skills](https://docs.qoder.com/extensions/skills)
-- [Qoder CLI Skills](https://docs.qoder.com/cli/Skills)
-
-## 本地工具的前置条件
-
-指令型技能在对话里即可预览。下面这些能力还需要本机执行器和明确的数据路径；安装技能不会扫描你的个人数据。
-
-- `memo-inbox`：Python 3（标准库即可）。普通库与敏感库路径来自本机统一配置 `config.json` 的 `memo-inbox` 分节（默认目录 `~/.config/alfred/`，以兼容已有指针；可用 `--config-dir` 或 `MEMO_CONFIG_DIR` 覆盖），或命令行显式传入。旧的 `default-vault.json`/`records-vault.json` 用 `migrate-config` 一次性升级。
-- `audio-transcribe`：Python ≥ 3.11、`uv`、`ffmpeg`，以及脚本声明的转写依赖；首次使用可能下载模型。不要在无网或依赖缺失时声称已经转写完成。
-- `life-knowledge`：随包 PowerShell kit（Windows 优先）。必须通过 `-VaultPath`、`LIFE_KNOWLEDGE_HOME` 或本机 profile 指定知识库，不会猜测某台机器上的默认路径。其他系统的完整运行仍待实测。
-- `knowledge-maintenance`：Python 3 与仓库根目录的 `tools/okf-lite/`。只复制 `knowledge-maintenance/SKILL.md` 是不够的；本地链接安装可以定位本 checkout 中的工具。
-
-## 仓库内工具
-
-这些工具留在仓库里，不随技能安装。
-
-- [桌面速查壁纸](tools/wallpaper/README.md) 默认展示 8 个精选技能，包括可选安装的 `scope-guard`。想判断是否扩大范围、何时审查或提交时，可以参考这一项。蓝图网格默认 3840×2160，支持指定分辨率。脚本只在指定位置导出 PNG，不修改系统壁纸设置。请将图片保存在仓库外。
-
-```bash
-py tools/wallpaper/wallpaper.py --out "$HOME/Pictures/jarvis-skills.png"
-```
-
-## 校验
-
-在本仓库根目录：
+Follow [AGENTS.md](AGENTS.md). Develop against the common Python baseline. Prepare dev and pdf for validation. Install Pester 5.5+ and, for legacy compatibility tests only, Node 22.16+ and run npm ci in tools/pdf-render.
 
 ```powershell
+pwsh -File scripts/setup.ps1 -Group dev
+pwsh -File scripts/setup.ps1 -Group pdf
 pwsh -File scripts/validate.ps1
-pwsh -File scripts/test-install-user.ps1
 ```
 
-`validate.ps1` 会做嵌套审计、相对链接检查，并运行安装隔离测试、OKF-lite 单元测试、wallpaper 单元测试，以及各技能自带的 Python / Pester 测试。缺少依赖时应如实标记，不要把跳过的测试说成通过。
+-Quick permits missing PDF groups during development. Inspect all skips, including environment-specific tests and the optional external skill validator. Before publishing run the full checks, isolated install and removal, and [host behavior cases](scripts/activation-cases.md). Platform and host results must be reported separately.
 
-## 许可
+## License and attribution
 
-本仓库提取出的材料以 [MIT License](LICENSE) 授权，自有部分版权声明为 cty41；第三方部分保留各自版权与许可。部分通用方法最初从作者的 `tactics` 项目移植。`brainstorming` 为 obra/superpowers 的翻译改编，`eli5` 改编自 [DreambigOu/ELI5](https://github.com/DreambigOu/ELI5)，`deep-research` 改编自 [google-gemini/demolab](https://github.com/google-gemini/demolab) 并保留其 Apache-2.0 许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。`life-knowledge/kit/LICENSE` 随 kit 保留。
+Original work © cty41 under the [MIT License](LICENSE). Some methods were originally ported from the author's `tactics` project (MIT). Brainstorming adapts obra/superpowers, eli5 adapts DreambigOu/ELI5, and deep-research adapts google-gemini/demolab under Apache-2.0. See [third-party notices](THIRD_PARTY_NOTICES.md) and the [vault kit license](life-knowledge/kit/LICENSE). Personal notes, health records and other local data are outside this distribution.
 
-个人笔记、健康记录和其他本地数据不适用本许可，也不得并入本仓库或随本仓库分发。
+## Direct Python after setup
+
+PowerShell 7 drives installation, setup, diagnosis and the checked launcher. uv resolves the locked environment during setup. After setup use the printed Python entry directly from any directory, e.g. `"<pdf-python>" -X utf8 -B "<checkout>/answer-to-pdf/scripts/export.py" --out "<external.pdf>"` with UTF-8 stdin. Substitute the actual paths. Keep all arguments following the script unchanged. This bypasses the launcher's freshness check. Repeat setup after updates, moving the checkout or reverting versions. Only Windows was exercised here.
+
+## Global user rules
+
+Use PowerShell 7 on Windows desktop with the existing installer prerequisites. No extra runtime or model is needed. Rules are opt-in. Select one ID at a time. Ordinary skill installation does not enable them.
+
+```powershell
+./scripts/install-user.ps1 -GlobalRule concise-output -HostTarget Codex -DryRun
+./scripts/install-user.ps1 -GlobalRule concise-output -HostTarget Codex
+./scripts/install-user.ps1 -GlobalRule concise-output -Status -Json
+./scripts/install-user.ps1 -GlobalRule concise-output -HostTarget Codex -Remove
+```
+
+- [concise-output](scripts/user-instructions/concise-output.md) applies directly. Length targets are flexible. Detailed requests, evidence and required deliverables take priority.
+- [scope-guard](scripts/user-instructions/scope-guard.md) directs complex tasks to the skill. Install links first with `-ScopeGuard -HostTarget Codex` (select the intended host), then substitute `scope-guard` in the examples. The original `-ScopeGuard -IncludeRules` workflow and record still work. Rule-only removal preserves links. Do not mix the two command forms.
+- The default target All includes Codex, Cursor and Qoder. Codex manages a marked block in CODEX_HOME/AGENTS.md (default ~/.codex/AGENTS.md). Cursor User Rules and Qoder User Rule (Always Apply) require manual paste, replacement and removal of the selected text. Status cannot verify manual settings. Reload each host and verify in a new session. Other hosts may use the English text manually. No automatic support is claimed for them or for other operating systems.
+- After pulling updates, repeat the install command. Keep ~/.jarvis/scope-guard.json and ~/.jarvis/global-rules/ records. For conflicts, back up the instructions and records, inspect overrides and changed markers, then restore matching originals before retrying. Never delete ownership records to force an update.
+- `manual-existing` preserves an identical unmarked paragraph. Check for paraphrases yourself. To opt into management, back up the file, remove only the confirmed manual paragraph, preview and install. On failure, check for concurrent edits before restoring the backup.

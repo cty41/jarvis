@@ -1,0 +1,15 @@
+[project]
+name = "jarvis-skills"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+audio = ["faster-whisper>=1", "numpy"]
+wallpaper = ["pillow"]
+pdf = ["playwright", "markdown-it-py", "mdit-py-plugins", "pygments"]
+dev = ["pyyaml", "pymupdf", {include-group = "wallpaper"}]
+
+[tool.uv]
+package = false
+default-groups = []

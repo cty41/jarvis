@@ -55,3 +55,6 @@ py -m unittest discover -s tools/wallpaper -p "test_*.py"
 ```
 
 `scripts/validate.ps1` 会自动跑这组测试。
+From the checkout, run `pwsh -File scripts/setup.ps1 -Group wallpaper`, then `pwsh -File scripts/run.ps1 wallpaper tools/wallpaper/wallpaper.py --out <external.png>`.
+
+After `pwsh -File scripts/setup.ps1 -Group wallpaper`, the printed interpreter also runs `"<wallpaper-python>" -X utf8 -B "<checkout>/tools/wallpaper/wallpaper.py"` directly with the same arguments and input. Replace placeholders with absolute paths. Repeat setup after updates or rollback. Direct invocation skips the launcher freshness check.

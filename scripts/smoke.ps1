@@ -129,6 +129,7 @@ try {
         projectRoot = $resolvedProjectRoot
         includeClaude = [bool]$IncludeClaude
         targetRoots = @($skillsDirs)
+        runtime = 'unchecked; run scripts/doctor.ps1'
         skillCount = $skills.Count
         failureCount = $failures
         results = @($results)
@@ -136,7 +137,7 @@ try {
     if ($Json) {
         $output | ConvertTo-Json -Depth 6
     } elseif ($failures -eq 0) {
-        Write-Host "[smoke] all $($skills.Count) links are valid in $($skillsDirs -join ', ')" -ForegroundColor Green
+        Write-Host "[smoke] all $($skills.Count) links are valid (runtime unchecked; use doctor.ps1) in $($skillsDirs -join ', ')" -ForegroundColor Green
     }
     if ($failures -gt 0) { exit 1 }
     exit 0

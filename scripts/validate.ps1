@@ -15,7 +15,7 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$SkipOkf
+    [switch]$SkipOkf, [switch]$Quick
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,9 +24,10 @@ $failures = 0
 $optionalSkips = [Collections.Generic.List[string]]::new()
 
 function Write-Step([string]$Message) { Write-Host "[validate] $Message" }
+. "$PSScriptRoot/environment.ps1"
+if (!(Test-JarvisEnvironment dev)) { throw 'Run scripts/setup.ps1 -Group dev before validation.' }
 function Invoke-Python {
-    if (Get-Command uv -ErrorAction SilentlyContinue) { & uv run --quiet --no-project @script:uvWith python @args }
-    else { & python @args }
+    & (Get-JarvisPython dev) -B -X utf8 @args
 }
 function Test-WindowsLike {
     if ($null -ne $IsWindows) { return [bool]$IsWindows }
@@ -58,7 +59,6 @@ if (Test-WindowsLike) {
 } else {
     $validator = Join-Path (Join-Path $HOME '.codex') 'skills/.system/skill-creator/scripts/quick_validate.py'
 }
-$script:uvWith = @('--with', 'pyyaml')
 $previousEap = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
 $yamlReady = $false
@@ -67,7 +67,6 @@ if (Test-Path $validator) {
     $yamlReady = $LASTEXITCODE -eq 0
 }
 $ErrorActionPreference = $previousEap
-if (-not $yamlReady) { $script:uvWith = @() }
 if ($yamlReady) {
     $previousEap = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
@@ -82,6 +81,32 @@ if ($yamlReady) {
     $optionalSkips.Add('quick_validate unavailable')
 }
 
+$manifest = Get-Content "$PSScriptRoot/install-skills.json" -Raw | ConvertFrom-Json
+$names = @($manifest.defaultSkills + $manifest.scopeGuardSkills | Sort-Object -Unique)
+$caps = Get-Content "$PSScriptRoot/capabilities.json" -Raw | ConvertFrom-Json -AsHashtable
+if (Compare-Object $names $skillDirs.Name) { throw 'Skill manifest mismatch' }
+foreach ($key in $caps.Keys) {
+    if ($key -notin $names) { throw "Unknown capability $key" }
+    $issues = @(Test-JarvisCapability $caps[$key] $repoRoot $key)
+    if ($issues.Count) { throw ($issues -join ', ') }
+    $roots = @("$repoRoot/$key")
+    if ($key -eq 'knowledge-maintenance') { $roots += "$repoRoot/tools/okf-lite" }
+    if ($key -eq 'answer-to-pdf') { $roots += "$repoRoot/tools/pdf-render/tests" }
+    $found = @(Get-ChildItem -Path $roots -File -Recurse -Include 'test_*.py','*.Tests.ps1','*.test.mjs' |
+        ForEach-Object { [IO.Path]::GetRelativePath($repoRoot,$_.FullName).Replace('\','/') })
+    if ($found.Count -or $caps[$key].tests) {
+        $diff = Compare-Object $found @($caps[$key].tests)
+        if ($diff) { throw "Unmatched test registrations for $key $($diff.InputObject)" }
+    }
+    foreach ($path in ($caps[$key].requires + $caps[$key].tests)) {
+        if ($path -and !(Test-Path -LiteralPath "$repoRoot/$path" -PathType Leaf)) { throw "Missing $path" }
+    }
+}
+foreach ($skill in $skillDirs) {
+    if ((Get-ChildItem $skill.FullName -Recurse -File -Include *.py,*.ps1,*.mjs) -and !$caps[$skill.Name].tests) {
+        throw "Register dependencies and tests for $($skill.Name)"
+    }
+}
 # --- 3. relative markdown link check ----------------------------------------
 foreach ($skill in $skillDirs) {
     $mdFiles = Get-ChildItem -Path $skill.FullName -Recurse -Filter '*.md' -File
@@ -105,6 +130,8 @@ foreach ($skill in $skillDirs) {
 }
 
 # --- 4. isolated installer tests --------------------------------------------
+Write-Step 'runtime diagnostics'
+& "$PSScriptRoot/test-runtime.ps1"
 Write-Step 'installer unit tests'
 $previousEap = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
@@ -176,31 +203,49 @@ if (Test-Path (Join-Path $archiveToolsDir 'test_artsee.py')) {
 $wallpaperDir = Join-Path (Join-Path $repoRoot 'tools') 'wallpaper'
 if (Test-Path (Join-Path $wallpaperDir 'test_wallpaper.py')) {
     Write-Step 'wallpaper unit tests'
-    $previousUvWith = $script:uvWith
-    $script:uvWith = @('--with', 'pillow')
     $previousEap = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     Invoke-Python -m unittest discover -s $wallpaperDir -p 'test_*.py' 2>&1 | ForEach-Object { Write-Host "  $_" }
     $ErrorActionPreference = $previousEap
-    $script:uvWith = $previousUvWith
     if ($LASTEXITCODE -ne 0) { $failures++ }
 } else {
     Write-Step 'wallpaper tests not found; skipped'
     $optionalSkips.Add('wallpaper tests missing')
 }
 
-Write-Step 'answer-to-pdf and shared renderer'
+Write-Step 'Python PDF engine'
+if (Test-JarvisEnvironment pdf) {
+    & (Get-JarvisPython pdf) -B -X utf8 "$repoRoot/tools/pdf-render/tests/test_pdf.py"
+    if ($LASTEXITCODE) { $failures++ }
+} else {
+    Write-Warning 'Prepare scripts/setup.ps1 -Group pdf'
+    $optionalSkips.Add('Python PDF environment missing')
+}
+Write-Step 'Legacy PDF renderer (edition tests run via Pester)'
 $pdfRoot = Join-Path $repoRoot 'tools/pdf-render'
 if ((Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $pdfRoot 'node_modules/playwright-core'))) {
-    & node --test (Join-Path $pdfRoot 'tests/export.test.mjs')
-    if ($LASTEXITCODE -ne 0) { $failures++ }
+    foreach ($suite in ($caps["answer-to-pdf"].tests | Where-Object { $_ -like "tools/*.mjs" })) {
+        Write-Step $suite
+        & node --test "$repoRoot/$suite"
+        if ($LASTEXITCODE -ne 0) { $failures++ }
+    }
 } else {
     Write-Warning 'PDF tests skipped. Install Node and run npm ci in tools/pdf-render.'
     $optionalSkips.Add('PDF dependencies missing')
 }
 
+if ($Quick) {
+    $optionalSkips.Add('Legacy vs Python PDF parity (-Quick)')
+} elseif (Test-JarvisEnvironment pdf) {
+    Write-Step 'Legacy vs Python PDF parity'
+    Invoke-Python "$pdfRoot/tests/test_parity.py" (Get-JarvisPython pdf)
+    if ($LASTEXITCODE) { $failures++ }
+}
+
+if (!$Quick -and ($SkipOkf -or ($optionalSkips | Where-Object { $_ -notmatch "Windows-only|quick_validate unavailable" }))) { $failures++ }
 if ($failures -eq 0) {
     if ($SkipOkf) { $optionalSkips.Add('OKF explicitly skipped') }
+    foreach ($reason in $optionalSkips) { Write-Warning "Skipped: $reason" }
     Write-Host "[validate] COMPLETED failures=0 optional_skips=$($optionalSkips.Count) ($($skillDirs.Count) skills); inspect test-level skips above" -ForegroundColor Green
     exit 0
 } else {

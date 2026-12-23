@@ -1,0 +1,12 @@
+{
+  "tools/pdf-render/mermaid.mjs": "bf9599983edf043bdfb013d18afb3e58bdd5e5f12147dd8fb161a335d699700a",
+  "tools/pdf-render/package-lock.json": "aab6d371c418c06b65a7ac51ae687f699e95e2d3bcd6a8b0193e25178b106dce",
+  "tools/pdf-render/package.json": "9bbf8ef35ae64be40236e80e6474d262a1f4f515bc1f34950dfcfd917fa1cc92",
+  "tools/pdf-render/print.css": "c9849b84494c09adb46dffb10539656986dffea1c5bb61a5a8058eb0906146b2",
+  "tools/pdf-render/render.mjs": "89b6e661e0659e96dae71f67132c330cc63538122c68452f8e7aff1ef36b0b95",
+  "tools/pdf-render/tests/export.test.mjs": "7fb4e961c2d95413b8c023838a50651b61f7eaee8731fb7ceac48c03905e6440",
+  "answer-to-pdf/references/edition.css": "1d32dfc9249d0cf4901bc109869f8452bd0bb021e08e4a924c3641b068aa496e",
+  "answer-to-pdf/scripts/edition.mjs": "dcd80472be1b13a88ae4fb2431d85d6be5dc2856b910119ca4cd54f87c416e21",
+  "answer-to-pdf/scripts/export.mjs": "b20578ba298d47e3f80984e37f52b9f8c72c1578c342f55702009f1c73ff56b7",
+  "answer-to-pdf/tests/edition.test.mjs": "798f6febdc0e5201adc96463de9c6958b17bead0262166169436e9d159dfa636"
+}

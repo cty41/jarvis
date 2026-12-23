@@ -40,6 +40,23 @@ def load_stdout(result: subprocess.CompletedProcess[str]) -> dict:
 
 
 class HelperTests(unittest.TestCase):
+    def test_localized_memo_prefix(self):
+        for prompt in ("记一下：周六", "Make a note of this: 周六", "Remember this: 周六"):
+            self.assertEqual(mi.strip_memo_trigger(prompt), "周六")
+        for literal in ("Remember this, because it matters.", "Take a note, then leave.", "Remember this", "Do you remember this?", "Take a notebook", "Remember this day.", "Take a note about birds", "Make a note of this fact"):
+            self.assertEqual(mi.strip_memo_trigger(literal), literal)
+
+    def test_exact_quote(self):
+        for text in ("Take a note, then leave.", "Remember this: yes!", "记一下！", "A  B?", "  a  \r\nb  \n", "long "*50):
+            for title in (None, text.strip()[:18], "Quote"):
+                note = mi.plan_memo(text, EXAMPLE_SOURCE, EXAMPLE_AT, title=title, literal=True)
+                self.assertEqual(note["body"].encode(), text.encode())
+
+    def test_literal_body(self):
+        for text in ["Remember this: the deadline is Friday.", "Take a note, then leave.", "记一下：这是引用"]:
+            note = mi.plan_memo(text, EXAMPLE_SOURCE, EXAMPLE_AT, title="Quote", literal=True)
+            self.assertEqual(note["body"].strip(), text)
+
     def test_key_and_id_are_deterministic(self) -> None:
         key = mi.idempotency_key(EXAMPLE_TEXT, EXAMPLE_SOURCE)
         self.assertEqual(key, mi.idempotency_key("  周六去图书馆还书  ", "user-chat"))
@@ -511,6 +528,21 @@ class WriteMemoTests(unittest.TestCase):
             str(self.config),
             *extra,
         ]
+
+    def test_literal_roundtrip(self):
+        src = self.root / "source.txt"
+        for text in ("Take a note, then leave.", "记一下！", "  A  B?\r\nNext.  \n"):
+            src.write_bytes(text.encode())
+            args = self.write_args("--original-file", str(src), "--literal", "--source", EXAMPLE_SOURCE, "--reported-at", EXAMPLE_AT)
+            for action in ("written", "duplicate"):
+                proc = run(*args)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                result = load_stdout(proc)
+                self.assertEqual(result["action"], action)
+                path = Path(result["path"])
+                self.assertEqual(path.read_bytes(), src.read_bytes())
+            path.write_bytes(src.read_bytes() + b" ")
+            self.assertNotEqual(run(*args).returncode, 0)
 
     def test_write_memo_then_dedup_and_conflict(self) -> None:
         first = run(*self.write_args("--original", EXAMPLE_TEXT, "--source", EXAMPLE_SOURCE, "--reported-at", EXAMPLE_AT))

@@ -16,7 +16,7 @@ description: Use when reviewed and automatically verified work still needs human
 
 Run explicitly whenever the user asks for a manual checklist or reports checklist results. Run proactively only after implementation, code review, and required automated gates have completed and a human boundary remains.
 
-Do not announce that work is ready for acceptance while a required 自动门禁 or review is failing. Do not proactively emit a checklist during design, diagnosis, implementation, review-only work, or a fully automated change with no pending human boundary.
+Do not announce that work is ready for acceptance while a required automated gate or review is failing. Do not proactively emit a checklist during design, diagnosis, implementation, review-only work, or a fully automated change with no pending human boundary.
 
 Do not use this skill to export a session handoff for another agent; that is `session-handoff`.
 
@@ -26,7 +26,7 @@ Do not use this skill to export a session handoff for another agent; that is `se
 2. Update only items supported by explicit feedback or the current verified change.
 3. Add new human boundaries as `pending`. Move a reported defect to `failed`; after its fix passes review and gates, reopen it as `pending` with a reason.
 4. Mark `deferred` or `blocked` only from the user's statement or an evidenced external blocker.
-5. Mark `passed` only from the user's explicit verdict. 自动证据不得把人工项目改为 `passed`。
+5. Mark `passed` only from the user's explicit verdict. Automated evidence cannot mark human checks passed.
 6. Reopen a passed item only when its relevant behavior, UI, presentation, flow, or Editor lifecycle changed.
 7. Render the shortest coherent user journey using the required four sections. Emit only current-round pending items; move passed conclusions to the history file and do not re-emit them. Then replace `Last Emitted Order` with the emitted stable IDs.
 

@@ -1,159 +1,159 @@
 ---
 name: brainstorming
-description: "按需触发：当需求不清晰、需要设计收束时使用——探索用户意图、需求与设计方案。需求已清晰、只需拆任务或修明确问题、或用户只要讨论不要落盘时不要使用。写入文件、提交 Git 或调用 plan-plain 须经用户明确同意。"
+description: "Use on demand when unclear requirements need design convergence. Explore intent, requirements and options. Skip clear requirements, task breakdown alone, well-defined fixes and discussion-only requests without saving. Writing files, Git commits and invoking plan-plain require explicit consent."
 ---
 
 # Brainstorming Ideas Into Designs
+## Quick Reference
+Help the user turn uncertain ideas into a complete design and specification.
 
-帮助用户将模糊想法探索为完整设计方案与 spec。
-
-先理解当前项目上下文，再逐个提问细化需求。理解清楚后，呈现设计方案并获得用户确认。
+Understand the current project first, then refine requirements one question at a time. When the requirements are clear present the design for confirmation.
 
 <HARD-GATE>
-在设计得到用户确认之前，不得调用实现 skill、编写脚手架代码或执行实现动作。若用户只要讨论、不要保存，在对话内给出当前设计结论后即可结束。
+Until the user confirms the design do not invoke implementation skills, scaffold code or execute implementation steps. If the user only wants discussion without saving, give the current design conclusions in chat and stop.
 </HARD-GATE>
 
-## When to use（按需触发）
+## When to use
 
-- 用户的需求描述模糊，目标、约束或成功标准不清晰
-- 存在多种可能的设计方向，需要对比权衡
-- 需要在动手前先收束设计，避免返工
-- 用户主动要求"先想清楚再做"
+- Requirements, goals, constraints or success criteria are unclear.
+- Multiple design directions require tradeoffs.
+- Settle design before action to avoid rework.
+- The user explicitly asks to think it through first (“先想清楚再做”).
 
-**不需要经过此 skill 的场景：**
-- 用户需求已经非常清晰，可以直接进入 `plan-plain`
-- 用户直接要求"帮我拆任务/做计划"，且信息完整
-- 纯粹的 bug 修复、路径迁移、配置调整等目标明确的任务
+**Skip this skill for:**
+- Fully clear requirements ready for plan-plain.
+- Direct planning or task breakdown requests with complete information.
+- Clear bug fixes, path migrations and configuration changes.
 
-## Checklist
+## Workflow
+### Checklist
+Complete in order:
 
-按顺序完成以下步骤：
-
-1. **探索项目上下文** — 检查相关文件、文档、最近提交
-2. **逐个提问澄清** — 一次一个问题，理解目的、约束、成功标准
-3. **提出 2-3 种方案** — 附带权衡分析与推荐
-4. **呈现设计方案** — 按复杂度分节呈现，每节获得用户确认
-5. **按需保存** — 仅在用户明确要求写入时，才把设计保存到项目约定位置（常见为 `.agents/docs/YYYY-MM-DD-<topic>-design.md`）
-6. **如已写入则做 Spec 自检** — 检查占位符、矛盾、歧义、范围
-7. **需要进入实现时再交接** — 仅在用户明确要求做实施计划时调用 `plan-plain`；不要自动提交 Git
+1. **Explore context** — relevant files, documents and recent commits.
+2. **Clarify one question at a time** — purpose, constraints and success criteria.
+3. **Propose two or three approaches** with tradeoffs and a recommendation.
+4. **Present the design** in sections suited to its complexity. Obtain confirmation for each.
+5. **Save on demand** only when explicitly requested at the agreed project location, commonly .agents/docs/YYYY-MM-DD-<topic>-design.md.
+6. **Review any saved specification** for placeholders, contradictions, ambiguity and scope.
+7. **Hand off only when needed** — invoke plan-plain only on explicit implementation planning requests. Never automatically commit.
 
 ## Process Flow
 
 ```text
-探索项目上下文
+Explore project context
     ↓
-逐个提问澄清
+Clarify one question at a time
     ↓
-提出 2-3 种方案
+Offer two or three approaches
     ↓
-呈现设计方案 ← 用户不认可则回退修改
+Present design ← revise if rejected
     ↓
-需要保存时才写设计文档
+Write the design only if requested
     ↓
-如已写入则做 Spec 自检，并请用户审阅
+Review any saved specification and invite user review
     ↓
-用户只要讨论则可在此结束；明确要求实施计划时才调用 plan-plain
+Stop for discussion only. Invoke plan-plain only if explicitly asked for implementation planning
 ```
 
-允许在对话内完成设计后结束。不要自动写入文件、不要自动提交 Git、不要自动调用 `plan-plain`。若继续做实施计划，唯一允许的下游 skill 是 `plan-plain`；写入或提交须经用户明确授权。
+Concluding the design in chat is sufficient. Do not automatically write files, commit or invoke plan-plain. Only plan-plain may follow for implementation planning. Writing and committing each require explicit authorization.
 
 ## The Process
 
 ### Understanding the idea
 
-- 先检查当前项目状态（文件、文档、最近提交）
-- 在提问前先评估范围：如果需求涉及多个独立子系统，立即指出，不要在需要拆分的项目上花时间细化细节
-- 如果项目太大，帮助用户拆分为子项目：哪些是独立部分、如何关联、按什么顺序构建？每个子项目各自走一遍 brainstorming -> plan-plain -> 落地 的循环
-- 对范围合适的项目，一次一个问题逐步细化；已经给出的答案不要重问，只补真正的缺口
-- 优先使用选择题，但开放性问题也可以
-- 每条消息只问一个问题 — 如果一个话题需要更多探索，拆成多条消息
-- 聚焦于理解：目的、约束、成功标准
+- Inspect current files, documentation and recent commits first.
+- Assess scope before asking. Flag independent subsystems immediately and avoid refining details prematurely when work needs splitting.
+- Help split oversized work into subprojects. Identify independent pieces, relationships and build order. Each follows its own brainstorming → plan-plain → implementation cycle under the same permissions.
+- For manageable work refine one question at a time. Ask only about gaps, never repeat answered questions.
+- Prefer multiple choice but allow open questions.
+- Ask one question per message. Split deeper topics across messages.
+- Focus on purpose, constraints and success criteria.
 
 ### Exploring approaches
 
-- 提出 2-3 种不同方案，附带权衡分析
-- 以对话方式呈现选项，给出推荐与理由
-- 先给出推荐方案并解释为什么
+- Present two or three distinct approaches and tradeoffs.
+- Present conversationally with a recommendation and rationale.
+- Lead with the recommended approach and its reasons.
 
 ### Presenting the design
 
-- 当你认为已经理解了要构建什么，开始呈现设计方案
-- 按复杂度调整每个 section 的篇幅：简单的几句话，复杂的 200-300 字
-- 每个 section 结束后询问是否正确
-- 覆盖：架构、组件、数据流、错误处理、测试
-- 准备好回退澄清
+- Present the design when you understand what to build.
+- Size sections to complexity, from a few sentences to roughly 200–300 Chinese characters or equivalent for complex sections.
+- Ask whether each section is correct before proceeding.
+- Cover architecture, components, data flow, error handling and testing.
+- Be ready to return to clarification.
 
 ### Design for isolation and clarity
 
-- 将系统拆分为更小的单元，每个单元有清晰目的、定义良好的接口，可独立理解和测试
-- 对每个单元，你应该能回答：它做什么、怎么用、依赖什么？
-- 能否在不读内部实现的情况下理解一个单元？能否在不破坏使用者的情况下修改内部实现？如果不行，边界需要调整
-- 更小、边界清晰的单元也更容易处理 — 你能更好地推理自己能一次放入上下文的代码，当文件聚焦时编辑也更可靠。文件变大往往是职责过多的信号
+- Split systems into smaller units with a clear purpose and interface, independently understandable and testable.
+- For each unit explain what it does, how to use it and its dependencies.
+- Can a caller understand it without reading internals? Can internals change without breaking consumers? If either fails, revisit boundaries.
+- Small, clearly bounded units fit reasoning context more easily. Focused files improve editing reliability. Growth often signals excessive responsibilities.
 
 ### Working in existing codebases
 
-- 在提出变更前先探索当前结构。遵循已有模式
-- 当已有代码存在影响当前工作的问题时（例如文件过大、边界不清、职责纠缠），将有针对性的改进作为设计的一部分 — 就像一个好的开发者在自己工作的代码中做的那样
-- 不要提出无关的重构。聚焦于服务当前目标
+- Explore existing structure before proposing changes. Follow current patterns.
+- Include targeted improvements when existing problems affect this task, such as oversized files, unclear boundaries or tangled responsibilities.
+- Avoid unrelated refactoring. Serve the current goal.
 
 ## After the Design
 
 ### Documentation
 
-- 仅在用户明确要求保存时，将确认后的设计文档写入项目约定位置（常见为 `.agents/docs/YYYY-MM-DD-<topic>-design.md`）
-- 使用清晰简洁的写法
-- 不要自动执行 `git commit` 或 `git push`；只有用户明确要求提交时才提交
+- Save the confirmed design only on explicit request to the agreed location, commonly .agents/docs/YYYY-MM-DD-<topic>-design.md.
+- Write clearly and concisely.
+- Never automatically run git commit or git push. Commit only on explicit request.
 
 ### Spec Self-Review
 
-写完设计文档后，用 fresh eyes 审视：
+Review the saved specification with fresh eyes:
 
-1. **占位符扫描：** 有 "TBD"、"TODO"、未完成 section 或模糊需求吗？修复它们。
-2. **内部一致性：** 各 section 之间有矛盾吗？架构与功能描述匹配吗？
-3. **范围检查：** 聚焦到足以作为单个实现计划吗？还是需要拆分？
-4. **歧义检查：** 有需求可以被两种不同方式解读吗？如果有，选一种并明确写出来。
+1. **Placeholders:** Check for TBD, TODO, incomplete sections and vague requirements. Fix every instance.
+2. **Consistency:** check for contradictions between sections and alignment of architecture with features.
+3. **Scope:** can one implementation plan cover it or should it be split?
+4. **Ambiguity:** if a requirement admits two interpretations choose one and state it explicitly.
 
-发现问题就直接修复。不需要再次审阅。
+Correct findings directly without another review cycle.
 
 ### User Review Gate
 
-若设计已写入文件，spec 自检通过后请用户审阅该文档。如果用户要求修改，修改后重新执行 spec 自检。若用户只要对话中的设计结论，给出当前结论后结束，不要催促落盘或进入实施计划。
+After the saved document passes self-review ask the user to review it. Repeat self-review after requested changes. For chat-only conclusions stop after giving them. Never pressure the user to save or start planning.
 
 ### Transition to implementation
 
-- 仅当用户明确要求生成实施计划时，才调用 `plan-plain`
-- 不得调用其他实现 skill。若继续规划，`plan-plain` 是唯一出口
-- 终止访谈、讨论或设计确认，不等于获得写入、提交或实施许可
+- Invoke plan-plain only when explicitly asked for an implementation plan.
+- Do not invoke any other implementation skill. Only plan-plain may follow for planning.
+- Ending an interview, discussion or design confirmation never grants writing, commit or execution permission.
 
 ## Key Principles
 
-- **一次一个问题** — 不要一次问太多
-- **优先选择题** — 比开放性问题更容易回答
-- **YAGNI** — 从所有设计中移除不必要的功能
-- **探索替代方案** — 在确定前始终提出 2-3 种方案
-- **增量确认** — 呈现设计，获得确认后再继续
-- **灵活回退** — 当发现不合理时，回退澄清
+- **One question at a time** — avoid overwhelming the user.
+- **Prefer multiple choice** — easier to answer than open-ended questions.
+- **YAGNI** — remove unnecessary features from all designs.
+- **Explore alternatives** — always compare two or three approaches before settling.
+- **Confirm incrementally** — present the design and obtain confirmation before continuing.
+- **Backtrack flexibly** — return to clarification when something does not make sense.
 
 ## Anti-patterns
 
-| 错误 | 正确 | 原因 |
+| Wrong | Correct | Reason |
 |------|------|------|
-| 所有需求都强制走 brainstorming | 只在需求不清晰时触发 | 避免过度设计、浪费时间 |
-| 一次问多个问题 | 一次一个问题 | 用户容易遗漏或回答不全 |
-| 跳过方案对比直接设计 | 先提 2-3 种方案再收敛 | 避免过早锁定单一方案 |
-| 设计文档保存到错误路径 | 保存到 `.agents/docs/` | 与项目文档组织规范一致 |
-| 未获授权就写文件、提交 Git 或调用 `plan-plain` | 用户只要讨论就结束；需要实施计划时才调用 `plan-plain` | 写入和提交必须有明确授权 |
+| Mandatory brainstorming for everything | Trigger only for unclear needs | Avoid overdesign and wasted time |
+| Multiple questions at once | One at a time | Prevent missed or incomplete answers |
+| Design without comparison | Compare two or three approaches before narrowing | Avoid premature lock-in |
+| Wrong design location | Follow .agents/docs/ conventions | Match project organization |
+| Unauthorized writing, commit or plan-plain | Stop after discussion and invoke plan-plain only for explicit planning requests | Writing and committing require explicit authority |
 
 ## Checklist
 
-- [ ] 已探索项目上下文
-- [ ] 已逐个提问澄清关键问题
-- [ ] 已提出 2-3 种方案并获得用户选择
-- [ ] 设计已分节呈现并获得用户确认
-- [ ] 若用户只要讨论，已给出当前设计结论并未擅自写文件或提交
-- [ ] 仅在用户明确要求时才写入设计文档；如已写入则完成自检并请用户审阅
-- [ ] 未自动提交 Git
-- [ ] 仅在用户明确要求实施计划时才调用 `plan-plain`
+- [ ] Explored project context.
+- [ ] Clarified key questions one at a time.
+- [ ] Offered two or three approaches and obtained a choice.
+- [ ] Presented and confirmed each section.
+- [ ] For discussion alone provided conclusions without writing or committing.
+- [ ] Saved only on request, reviewed and invited user review if saved.
+- [ ] No automatic Git commit.
+- [ ] Invoked plan-plain only for explicit implementation planning.
 
 ## Attribution
 
