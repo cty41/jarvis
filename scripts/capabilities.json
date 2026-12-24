@@ -1,4 +1,9 @@
 {
+  "answer-export": {
+    "requires": ["answer-export/scripts/export.py", "answer-to-pdf/scripts/export.py"],
+    "tests": ["answer-export/tests/test_export.py"],
+    "group": "base"
+  },
   "answer-to-pdf": {
     "requires": [
       "tools/pdf-render/render.py",

@@ -24,6 +24,15 @@ if (!$tempRoot -or !$installer -or !(Test-Path -LiteralPath $fakeHome)) { throw 
     if (!$LASTEXITCODE -or (Test-Path $env:HOME)) { throw 'Invalid request or manual host wrote files' }
     $null = Invoke-RuleTest
     if ((Test-Path "$env:HOME/.agents") -or (Invoke-RuleTest -Status).codexRule -ne 'current') { throw 'Unexpected skill dependency' }
+    $selection = @('-Json','-GlobalRule','skill-selection','-HostTarget','Codex')
+    $prior = (Get-FileHash $path).Hash
+    $previewIndex = Invoke-InstallerJson ($selection + '-DryRun')
+    if ($previewIndex.codexRule -ne 'install' -or (Get-FileHash $path).Hash -ne $prior) { throw 'Index preview wrote state' }
+    $null = Invoke-InstallerJson $selection
+    $indexPath = Join-Path (Split-Path $PSScriptRoot) 'skills-index.md'
+    if (![IO.File]::ReadAllText($path).Contains($indexPath) -or (Invoke-InstallerJson $selection).codexRule -ne 'current') { throw 'Index location or idempotence' }
+    $null = Invoke-InstallerJson ($selection + '-Remove')
+    if ((Get-FileHash $path).Hash -ne $prior) { throw 'Selection changed another rule' }
     $null = Invoke-RuleTest -Remove
     if ((Test-Path $path) -or (Test-Path $stateFile)) { throw 'New file removal failed' }
     [IO.File]::WriteAllText($path,$body)
@@ -63,6 +72,21 @@ if (!$tempRoot -or !$installer -or !(Test-Path -LiteralPath $fakeHome)) { throw 
         Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination "$dir/$name"
     }
     $installer = Join-Path $dir 'install-user.ps1'
+    Copy-Item "$PSScriptRoot/user-instructions/skill-selection.md" "$dir/user-instructions"
+    $otherIndex = Join-Path (Split-Path $dir) 'skills-index.md'
+    $null = & $engine -NoProfile -File $installer @selection
+    if (!$LASTEXITCODE -or (Get-FileHash $path).Hash -ne $initial) { throw 'Missing index changed instructions' }
+    Copy-Item -LiteralPath $indexPath -Destination $otherIndex
+    $null = Invoke-InstallerJson $selection
+    $ownedBytes = [IO.File]::ReadAllBytes($path)
+    $owned = [IO.File]::ReadAllText($path)
+    if (!$owned.Contains($otherIndex)) { throw 'Relocation failed' }
+    [IO.File]::WriteAllText($path,$owned.Replace($otherIndex,'manual edit'))
+    $null = & $engine -NoProfile -File $installer @selection -Remove
+    if (!$LASTEXITCODE -or ![IO.File]::ReadAllText($path).Contains('manual edit')) { throw 'Manual edit lost' }
+    [IO.File]::WriteAllBytes($path,$ownedBytes)
+    $null = Invoke-InstallerJson ($selection + '-Remove')
+    if ((Get-FileHash $path).Hash -ne $initial) { throw 'Relocated rule damaged personal text' }
     $null = Invoke-RuleTest
     [IO.File]::AppendAllText("$dir/user-instructions/concise-output.md","`nRevision two")
     if ((Invoke-RuleTest).codexRule -ne 'update' -or (Invoke-RuleTest).codexRule -ne 'current') { throw 'Upgrade failed' }

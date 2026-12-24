@@ -8,7 +8,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 16 个有效技能。
+默认安装 17 个技能入口。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
@@ -27,10 +27,11 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `knowledge-maintenance` | 维护项目知识索引（OKF-lite） | 本地工具 / 按需 |
 | `life-knowledge` | 检查和维护本地个人知识库 | 本地工具 / 按需 |
 | `memo-inbox` | 把明确要求记下的普通备忘写入本地笔记库 | 本地工具 / 按需 |
+| `answer-export` | 原文、结论或合集，默认 Markdown，可选 PDF 或双格式 | base 或 pdf |
 | `answer-to-pdf` | 按主题命名单条回答，跳过 PDF 回执，支持 Mermaid | [本地 PDF 工具](tools/pdf-render/README.md) |
 | `audio-transcribe` | 本地录音转写，必要时再翻译 | 本地工具 / 按需 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 16 个有效技能，而不是只装这 5 项。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 17 个技能入口，而不是只装这 5 项。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
 
@@ -40,7 +41,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 按需准备环境
 
-本地安装器使用 PowerShell 7.2+。Windows 已跑隔离测试，macOS 和 Linux 尚未实测。默认只建链接，正常交互安装后会运行只读诊断。预览、JSON 和卸载不下载依赖。链接通过不代表功能已实测。保留完整仓库，迁移电脑后重新安装。
+本地安装器使用 PowerShell 7.2+。Windows 已跑隔离测试，macOS 和 Linux 尚未实测。用户级安装默认建立链接并写入 Codex 的按需索引短规则，正常交互安装后会运行只读诊断。预览、JSON 和卸载不下载依赖。链接通过不代表功能已实测。保留完整仓库，迁移电脑后重新安装。
 
 ```powershell
 pwsh -File scripts/doctor.ps1
@@ -63,10 +64,10 @@ pwsh -File scripts/setup.ps1 -Group pdf
 
 ### 本地目录安装（Cursor / Codex / Claude Code）
 
-在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认只写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
+在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认技能链接写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
 
 ```powershell
-# 预览默认 16 项（不改文件）
+# 预览默认 17 项（不改文件）
 pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
 
 # 安装到 ~/.agents/skills
@@ -186,7 +187,7 @@ pwsh -File scripts/test-install-user.ps1
 
 ## 全局用户规则
 
-沿用 Windows 桌面版安装器的前置条件和 PowerShell 7，不增加运行时或模型依赖。普通技能安装不会启用规则。每次选择一条。
+沿用 Windows 桌面版安装器的前置条件和 PowerShell 7，不增加运行时或模型依赖。用户级安装默认在 CODEX_HOME/AGENTS.md（通常为 ~/.codex/AGENTS.md）中管理 skill-selection 短规则，卸载时移除本仓库管理的区块。每次加 -SkipSkillSelection 可保持该规则现状。项目安装不改全局规则，其余规则仍需单独启用。每次选择一条。
 
 ```powershell
 ./scripts/install-user.ps1 -GlobalRule concise-output -HostTarget Codex -DryRun
@@ -200,3 +201,19 @@ pwsh -File scripts/test-install-user.ps1
 - 省略宿主默认选择 All。Codex 管理 CODEX_HOME/AGENTS.md 中的标记块，默认文件为 ~/.codex/AGENTS.md。Cursor User Rules 和 Qoder User Rule（Always Apply）需手动粘贴、替换或移除选定正文，状态查询无法核实手动设置。重新加载宿主并在新会话验证。其他宿主可以手动使用英文正文，未提供其他宿主或系统的自动适配。
 - 拉取更新后重跑安装命令。保留 ~/.jarvis/scope-guard.json 和 ~/.jarvis/global-rules/ 记录。冲突时备份指令和记录，检查覆盖文件与标记，恢复匹配的原件后重试。不要删除归属记录强制更新。
 - `manual-existing` 表示保留已存在的相同手写段落。改写过的内容需自行排重。若希望迁入管理，先备份，仅移除已确认的手写段落，再预览和安装。失败时确认没有并发修改再恢复备份。
+
+## 文档导出与按需选择
+
+默认 17 个入口包含兼容名，另有可选 scope-guard。说“导出上一条”保留原文并生成 Markdown，“整理本轮最终结论”会综合修订并标明假设。明确指定 PDF、双格式或 A5 小册即可切换。旧 answer-to-pdf 默认 PDF。只在本地生成，不外发。双格式遇到文件名冲突时，两份文件使用同一个新编号。双格式的 PDF 失败时保留成功的 MD。
+
+保留完整仓库及链接。准备 base 组即可运行 Markdown，PDF 或双格式另用 pdf 组。分别用 doctor.ps1 -Skill answer-export 和 -Skill answer-to-pdf 检查。以下命令从仓库根目录运行，提供 UTF-8 标准输入，原文请直接重定向字节，避免对象管道改换行。
+
+    pwsh -File scripts/run.ps1 base answer-export/scripts/export.py --out report.md
+    pwsh -File scripts/run.ps1 pdf answer-export/scripts/export.py --format both --out report.md
+
+A+D 只涵盖 Jarvis。先按描述匹配，复杂任务难以选择时才查 [能力清单](skills-index.md)。无需每轮读取。缺失时退回描述。新增、删除、改名或更改触发条件时复核 scripts/skill-index.json，逐条核对提示后，用 base 组运行 scripts/build_skill_index.py --review NAME 确认单个描述，记录到 scripts/skill-descriptions.json，不自动重写提示。然后运行 scripts/build_skill_index.py 重新生成。用 --check 只核对。用户级默认启用 Codex 按需索引规则，实际收益尚未量化。单独移除后，下次普通用户安装会重新启用，除非加 -SkipSkillSelection。按需预览、启用、检查或卸载。迁移前用旧仓库移除规则，到新仓库再装。安装不会代替宿主行为验收。
+
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -DryRun
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -Status
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -Remove

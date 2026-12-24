@@ -69,7 +69,7 @@ function Get-GlobalRuleChange($State, $Template, $Id, [switch]$DetectManual) {
 
 
 # Rule-only operations never create skills or register new link consumers.
-function Invoke-GlobalRule([string]$Id) {
+function Invoke-GlobalRule([string]$Id, [switch]$PreviewOnly, [switch]$ReturnAction) {
     if (![IO.Path]::IsPathFullyQualified($userHome)) { throw 'HOME must be absolute' }
     $catalog = @{}
     foreach ($item in $manifest.globalRules) {
@@ -93,6 +93,15 @@ function Invoke-GlobalRule([string]$Id) {
     $source = Join-Path $PSScriptRoot $spec.template
     Assert-UnlinkedAncestors $source
     $body = [IO.File]::ReadAllText($source).TrimEnd()
+    if ($Id -ceq 'skill-selection') {
+        $index = Join-Path $repoRoot 'skills-index.md'
+        if (!$Remove) {
+            Assert-UnlinkedAncestors $index
+            if (!(Test-Path -LiteralPath $index -PathType Leaf)) { throw 'Restore skills-index.md before enabling selection' }
+        }
+        if ($index -match '[\x00-\x1f"]') { throw 'Unsupported checkout path' }
+        $body = $body.Replace('{{INDEX}}',$index)
+    }
     if (!$body -or $body.Contains('<!-- jarvis:')) { throw "Invalid template: $source" }
     $targets = @($spec.hosts | Where-Object { $HostTarget -eq 'All' -or $_ -eq $HostTarget })
     if (!$targets.Count) { throw "Unsupported host: $HostTarget" }
@@ -131,11 +140,12 @@ function Invoke-GlobalRule([string]$Id) {
         }
         $change = Get-GlobalRuleChange $state $body $Id -DetectManual
         $action = $change.action
-        if (!$DryRun -and !$Status -and $action -in 'install','update','remove') {
+        if (!$PreviewOnly -and !$DryRun -and !$Status -and $action -in 'install','update','remove') {
             $next = if ($legacy) { Get-GuardStateText $state } elseif ($state.rule) { ConvertTo-Json -InputObject $state -Depth 8 }
             Set-GlobalRuleState $change $record $raw $next
         }
     }
+    if ($ReturnAction) { return $action }
     $mode = if ($Remove) { 'remove' } elseif ($Status) { 'status' } else { 'install' }
     if ($Json) {
         [ordered]@{ok=$true; rule=$Id; mode=$mode; dryRun=[bool]$DryRun; hosts=$targets; codexRule=$action

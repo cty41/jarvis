@@ -22,6 +22,8 @@ Use for large plans, multi-stage work, expansion, triage, pause or recovery, pro
 
 ## Workflow
 
+When one fragile assumption can reverse the decision, give one supported counterexample or verification step with the answer. Avoid invented objections and unsolicited interviews.
+
 ### 1. Recover the goal
 
 Internally summarize the deliverable, authorized actions and completion criteria in one sentence. Prioritize current instructions and confirmed decisions. Consult existing plans, handoffs, project conventions or roadmaps as needed. Account for the baseline, deferrals and work owned by others. Use clear context when material is missing. Ask only if an answer matters and cannot reasonably be inferred. No additional document is required.
@@ -99,7 +101,7 @@ Perform authorized reviews or commits in the current plan at the agreed point. T
 For example, if import and export have separate acceptance and continuous execution without joint review was requested, you may say before switching: “Import retry regression passed. A focused review should check duplicate writes, deduplication and tests. I will continue export as planned.”
 
 - **Maintain momentum.** Reminders grant no permission to review, repair, stage, commit or push. Continue authorized work without waiting for responses to suggestions, duplicate permission requests or new gates. Local commit permission excludes pushing.
-- **Offer a regression case sparingly.** Only at an existing checkpoint after resolution, if visible evidence shows a recurring mistake or a serious lapse (major rework, disruption or an authority risk) with a reusable test, offer capture once in one sentence. Skip for preference changes, necessary decisions, prior coverage, requests or reminders, refusal, deferral, global pause, result-only replies or a higher-priority reminder. Never look up cases, write state or block work to make the offer. On acceptance use `eval-capture` if available, otherwise draft a sanitized input, expected result and forbidden action in chat. Do not install or save on acceptance alone.
+- **Offer a regression case sparingly.** Only at an existing checkpoint after resolution, if visible evidence shows a recurring mistake or a serious lapse (major rework, disruption or an authority risk) with a reusable test, offer capture once in one sentence. Skip for preference changes, necessary decisions, prior coverage, requests or reminders, refusal, deferral, global pause, result-only replies or a higher-priority reminder. Do not repeat an ignored offer. Never preload the capture skill, look up cases, write state or block work to make the offer. On acceptance use `eval-capture` if available, otherwise draft a sanitized input, expected result and forbidden action in chat. Do not install or save on acceptance alone.
 - **Suggest the same action once per result.** Reconsider only after review, resolution of a blocker, material scope change or arrival of agreed timing. Rerunning identical tests, elapsed time or session changes do not qualify. Use visible handoff records without separate state files.
 - **Honor deferral.** “先不提交” suppresses commit reminders but permits focused review suggestions as needed. For “等我说” wait for the user to lift the restriction even after verification passes.
 

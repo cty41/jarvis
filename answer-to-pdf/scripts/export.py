@@ -6,7 +6,12 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/pdf-render"))
-from render import render
+
+
+def render(*args, **kwargs):
+    from render import render as render_pdf
+    return render_pdf(*args, **kwargs)
+
 
 
 def codex_turns(log, identity):
@@ -34,7 +39,41 @@ def codex_turns(log, identity):
     return turns
 
 
+DOCUMENT_LINK = re.compile(r"\[([^\]\n]*)\]\((?:[^()\n]|\([^()\n]*\))*?\.(?:md|pdf)(?:[?#][^)\n]*)?\)", re.I)
+EXPORT_PROMPT = re.compile(r"answer-(?:export|to-pdf)|导出|保存|另存|下载|生成|转成|重做|\b(?:export|download|generate|save|create)\b", re.I)
+SUCCESS = re.compile(
+    r"(?:(?:Markdown|MD|PDF)\s*)?(?:已|成功|已成功)(?:重新)?(?:导出|保存|生成|下载|更新)(?:\s*(?:Markdown|MD|PDF))?"
+    r"|(?:successfully )?(?:saved|exported|generated|created) (?:the |your )?(?:Markdown|MD|PDF)"
+    r"|(?:Markdown|MD|PDF) (?:(?:is|was|has been) )?(?:ready|saved|exported|generated|created)", re.I)
+FAILURE = re.compile(
+    r"(?:(?:Markdown|MD|PDF)\s*)?(?:导出|保存|生成|下载)?\s*(?:Markdown|MD|PDF)?\s*(?:失败|未成功)"
+    r"|无法(?:导出|保存|生成|下载)\s*(?:Markdown|MD|PDF)?"
+    r"|(?:(?:Markdown|MD|PDF) )?(?:(?:export|generation|save|download) )?(?:has )?failed"
+    r"|(?:failed to|unable to|could not) (?:export|save|generate|download)(?: (?:the )?(?:Markdown|MD|PDF))?", re.I)
+
+
 def receipt(item):
+    """Only skip pure delivery notices. Never silently cross a failed delivery."""
+    text = (item.get("text") or "").strip()
+    if not text or item.get("truncated"):
+        return False
+    links = DOCUMENT_LINK.findall(text)
+    rest = DOCUMENT_LINK.sub("", text).strip(" \t\r\n|·,，。.!！:：")
+    if links and not rest and all(re.match(r"下载|查看|打开|领取|(?:download|view|open)\b", label, re.I) for label in links):
+        return True
+    requested = EXPORT_PROMPT.search(item.get("prompt", ""))
+    if requested or links or re.search(r"Markdown|\b(?:MD|PDF)\b", rest, re.I):
+        if links and not rest and requested:
+            raise ValueError("Ambiguous document link. Specify the intended turn")
+        parts = [part.strip() for part in re.split(r"[;；，,。\n!！|]+|\.\s+", rest) if part.strip()]
+        if parts and all(SUCCESS.fullmatch(part) or FAILURE.fullmatch(part) for part in parts):
+            if any(FAILURE.fullmatch(part) for part in parts):
+                raise ValueError("Document delivery failed. Specify the intended turn")
+            return bool(requested or links or re.search(r"Markdown|MD|PDF", rest, re.I))
+    return _pdf_receipt(item)
+
+
+def _pdf_receipt(item):
     text = (item.get("text") or "").strip()
     if item.get("truncated") or not text:
         return False

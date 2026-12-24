@@ -40,6 +40,8 @@ try {
     }
     if (($report | Where-Object skill -eq 'grill-me').runtime -notmatch 'link grilling') { throw 'Missing route' }
     if (($report | Where-Object skill -eq 'answer-to-pdf').runtime -notmatch 'restore tools/pdf-render') { throw 'Missing renderer' }
+    $md = $report | Where-Object skill -eq 'answer-export'
+    if ($md.runtime -notmatch 'restore answer-export' -or $md.runtime -match 'pdf-render' -or $md.configuration -notmatch 'Markdown') { throw 'Markdown and PDF diagnostics conflated' }
     if (($report | Where-Object skill -eq 'eli5').runtime -ne 'host only') { throw 'Optional failure spread' }
     if (($report | Where-Object skill -eq 'audio-transcribe').runtime -notmatch 'install FFmpeg') { throw 'Missing FFmpeg' }
     if (($report | Where-Object skill -eq 'knowledge-maintenance').runtime -notmatch 'install Git') { throw 'Missing Git' }

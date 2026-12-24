@@ -17,6 +17,9 @@
     It removes those recognized links
     in the selected roots (include -IncludeClaude to remove Claude-root links).
 
+    User installs also manage the Codex skill-selection rule by default.
+    Pass -SkipSkillSelection to leave it untouched during install or removal.
+
     -ScopeGuard selects an independent user package for desktop hosts.
     -HostTarget selects All, Codex, Cursor or Qoder. Use -IncludeRules for
     Codex instructions and manual IDE guidance, -RulesOnly to keep links,
@@ -28,6 +31,7 @@ param(
     [string]$Scope = 'User',
     [string]$ProjectRoot,
     [switch]$IncludeClaude,
+    [switch]$SkipSkillSelection,
     [switch]$ScopeGuard,
     [string]$GlobalRule,
     [ValidateSet('All','Codex','Cursor','Qoder')]
@@ -161,6 +165,9 @@ try {
     $manifest = Get-InstallManifest
     $knownPackSkills = @($manifest.defaultSkills)
     . (Join-Path $PSScriptRoot 'scope-guard-install.ps1')
+    if ($SkipSkillSelection -and ($ScopeGuard -or $PSBoundParameters.ContainsKey("GlobalRule") -or $Scope -ne 'User')) {
+        throw '-SkipSkillSelection applies only to ordinary user installs and removals.'
+    }
     if ($PSBoundParameters.ContainsKey("GlobalRule")) {
         if ($ScopeGuard -or $IncludeRules -or $RulesOnly -or $IncludeClaude -or $ProjectRoot -or
             $PSBoundParameters.ContainsKey("Scope") -or ($Status -and ($Remove -or $DryRun))) {
@@ -177,8 +184,19 @@ try {
     }
     if ($Status -or $IncludeRules -or $RulesOnly -or $PSBoundParameters.ContainsKey('HostTarget')) { throw 'Specify -ScopeGuard for these options.' }
     foreach ($root in $skillsDirs) { Assert-UnlinkedAncestors $root }
+    $manageSelection = $Scope -eq 'User' -and !$SkipSkillSelection
+    $selection = 'skipped'
+    if ($manageSelection) {
+        $HostTarget = 'Codex'
+        # Check ownership and overrides before touching shared links.
+        $selection = Invoke-GlobalRule 'skill-selection' -PreviewOnly -ReturnAction
+    }
     $sharedPlan = if ($Scope -eq 'User') { Sync-DefaultPlanUsage }
     if ($Remove) {
+        if ($manageSelection -and !$DryRun) {
+            $selection = Invoke-GlobalRule 'skill-selection' -ReturnAction
+        }
+        if ($manageSelection -and !$Json) { Write-Host "[rule ] Codex skill-selection (dry run: $DryRun): $selection" }
         foreach ($skillsDir in $skillsDirs) {
             if (Test-Path -LiteralPath $skillsDir) {
                 Get-ChildItem -LiteralPath $skillsDir -Force | ForEach-Object {
@@ -203,6 +221,7 @@ try {
         $result = [ordered]@{
             ok = $true
             mode = 'remove'
+            skillSelection = $selection
             scope = $Scope
             projectRoot = $resolvedProjectRoot
             includeClaude = [bool]$IncludeClaude
@@ -265,7 +284,13 @@ try {
     }
     $conflicts = @($events | Where-Object action -eq 'conflict').Count
 
+    if ($manageSelection) {
+        if ($conflicts) { $selection = 'skipped-conflict' }
+        elseif (!$DryRun) { $selection = Invoke-GlobalRule 'skill-selection' -ReturnAction }
+        if (!$Json) { Write-Host "[rule ] Codex skill-selection (dry run: $DryRun): $selection" }
+    }
     $result = [ordered]@{
+        skillSelection = $selection
         ok = ($conflicts -eq 0)
         conflictCount = $conflicts
         mode = 'install'
@@ -279,7 +304,7 @@ try {
     }
     if ($Json) { $result | ConvertTo-Json -Depth 6 } else { Write-Host "`n[done ] requested=$($skills.Count) conflicts=$conflicts (inspect events)" }
     if (!$Json -and !$DryRun -and !$conflicts) {
-        Write-Host '[links] Linked skills only. Checking prerequisites without installing packages...'
+        Write-Host '[links] Checking prerequisites without installing packages...'
         $doctorOptions = if ($resolvedProjectRoot) { @{ProjectRoot=$resolvedProjectRoot} } else { @{} }
         try {
             & "$PSScriptRoot/doctor.ps1" @doctorOptions

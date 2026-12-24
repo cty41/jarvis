@@ -19,7 +19,7 @@ $report = foreach ($name in $names) {
     $row = $links.results | Where-Object name -eq $name
     $link = if ($row.ok) {'ok'} elseif ($name -eq 'scope-guard') {'optional: use smoke -ScopeGuard'} else {'missing or invalid'}
     $issues = @()
-    $config = 'n/a'
+    $config = if ($name -eq 'answer-export') {'Markdown; for PDF check answer-to-pdf separately'} else {'n/a'}
     $issues += @(Test-JarvisCapability $caps[$name] $root $name)
     $group = $caps[$name].group
     if ($group) {

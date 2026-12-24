@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: "Use when the user asks for deep research, a thorough or exhaustive investigation, a broad survey, a multi-angle comparison, or a report grounded in primary sources with clickable citations — orchestrate parallel research tracks, then synthesize one cited report in the reply. Do not use for simple factual lookups, single-source questions, or anything one search can answer."
+description: "Investigate questions needing multiple sources, competing explanations, conflicting evidence, comparisons across periods or traceable primary references, even without the words deep research. Skip a single lookup, opinion, plan or supplied-text summary."
 ---
 
 # Deep Research
@@ -34,6 +34,8 @@ answers. Do not use when the user wants an opinion, a summary of material they
 already supplied, or a plan rather than findings.
 
 ## Workflow
+
+Use only permitted evidence and tools. If limited to supplied materials, compare those directly without outside searches. If delegation is unavailable or disallowed, run authorized tracks yourself. Report unavailable evidence rather than filling gaps. Mention a supported counterexample when it changes the decision. Do not launch a design interview or preload an export skill.
 
 ### Step 1: Orient
 

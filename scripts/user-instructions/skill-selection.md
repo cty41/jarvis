@@ -1,0 +1,1 @@
+Reuse loaded instructions. Only for unresolved complex Jarvis choices, consult "{{INDEX}}" once if available. Reread only if lost or stale and still needed. Otherwise use descriptions. Load skills and references only for the current step, never speculatively. Do not scan directories or expand permissions.

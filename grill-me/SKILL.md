@@ -20,4 +20,6 @@ review work.
 
 ## Workflow
 
+Use one interview only. Reuse grilling if already loaded. A request for the largest flaw alone calls for a direct critique, not an interview.
+
 Verify explicit intent, then load grilling and follow its workflow. If absent, report the missing skill and stop.

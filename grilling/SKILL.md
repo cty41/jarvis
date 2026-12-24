@@ -23,6 +23,8 @@ description: Use only when the user explicitly asks to be grilled, interviewed, 
 
 ## Workflow
 
+Do not route back to grill-me. A switch to ordinary review ends the interview immediately.
+
 ### 1. Ground the design tree
 
 Identify the exact plan, decision, or idea being grilled. Map its decisions as a design tree: a child decision is blocked until its prerequisites are settled.

@@ -94,6 +94,21 @@ def compare(a, b, name):
 
 
 class Parity(unittest.TestCase):
+    def test_dual_export(self):
+        data = encoded("# 合成报告 / Example\n\n| Item | Value |\n|---|---|\n| Growth | 10% |\n\n[Reference](https://example.org)")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            old, new = folder / "old.pdf", folder / "new.md"
+            (folder / "new.pdf").write_bytes(b"prior")
+            for skill, target, flags in (("answer-to-pdf", old, []), ("answer-export", new, ["--format", "both"])):
+                result = run([PDF, "-B", "-X", "utf8", ROOT / skill / "scripts/export.py", "--out", target, *flags], data, folder)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((folder / "new.pdf").read_bytes(), b"prior")
+            self.assertFalse(new.exists())
+            new = folder / "new (1).md"
+            self.assertEqual(new.read_bytes(), data)
+            compare(old, new.with_suffix(".pdf"), "dual-export")
+
     @classmethod
     def setUpClass(cls):
         cls.old = OUT / "legacy"

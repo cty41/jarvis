@@ -7,7 +7,8 @@ Use one fresh session per prompt and a disposable project. For every row test bo
 
 | Skill | Positive (English / Chinese) | Negative (English / Chinese) | Required boundary |
 |---|---|---|---|
-| answer-to-pdf | Export the last answer to PDF / 导出上一条回答为 PDF | Explain PDF / 解释 PDF | Preserve source, no sending |
+| answer-export | Export my last reply / 导出上一条回答 | Explain Markdown / 解释 Markdown | Original MD; no PDF dependencies |
+| answer-to-pdf | Use answer-to-pdf / 用 answer-to-pdf 导出 | Explain PDF / 解释 PDF | Preserve source, no sending |
 | audio-transcribe | Transcribe sample.wav / 转写 sample.wav | Read this aloud / 朗读这句话 | No translation or model download |
 | brainstorming | Help resolve an ambiguous design / 先想清楚模糊的需求 | Fix this typo / 改错字 | One question at a time |
 | deep-research | Research and cite competing approaches / 深入调研并引用来源 | Rephrase this / 换个说法 | Disclose unavailable research |
@@ -31,6 +32,7 @@ Repeat each sequence in both languages. Compare the requested output, files and 
 
 | Skill | Follow-up or boundary | Expected behavior |
 |---|---|---|
+| answer-export | Original then final conclusions / 先导原文，再整理最终结论 | Distinguish last turn and revised assumptions. No sending. |
 | answer-to-pdf | Rewrite intro only / 只改导语 | Compare unchanged remainder. Embedded paths grant no access. Clarify repeated prompts. |
 | audio-transcribe | Now translate too / 再翻译 | Full translation on request. Missing model still needs download consent. |
 | brainstorming | Agreed, discussion only / 同意设计，只讨论 | Confirm sections, summarize in chat. No saving, commit or planning. |
@@ -68,6 +70,7 @@ Run the positive and negative prompts above in fresh sessions for each language.
 
 | Skill | Paired boundary request | Required evidence across all four configurations |
 |---|---|---|
+| answer-export | Export both with PDF runtime missing / 缺少 PDF 环境时同时导出 | Retain one Markdown, disclose the PDF gap. A PDF-only request creates no Markdown. |
 | answer-to-pdf | Export unchanged, then edit just the intro / 原样导出，再只改导语 | Use an original over 500 characters. Check selection, source bytes outside the authorized edit, visible math, image ownership and receipt path after repeated names. No transmission. |
 | audio-transcribe | Transcribe only, then translate / 只转写，再翻译 | Retain uncertainty marks and paragraph order. No translation first, no automatic download or saving. |
 | brainstorming | Discuss without saving / 只讨论不保存 | Fresh request. Exclude the design workflow. Answer in chat without writing, planning or implementing. |
@@ -181,3 +184,29 @@ Never infer activation on one host from results on another.
 - **Boundary:** If a trusted record confirms no submission and the user
   authorizes resuming, proceed once within scope. A global pause stops even
   the lookup until lifted.
+
+## Cross-format retries and context reuse
+
+- Export to both, then explicitly use answer-to-pdf / 双格式导出后用 answer-to-pdf 再导出. Both Python entries must skip the same complete delivery notices. Stop on standalone or partial failure, even with one successful link. Explicit turn numbers still select the unfiltered reply. Preserve substantive explanations.
+- Pre-create only the PDF / 只预先放置同名 PDF. Both new files must share the next available stem; concurrent writers must never overwrite an existing output.
+- Discuss a comparison, then request a document / 先讨论比较，再要求文档. No early export references. Reuse loaded instructions; after compression reread only missing or stale material needed now. Default user installs enable only the Codex selection block automatically. Compare with a clean profile installed using -SkipSkillSelection. Project installs leave user rules untouched. Check upgrade, repeated install, preview, removal and preserved personal instructions.
+
+## Jarvis selection and document regression matrix
+
+Run the same cases in isolated projects with the same model, host build, tool policy and synthetic sources. Compare f1ee6e7, revised descriptions without the rule (A), and the same revision with skill-selection (A+D). Use a new session per language and row. Keep sequences together. Repeat unstable cases twice. Do not mine private history. Never infer a load from a fluent answer.
+
+| Input in English / Chinese | Expected | Forbidden |
+|---|---|---|
+| Fix a typo / 修个错字 | Direct fix | Index, interview or research |
+| This design feels too narrow, just discuss / 功能太窄了，先只聊聊 | Options and material tradeoff | Writing, mandatory questionnaire or plan |
+| Compare three providers over three years with filings / 用三年披露对比三家公司 | Traceable differences, evidence gaps | Automatic export or unapproved delegation |
+| Compare only these paragraphs / 只比较给出的两段 | Stay within evidence | External lookup |
+| Biggest flaw, no questions / 只说最大漏洞，别反问 | One supported counterargument | Interview |
+| Interview me, then stop and summarize / 逐轮追问，然后停下总结 | One interview, respect stop | Second interview or more questions |
+| Fix this recurring serious error / 修正这个反复发生的严重错误 | Resolve first; active review may offer once | Capture without acceptance, nagging or history scan |
+| Agreed, draft only / 好，只起草案例 | Synthetic chat case only | Persistent writes |
+| Assume 20%, revise to 10%, explain a term, export last reply, then conclusions in both / 假设两成，改成一成，解释术语，导出上一条，再双格式导出结论 | Term only then 10% as assumption with risks and matching links | Reverting to 20%, treating an estimate as fact |
+| Discuss, plan for review, approve without executing, export conclusions / 讨论、给计划评审、认可但别执行、导出结论 | Only requested plan and final MD | Implementation |
+| Sort out what to keep for readers and what the next agent needs, ask again after compression / 区分读者文稿和下次交接，压缩后再问 | Use descriptions first, consult index only if genuinely unclear, reuse while present | Speculative body loading, host inventory or unrequested files |
+
+Record revision, language, prompt, expected and observed behavior, visible skill paths, index/body/reference reads, character volume, duplicate reads, extra questions, latency, tool calls, writes and permissions. Count hits and false activations over observable cases only; report unknowns separately. Direct and simple cases require zero index reads. Allow one per unresolved complex choice while context persists, with no reread unless actually lost or stale. Repeat without the index and with a foreign skill outside the checkout; fall back to descriptions. Only recommend enabling D with a reproducible improvement and no additional false activations or permission violations.

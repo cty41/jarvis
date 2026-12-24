@@ -1,6 +1,6 @@
 ---
 name: answer-to-pdf
-description: Export current conversation answers or specified local Markdown or plain text to PDF. Use for verbatim sharing, merging pieces, curated editions, reading booklets and reader-oriented rewrites before export. Generate local files only.
+description: Compatibility entry for explicit answer-to-pdf requests and legacy PDF workflows. Default to local PDF. Use answer-export for general exports, Markdown or dual output.
 ---
 
 ## Quick Reference
@@ -17,6 +17,8 @@ For a single reply default to the latest completed substantive answer before thi
 Use for a single original, collection, report or booklet. Sharing means file generation only. Content may be sensitive. Never send automatically.
 
 ## Workflow
+
+For an explicit Markdown or dual-format override follow [answer-export](../answer-export/SKILL.md) instead. Keep existing PDF commands and defaults.
 First distinguish sources, editing rights and layout via [editing boundaries](references/editorial.md). Follow the steps below for a single original. For multiple sources or curated editions follow [collection instructions](references/collection.md) to verify selection, construct input, export and check each page. You may supply an original file directly to the single entry via standard input. Preserve its UTF-8 bytes and follow the plain-text escaping rules when applicable. Both modes require the prepared shared pdf environment. The retained legacy entries require Node.js 22.16+ and their shared dependencies.
 
 ### Single original

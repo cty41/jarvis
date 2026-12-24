@@ -49,6 +49,7 @@ try {
 
     # --- Project scope: agents only, never .claude ---
     $install = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
+    if ($install.skillSelection -ne 'skipped') { throw 'Project must not manage user instructions' }
     if (-not $install.ok -or $install.mode -ne 'install') { throw 'Initial project installation did not succeed.' }
 
     $skillsRoot = Join-Path $projectRoot '.agents/skills'
@@ -57,9 +58,14 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $skillsRoot 'grill-me/SKILL.md'))) { throw 'Project agents skill root was not populated.' }
     if (Test-Path -LiteralPath $claudeRoot) { throw 'Project install must not create .claude/skills.' }
     $expected = (Get-Content -Raw (Join-Path $PSScriptRoot 'install-skills.json') | ConvertFrom-Json).defaultSkills
-    if ($expected -notcontains 'answer-to-pdf' -or [int]$install.skillCount -ne $expected.Count) { throw 'Default skills incomplete.' }
+    if ($expected -notcontains 'answer-export' -or $expected -notcontains 'answer-to-pdf' -or [int]$install.skillCount -ne $expected.Count) { throw 'Default skills incomplete.' }
     if (-not (Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.mjs'))) { throw 'PDF entry missing.' }
 
+    # Simulate an upgrade from a project with the PDF entry alone.
+    Remove-TestLink (Join-Path $skillsRoot 'answer-export')
+    if (!(Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.py'))) { throw 'Legacy path lost' }
+    $upgrade = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
+    if (!$upgrade.ok -or !(Test-Path (Join-Path $skillsRoot 'answer-export/scripts/export.py'))) { throw 'Upgrade failed' }
     $defaultAgain = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
     if (-not $defaultAgain.ok -or $defaultAgain.skillCount -ne $expected.Count) { throw 'Unexpected skill count after reinstall.' }
     $installed = @(Get-ChildItem -LiteralPath $skillsRoot -Force -Name)
@@ -129,10 +135,20 @@ try {
 
     # --- User scope under a fake HOME ---
     $env:HOME = $fakeHome
+    $env:CODEX_HOME = Join-Path $fakeHome 'codex settings'
+    $instructions = Join-Path $env:CODEX_HOME 'AGENTS.md'
+    $previewRule = Invoke-InstallerJson @('-DryRun','-Json')
+    if ($previewRule.skillSelection -ne 'install' -or (Test-Path $instructions)) { throw 'Unexpected default rule preview' }
+    $linksOnly = Invoke-InstallerJson @('-SkipSkillSelection','-Json')
+    if ($linksOnly.skillSelection -ne 'skipped' -or (Test-Path $instructions)) { throw 'Opt-out wrote rules' }
+    New-Item -ItemType Directory -Force $env:CODEX_HOME | Out-Null
+    [IO.File]::WriteAllText($instructions,'personal')
+    $originalHash = (Get-FileHash $instructions).Hash
     $userAgents = Join-Path $fakeHome '.agents/skills'
     $userClaude = Join-Path $fakeHome '.claude/skills'
 
     $userDefault = Invoke-InstallerJson @('-Scope', 'User', '-Json')
+    if ($userDefault.skillSelection -ne 'install' -or ![IO.File]::ReadAllText($instructions).Contains('<!-- jarvis:skill-selection:begin -->')) { throw 'Default rule missing' }
     if (-not $userDefault.ok) { throw 'User default install failed.' }
     if (@($userDefault.targetRoots).Count -ne 1) { throw 'User default must install only ~/.agents/skills.' }
     if (-not (Test-Path -LiteralPath (Join-Path $userAgents 'grill-me/SKILL.md'))) { throw 'User agents root was not populated.' }
@@ -140,11 +156,13 @@ try {
     if (-not $userDefault.events[0].root) { throw 'Installer events must include root.' }
 
     $userClaudeInstall = Invoke-InstallerJson @('-Scope', 'User', '-IncludeClaude', '-Json')
+    if ($userClaudeInstall.skillSelection -ne 'current') { throw 'Default rule duplicated' }
     if (-not $userClaudeInstall.ok) { throw 'User IncludeClaude install failed.' }
     if (@($userClaudeInstall.targetRoots).Count -ne 2) { throw 'User IncludeClaude must report two target roots.' }
     if (-not (Test-Path -LiteralPath (Join-Path $userClaude 'grill-me/SKILL.md'))) { throw 'User Claude root was not populated.' }
 
     $userRemoveAgentsOnly = Invoke-InstallerJson @('-Scope', 'User', '-Remove', '-Json')
+    if ($userRemoveAgentsOnly.skillSelection -ne 'remove' -or (Get-FileHash $instructions).Hash -ne $originalHash) { throw 'Default uninstall changed personal instructions' }
     if (-not $userRemoveAgentsOnly.ok) { throw 'User remove without IncludeClaude failed.' }
     if (Test-Path -LiteralPath (Join-Path $userAgents 'grill-me')) { throw 'User remove did not clear agents links.' }
     if (-not (Test-Path -LiteralPath (Join-Path $userClaude 'grill-me'))) { throw 'User remove without IncludeClaude must leave Claude links.' }

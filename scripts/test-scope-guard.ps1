@@ -34,12 +34,12 @@ $null = Invoke-GuardTest -Remove -HostTarget Cursor
 if (!(Test-Path $guard) -or !(Test-Path $file)) { throw 'Removed shared Codex files' }
 $null = Invoke-GuardTest -Remove -RulesOnly
 if ((Test-Path $file) -or !(Test-Path $guard)) { throw 'Rules-only removal failed' }
-$null = Invoke-InstallerJson @('-Json')
+$null = Invoke-InstallerJson @('-Json','-SkipSkillSelection')
 $null = Invoke-GuardTest -Remove
 if (!(Test-Path $plan) -or (Test-Path $qoder) -or (Test-Path $record)) { throw 'Default installation lost' }
 [IO.File]::WriteAllText($file,'')
 $null = Invoke-GuardTest -IncludeRules
-$null = Invoke-InstallerJson @('-Json','-Remove')
+$null = Invoke-InstallerJson @('-Json','-Remove','-SkipSkillSelection')
 if (!(Test-Path $plan)) { throw 'Default removal broke Scope Guard' }
 $null = Invoke-GuardTest -Remove
 if (!(Test-Path $plan) -or !(Test-Path $file) -or (Get-Item $file).Length) { throw 'Existing link or empty file lost' }

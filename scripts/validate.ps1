@@ -130,6 +130,9 @@ foreach ($skill in $skillDirs) {
 }
 
 # --- 4. isolated installer tests --------------------------------------------
+Write-Step 'Jarvis selection index'
+Invoke-Python "$PSScriptRoot/test_skill_index.py"
+if ($LASTEXITCODE -ne 0) { $failures++ }
 Write-Step 'runtime diagnostics'
 & "$PSScriptRoot/test-runtime.ps1"
 Write-Step 'installer unit tests'

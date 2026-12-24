@@ -1,10 +1,12 @@
 {
   "globalRules": [
     {"id":"scope-guard","template":"user-instructions/scope-guard.md","skills":["scope-guard","plan-plain"],"hosts":["Codex","Cursor","Qoder"]},
-    {"id":"concise-output","template":"user-instructions/concise-output.md","skills":[],"hosts":["Codex","Cursor","Qoder"]}
+    {"id":"concise-output","template":"user-instructions/concise-output.md","skills":[],"hosts":["Codex","Cursor","Qoder"]},
+    {"id":"skill-selection","template":"user-instructions/skill-selection.md","skills":[],"hosts":["Codex","Cursor","Qoder"]}
   ],
   "scopeGuardSkills": ["scope-guard", "plan-plain"],
   "defaultSkills": [
+    "answer-export",
     "answer-to-pdf",
     "audio-transcribe",
     "brainstorming",

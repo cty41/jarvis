@@ -15,7 +15,7 @@ pwsh -File scripts/smoke.ps1
 pwsh -File scripts/doctor.ps1 -Json
 ```
 
-The default installation links 16 skills under ~/.agents/skills. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
+The default user installation links 17 skills under ~/.agents/skills and manages a short skill-selection block in CODEX_HOME/AGENTS.md (normally ~/.codex/AGENTS.md). The index itself loads only on demand. Pass -SkipSkillSelection on each install or removal to leave this block untouched. Project installs never change user rules. Ordinary user removal removes the owned block. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
 
 - Add `-IncludeClaude` for ~/.claude/skills in user scope. Hosts scanning both roots may see duplicates.
 - Use `-Scope Project -ProjectRoot <project>` for project links. Pass the same scope to smoke and `-ProjectRoot <project>` to doctor.
@@ -35,6 +35,7 @@ The default installation links 16 skills under ~/.agents/skills. No Python or pa
 | memo-inbox | Explicit local notes | base and [local configuration](memo-inbox/SKILL.md) |
 | knowledge-maintenance | OKF-lite project index | base, tools/okf-lite and Git for impact analysis |
 | life-knowledge | Local knowledge vault | Bundled PowerShell kit and an explicit vault path or profile |
+| answer-export | Original, conclusions or collection in Markdown (default), PDF or both | base or pdf |
 | answer-to-pdf | Local originals, reports and booklets | pdf, Chromium/Edge/Chrome and appropriate fonts |
 | audio-transcribe | Local recordings | audio, FFmpeg and a cached Whisper model |
 
@@ -104,7 +105,7 @@ PowerShell 7 drives installation, setup, diagnosis and the checked launcher. uv 
 
 ## Global user rules
 
-Use PowerShell 7 on Windows desktop with the existing installer prerequisites. No extra runtime or model is needed. Rules are opt-in. Select one ID at a time. Ordinary skill installation does not enable them.
+Use PowerShell 7 on Windows desktop with the existing installer prerequisites. No extra runtime or model is needed. Only skill-selection for Codex is enabled by default during user installation. Other rules are opt-in. Select one ID at a time for rule-only operations.
 
 ```powershell
 ./scripts/install-user.ps1 -GlobalRule concise-output -HostTarget Codex -DryRun
@@ -118,3 +119,19 @@ Use PowerShell 7 on Windows desktop with the existing installer prerequisites. N
 - The default target All includes Codex, Cursor and Qoder. Codex manages a marked block in CODEX_HOME/AGENTS.md (default ~/.codex/AGENTS.md). Cursor User Rules and Qoder User Rule (Always Apply) require manual paste, replacement and removal of the selected text. Status cannot verify manual settings. Reload each host and verify in a new session. Other hosts may use the English text manually. No automatic support is claimed for them or for other operating systems.
 - After pulling updates, repeat the install command. Keep ~/.jarvis/scope-guard.json and ~/.jarvis/global-rules/ records. For conflicts, back up the instructions and records, inspect overrides and changed markers, then restore matching originals before retrying. Never delete ownership records to force an update.
 - `manual-existing` preserves an identical unmarked paragraph. Check for paraphrases yourself. To opt into management, back up the file, remove only the confirmed manual paragraph, preview and install. On failure, check for concurrent edits before restoring the backup.
+
+## Document export and on-demand selection
+
+The 17 default entries include compatibility names. Scope Guard is optional. “Export the last reply” preserves the original as Markdown. “Export our final conclusions” synthesizes revisions and qualifies assumptions. Request PDF, both formats or an A5 booklet explicitly. The old answer-to-pdf defaults to PDF. Outputs stay local. Dual outputs reserve the same numbered stem without overwriting existing files. A PDF failure in dual mode retains successful Markdown.
+
+Keep the full linked checkout. Prepare base for Markdown or pdf for PDF and both. Check doctor.ps1 -Skill answer-export and -Skill answer-to-pdf separately. Run from the checkout with UTF-8 stdin. Redirect bytes directly for originals, avoiding object pipelines that change newlines.
+
+    pwsh -File scripts/run.ps1 base answer-export/scripts/export.py --out report.md
+    pwsh -File scripts/run.ps1 pdf answer-export/scripts/export.py --format both --out report.md
+
+A+D covers Jarvis only. Match descriptions first. Consult the [index](skills-index.md) only for unresolved complex choices, reuse it and fall back to descriptions if missing. Review scripts/skill-index.json on additions, removals, renames and trigger changes. After reviewing each flagged description and its hint, run scripts/build_skill_index.py --review NAME with base to acknowledge that single entry in scripts/skill-descriptions.json. This never rewrites hints. Run scripts/build_skill_index.py with base to regenerate or --check to compare. Removing this rule alone lasts until the next ordinary user install unless you pass -SkipSkillSelection. Host benefit is unverified. Preview, enable, check or remove as needed. Remove it from the original checkout before relocation and re-enable from the new location. Installation alone does not prove activation.
+
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -DryRun
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -Status
+    pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -Remove

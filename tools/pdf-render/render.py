@@ -248,7 +248,7 @@ def save(target, data):
     raise FileExistsError(target)
 
 
-def render(source, target, assets=None):
+def render(source, target, assets=None, *, writer=save):
     target = Path(target)
     if target.suffix.lower() != ".pdf":
         raise ValueError("Expected PDF output")
@@ -283,4 +283,4 @@ def render(source, target, assets=None):
             pdf = page.pdf(format="A5" if layout == "booklet" else "A4", prefer_css_page_size=True, print_background=True)
         finally:
             browser.close()
-    return save(target, pdf)
+    return writer(target, pdf)

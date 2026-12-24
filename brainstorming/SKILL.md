@@ -1,13 +1,13 @@
 ---
 name: brainstorming
-description: "Use on demand when unclear requirements need design convergence. Explore intent, requirements and options. Skip clear requirements, task breakdown alone, well-defined fixes and discussion-only requests without saving. Writing files, Git commits and invoking plan-plain require explicit consent."
+description: "Use to explore an unclear design, compare possible directions or think through tradeoffs, including discussion without saving. Skip clear fixes, casual opinions and straightforward breakdowns. Saving, planning and implementation require explicit requests."
 ---
 
 # Brainstorming Ideas Into Designs
 ## Quick Reference
 Help the user turn uncertain ideas into a complete design and specification.
 
-Understand the current project first, then refine requirements one question at a time. When the requirements are clear present the design for confirmation.
+Understand the current project first. For formal design refine requirements one question at a time, then present the design for confirmation. For exploratory discussion use the short path below.
 
 <HARD-GATE>
 Until the user confirms the design do not invoke implementation skills, scaffold code or execute implementation steps. If the user only wants discussion without saving, give the current design conclusions in chat and stop.
@@ -26,8 +26,12 @@ Until the user confirms the design do not invoke implementation skills, scaffold
 - Clear bug fixes, path migrations and configuration changes.
 
 ## Workflow
-### Checklist
-Complete in order:
+### Discussion only
+
+When exploring an idea without a specification, start with concrete alternatives and the tradeoff that could change the choice. Ask at most one material question at a time if needed. Flag a decisive counterexample when supported. Summarize in chat and stop. Do not force an interview, a written plan or design approval.
+
+### Formal design checklist
+For a requested design or specification complete in order:
 
 1. **Explore context** — relevant files, documents and recent commits.
 2. **Clarify one question at a time** — purpose, constraints and success criteria.
@@ -37,7 +41,7 @@ Complete in order:
 6. **Review any saved specification** for placeholders, contradictions, ambiguity and scope.
 7. **Hand off only when needed** — invoke plan-plain only on explicit implementation planning requests. Never automatically commit.
 
-## Process Flow
+## Formal Design Process Flow
 
 ```text
 Explore project context
@@ -144,7 +148,7 @@ After the saved document passes self-review ask the user to review it. Repeat se
 | Wrong design location | Follow .agents/docs/ conventions | Match project organization |
 | Unauthorized writing, commit or plan-plain | Stop after discussion and invoke plan-plain only for explicit planning requests | Writing and committing require explicit authority |
 
-## Checklist
+## Checklist for formal designs
 
 - [ ] Explored project context.
 - [ ] Clarified key questions one at a time.
