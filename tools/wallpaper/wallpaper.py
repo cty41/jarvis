@@ -73,7 +73,19 @@ class Rect:
 
 def load_skills(path: Path = SKILLS_FILE) -> list[dict]:
     with Path(path).open(encoding="utf-8") as handle:
-        return json.load(handle)
+        entries = json.load(handle)
+    if Path(path).resolve() == SKILLS_FILE.resolve():
+        validate_primary_names(entries)
+    return entries
+
+
+def validate_primary_names(entries: list[dict]) -> None:
+    index = json.loads((REPO_ROOT / "scripts/skill-index.json").read_text(encoding="utf-8"))
+    primary = {name for group, skills in index.items() if group != "aliases" for name in skills}
+    for entry in entries:
+        name = entry.get("name")
+        if name not in primary:
+            raise ValueError(f"Default wallpaper requires a primary skill name: {name}")
 
 
 def validate_skills(entries: list[dict], repo_root: Path = REPO_ROOT) -> None:

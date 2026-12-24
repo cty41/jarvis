@@ -61,11 +61,15 @@ try {
     if ($expected -notcontains 'answer-export' -or $expected -notcontains 'answer-to-pdf' -or [int]$install.skillCount -ne $expected.Count) { throw 'Default skills incomplete.' }
     if (-not (Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.mjs'))) { throw 'PDF entry missing.' }
 
-    # Simulate an upgrade from a project with the PDF entry alone.
+    # Simulate upgrading a checkout without the new skill links.
+    $wallpaper = Join-Path $skillsRoot 'skill-wallpaper'
+    if (!(Test-Path "$wallpaper/SKILL.md")) { throw 'Wallpaper link missing' }
+    Remove-TestLink $wallpaper
     Remove-TestLink (Join-Path $skillsRoot 'answer-export')
     if (!(Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.py'))) { throw 'Legacy path lost' }
     $upgrade = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
     if (!$upgrade.ok -or !(Test-Path (Join-Path $skillsRoot 'answer-export/scripts/export.py'))) { throw 'Upgrade failed' }
+    if (!(Test-Path "$wallpaper/scripts/wallpaper_cli.py")) { throw 'Wallpaper upgrade failed' }
     $defaultAgain = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
     if (-not $defaultAgain.ok -or $defaultAgain.skillCount -ne $expected.Count) { throw 'Unexpected skill count after reinstall.' }
     $installed = @(Get-ChildItem -LiteralPath $skillsRoot -Force -Name)

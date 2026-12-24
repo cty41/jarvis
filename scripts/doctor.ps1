@@ -42,12 +42,14 @@ $report = foreach ($name in $names) {
         try {
             $check = Get-JarvisPythonCheck
             if (!(Test-JarvisEnvironment $group) -or !(Test-Program (Get-JarvisPython $group) @('-B','-c',$check)) -or
+                ($group -eq 'wallpaper' -and !(Test-Program (Get-JarvisPython wallpaper) @('-B','-c','from PIL import Image, ImageDraw, ImageFont'))) -or
                 ($group -eq 'audio' -and !(Test-Program (Get-JarvisPython audio) @('-B','-c','import numpy,faster_whisper')))) {
                 $issues += "run scripts/setup.ps1 -Group $group"
             }
         } catch { $issues += $_.Exception.Message }
     }
     switch ($name) {
+        'skill-wallpaper' { $config='check fonts and selected skills by generating a PNG; desktop changes require Windows' }
         'memo-inbox' { $config='supply vault or profile (not inspected)' }
         'life-knowledge' { $config='supply -VaultPath or profile (not inspected)' }
         'grill-me' { if (!($links.results | Where-Object name -eq grilling).ok) { $issues+='link grilling' } }

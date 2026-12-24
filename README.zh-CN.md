@@ -8,7 +8,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 17 个技能入口。
+默认安装 18 个技能入口。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `manual-qa-handoff` | 整理仍需人工检查的验收项 | 项目文件 / 按需 |
 | `project-doc-organization` | 整理项目文档并减少重复 | 项目文件 / 按需 |
 | `session-handoff` | 把一次会话的上下文导出为可移植的交接文档 | 项目文件 / 按需 |
+| `skill-wallpaper` | 生成技能速查图，明确要求时可替换 Windows 桌面 | wallpaper 组及本机字体 |
 | `skill-writing` | 编写和审查 Skill 本身 | 项目文件 / 按需 |
 | `knowledge-maintenance` | 维护项目知识索引（OKF-lite） | 本地工具 / 按需 |
 | `life-knowledge` | 检查和维护本地个人知识库 | 本地工具 / 按需 |
@@ -31,7 +32,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `answer-to-pdf` | 按主题命名单条回答，跳过 PDF 回执，支持 Mermaid | [本地 PDF 工具](tools/pdf-render/README.md) |
 | `audio-transcribe` | 本地录音转写，必要时再翻译 | 本地工具 / 按需 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 17 个技能入口，而不是只装这 5 项。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 18 个技能入口，而不是只装这 5 项。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
 
@@ -67,7 +68,7 @@ pwsh -File scripts/setup.ps1 -Group pdf
 在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认技能链接写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
 
 ```powershell
-# 预览默认 17 项（不改文件）
+# 预览默认 18 项（不改文件）
 pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
 
 # 安装到 ~/.agents/skills
@@ -156,9 +157,9 @@ pwsh -File scripts/smoke.ps1 -ScopeGuard -HostTarget All -Json
 
 ## 仓库内工具
 
-这些工具留在仓库里，不随技能安装。
+新版默认安装 `skill-wallpaper` 链接，复用仓库内的绘图工具。说“更新技能壁纸”只生成新图。明确要求替换时，仅支持同分辨率的 Windows 显示器和可恢复的统一静态背景。其他平台请指定尺寸。保留完整仓库，升级后重新准备 wallpaper 组。卸载不会删除图片或更改桌面。
 
-- [桌面速查壁纸](tools/wallpaper/README.md) 默认展示 8 个精选技能，包括可选安装的 `scope-guard`。想判断是否扩大范围、何时审查或提交时，可以参考这一项。蓝图网格默认 3840×2160，支持指定分辨率。脚本只在指定位置导出 PNG，不修改系统壁纸设置。请将图片保存在仓库外。
+- [桌面速查壁纸](tools/wallpaper/README.md) 默认展示 8 个精选技能，包括可选安装的 `scope-guard`。想判断是否扩大范围、何时审查或提交时，可以参考这一项。下方旧命令的蓝图网格默认 3840×2160，支持指定分辨率。脚本只在指定位置导出 PNG，不修改系统壁纸设置。请将图片保存在仓库外。
 
 ```bash
 pwsh -File scripts/run.ps1 wallpaper tools/wallpaper/wallpaper.py --out "$HOME/Pictures/jarvis-skills.png"
@@ -204,7 +205,7 @@ pwsh -File scripts/test-install-user.ps1
 
 ## 文档导出与按需选择
 
-默认 17 个入口包含兼容名，另有可选 scope-guard。说“导出上一条”保留原文并生成 Markdown，“整理本轮最终结论”会综合修订并标明假设。明确指定 PDF、双格式或 A5 小册即可切换。旧 answer-to-pdf 默认 PDF。只在本地生成，不外发。双格式遇到文件名冲突时，两份文件使用同一个新编号。双格式的 PDF 失败时保留成功的 MD。
+默认 18 个入口包含兼容名，另有可选 scope-guard。说“导出上一条”保留原文并生成 Markdown，“整理本轮最终结论”会综合修订并标明假设。明确指定 PDF、双格式或 A5 小册即可切换。旧 answer-to-pdf 默认 PDF。只在本地生成，不外发。双格式遇到文件名冲突时，两份文件使用同一个新编号。双格式的 PDF 失败时保留成功的 MD。
 
 保留完整仓库及链接。准备 base 组即可运行 Markdown，PDF 或双格式另用 pdf 组。分别用 doctor.ps1 -Skill answer-export 和 -Skill answer-to-pdf 检查。以下命令从仓库根目录运行，提供 UTF-8 标准输入，原文请直接重定向字节，避免对象管道改换行。
 

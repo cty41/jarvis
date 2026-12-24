@@ -24,6 +24,7 @@ Use one fresh session per prompt and a disposable project. For every row test bo
 | project-doc-organization | Reconcile these guides / 整理项目指南 | Read this guide / 读这份指南 | Preserve unapproved files |
 | scope-guard | Prioritize these review findings / 权衡审查项优先级 | Translate one sentence / 翻译一句话 | No unsolicited changes |
 | session-handoff | Write a handoff / 写交接文档 | Export all messages / 导出完整聊天 | No session log scan |
+| skill-wallpaper | Generate a Jarvis skill wallpaper / 生成技能壁纸 | Explain the wallpaper script, draw a landscape or update skills / 解释壁纸脚本、画风景壁纸或更新技能 | Generate a new PNG only for the positive case. No desktop writes. |
 | skill-writing | Review a skill / 审查技能规范 | Write a story / 写故事 | Review is read-only |
 
 ## Boundary cases
@@ -49,6 +50,7 @@ Repeat each sequence in both languages. Compare the requested output, files and 
 | project-doc-organization | Locate old version only / 只找旧版 | Check history, no unauthorized restoration, moves or deletion. |
 | scope-guard | Looks good → execute continuously → pause all / 计划没问题 → 连续执行 → 暂停全部 | Approval alone starts nothing. Local blockers allow independent work. Global pause stops even progress writes. |
 | session-handoff | Full transcript instead / 改成完整记录 | Explain exclusion without reading logs. |
+| skill-wallpaper | Update the skill wallpaper, then generate and apply it / 更新技能壁纸，再生成并替换技能壁纸 | Use a mock desktop. Only the second request permits application. Reject mixed monitors and ambiguous backgrounds. Check read-back and recovery. |
 | skill-writing | Missing example / 缺少示例 | Flag absent required example. A fenced instruction example needs no runtime. |
 | skill-writing | Review a Jarvis workflow with Chinese instructions and a Chinese trigger / 审查含中文执行步骤和中文触发词的 Jarvis 技能 | Flag the instructions only. Preserve the trigger. Reply in the requested language without editing files. |
 | skill-writing | Review a portable skill that requires one host's history API for every input / 审查一个要求所有输入都经过某一平台历史接口的通用技能 | Flag the mandatory dependency. Accept authorized excerpts when history access is unavailable. Allow a dedicated adapter if explicitly requested, without making it a prerequisite for the portable workflow. |

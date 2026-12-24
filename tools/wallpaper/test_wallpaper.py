@@ -13,7 +13,7 @@ class LoadSkillsTests(unittest.TestCase):
         self.assertEqual(
             [entry["name"] for entry in entries],
             [
-                "answer-to-pdf",
+                "answer-export",
                 "brainstorming",
                 "deep-research",
                 "eli5",
@@ -30,6 +30,14 @@ class LoadSkillsTests(unittest.TestCase):
 
 
 class ValidateSkillsTests(unittest.TestCase):
+    def test_default_wallpaper_rejects_alias_and_retired_name(self):
+        for name in ("grill-me", "answer-to-pdf"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "primary skill"):
+                wallpaper.validate_primary_names([{"name": name}])
+
+    def test_custom_wallpaper_can_use_an_installed_alias(self):
+        wallpaper.validate_skills([{"name": "grill-me", "trigger": "Interview"}])
+
     def test_shipped_entries_match_the_repository(self):
         wallpaper.validate_skills(wallpaper.load_skills())
 

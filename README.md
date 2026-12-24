@@ -15,7 +15,7 @@ pwsh -File scripts/smoke.ps1
 pwsh -File scripts/doctor.ps1 -Json
 ```
 
-The default user installation links 17 skills under ~/.agents/skills and manages a short skill-selection block in CODEX_HOME/AGENTS.md (normally ~/.codex/AGENTS.md). The index itself loads only on demand. Pass -SkipSkillSelection on each install or removal to leave this block untouched. Project installs never change user rules. Ordinary user removal removes the owned block. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
+The default user installation links 18 skills under ~/.agents/skills and manages a short skill-selection block in CODEX_HOME/AGENTS.md (normally ~/.codex/AGENTS.md). The index itself loads only on demand. Pass -SkipSkillSelection on each install or removal to leave this block untouched. Project installs never change user rules. Ordinary user removal removes the owned block. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
 
 - Add `-IncludeClaude` for ~/.claude/skills in user scope. Hosts scanning both roots may see duplicates.
 - Use `-Scope Project -ProjectRoot <project>` for project links. Pass the same scope to smoke and `-ProjectRoot <project>` to doctor.
@@ -31,6 +31,7 @@ The default user installation links 17 skills under ~/.agents/skills and manages
 | brainstorming, plan-plain | Clarify designs and write actionable plans | Planning alone never authorizes implementation |
 | grill-me, grilling | Explicitly requested design interviews | Keep both skills together |
 | manual-qa-handoff, session-handoff | Human acceptance and portable session context | Project access as authorized |
+| skill-wallpaper | Generate a Jarvis skill reference PNG, optionally apply on Windows | wallpaper, local fonts |
 | project-doc-organization, skill-writing | Maintain documents and author skills | Follow project rules |
 | memo-inbox | Explicit local notes | base and [local configuration](memo-inbox/SKILL.md) |
 | knowledge-maintenance | OKF-lite project index | base, tools/okf-lite and Git for impact analysis |
@@ -66,7 +67,7 @@ Resolve linked skills to their real checkout. Run scripts via the absolute path 
 
 - [PDF examples](tools/pdf-render/README.md). Set JARVIS_CHROMIUM to a trusted executable if discovery fails. Check final pagination and glyphs.
 - [Transcription](audio-transcribe/SKILL.md) uses cached models by default. Only pass --download-model after approving network use and size (medium about 1.5 GB). Request both original and translation for the former bilingual behavior.
-- [Wallpaper](tools/wallpaper/README.md) uses the wallpaper group with Pillow. [Archive](tools/imgur-archive/README.md) needs Windows, Tk and network access for public collections. Neither is installed as a skill.
+- [Wallpaper](tools/wallpaper/README.md) uses the wallpaper group with Pillow. [Archive](tools/imgur-archive/README.md) needs Windows, Tk and network access for public collections. The archive tool remains standalone. The skill-wallpaper link is installed by default. See [wallpaper operation and recovery](tools/wallpaper/README.md) for details. Refreshing generates a new PNG only. Explicit application requires matching Windows monitors and one recoverable static background. Use explicit dimensions elsewhere. Keep the full checkout and rerun setup for the wallpaper group after upgrades. Removal unlinks the skill and preserves images and desktop settings.
 
 ## Optional Scope Guard
 
@@ -122,7 +123,7 @@ Use PowerShell 7 on Windows desktop with the existing installer prerequisites. N
 
 ## Document export and on-demand selection
 
-The 17 default entries include compatibility names. Scope Guard is optional. “Export the last reply” preserves the original as Markdown. “Export our final conclusions” synthesizes revisions and qualifies assumptions. Request PDF, both formats or an A5 booklet explicitly. The old answer-to-pdf defaults to PDF. Outputs stay local. Dual outputs reserve the same numbered stem without overwriting existing files. A PDF failure in dual mode retains successful Markdown.
+The 18 default entries include compatibility names. Scope Guard is optional. “Export the last reply” preserves the original as Markdown. “Export our final conclusions” synthesizes revisions and qualifies assumptions. Request PDF, both formats or an A5 booklet explicitly. The old answer-to-pdf defaults to PDF. Outputs stay local. Dual outputs reserve the same numbered stem without overwriting existing files. A PDF failure in dual mode retains successful Markdown.
 
 Keep the full linked checkout. Prepare base for Markdown or pdf for PDF and both. Check doctor.ps1 -Skill answer-export and -Skill answer-to-pdf separately. Run from the checkout with UTF-8 stdin. Redirect bytes directly for originals, avoiding object pipelines that change newlines.
 
