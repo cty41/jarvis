@@ -51,7 +51,7 @@ untracked files in this checkout that are unrelated to the skill pack.
    bundled script ships with tests that `scripts/validate.ps1` runs.
    `knowledge-maintenance` uses repo-root
    `tools/okf-lite/`; install or copy that closure with the skill. Likewise,
-   `answer-to-pdf` requires the shared `tools/pdf-render/` directory. Prepare the base, dev and pdf groups with scripts/setup.ps1. Only legacy verification requires npm ci there.
+   `answer-export` uses the internal `answer-to-pdf/` engine and shared `tools/pdf-render/` directory. Prepare the base, dev and pdf groups with scripts/setup.ps1. Only legacy verification requires npm ci there.
    `skill-wallpaper` reuses `tools/wallpaper/`, `scripts/skill-index.json` and the selected skill definitions. Keep the checkout layout and prepare the wallpaper group only for rendering.
 7. **Rules are templates.** Portable rules live in `rules/` and are not
    installed; projects copy them into their own `.agents/rules/`. A skill that

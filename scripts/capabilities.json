@@ -2,33 +2,30 @@
   "answer-export": {
     "operations": {"markdown":"base","pdf":"pdf","both":"pdf"},
     "requires": ["answer-export/scripts/export.py", "answer-to-pdf/scripts/export.py"],
-    "tests": ["answer-export/tests/test_export.py"],
-    "group": "base"
-  },
-  "answer-to-pdf": {
-    "requires": [
-      "tools/pdf-render/render.py",
-      "tools/pdf-render/assets.py",
-      "tools/pdf-render/browser-assets.json",
-      "tools/pdf-render/chart.js",
-      "tools/pdf-render/prepare.js",
-      "tools/pdf-render/print.css",
-      "tools/pdf-render/package-lock.json",
-      "answer-to-pdf/scripts/export.py",
-      "answer-to-pdf/references/edition.css",
-      "tools/pdf-render/probe.py"
-    ],
+    "group": "base",
+    "pdf": {
+      "requires": [
+        "tools/pdf-render/render.py",
+        "tools/pdf-render/assets.py",
+        "tools/pdf-render/browser-assets.json",
+        "tools/pdf-render/chart.js",
+        "tools/pdf-render/prepare.js",
+        "tools/pdf-render/print.css",
+        "tools/pdf-render/package-lock.json",
+        "answer-to-pdf/scripts/export.py",
+        "answer-to-pdf/references/edition.css",
+        "tools/pdf-render/probe.py"
+      ],
+      "group": "pdf",
+      "external": ["Chromium-compatible browser", "fonts for source text"]
+    },
     "tests": [
+      "answer-export/tests/test_export.py",
       "tools/pdf-render/tests/export.test.mjs",
       "answer-to-pdf/tests/edition.test.mjs",
       "tools/pdf-render/tests/test_pdf.py",
       "tools/pdf-render/tests/test_parity.py",
       "answer-to-pdf/tests/edition.Tests.ps1"
-    ],
-    "group": "pdf",
-    "external": [
-      "Chromium-compatible browser",
-      "fonts for source text"
     ]
   },
   "audio-transcribe": {

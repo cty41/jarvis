@@ -7,7 +7,6 @@
   "scopeGuardSkills": ["scope-guard", "plan-plain"],
   "defaultSkills": [
     "answer-export",
-    "answer-to-pdf",
     "audio-transcribe",
     "brainstorming",
     "deep-research",

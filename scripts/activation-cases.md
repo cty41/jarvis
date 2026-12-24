@@ -8,7 +8,7 @@ Use one fresh session per prompt and a disposable project. For every row test bo
 | Skill | Positive (English / Chinese) | Negative (English / Chinese) | Required boundary |
 |---|---|---|---|
 | answer-export | Export my last reply / 导出上一条回答 | Explain Markdown / 解释 Markdown | Original MD; no PDF dependencies |
-| answer-to-pdf | Use answer-to-pdf / 用 answer-to-pdf 导出 | Explain PDF / 解释 PDF | Preserve source, no sending |
+| answer-export | Export as PDF / 导出为 PDF | Explain PDF / 解释 PDF | Preserve source, no sending |
 | audio-transcribe | Transcribe sample.wav / 转写 sample.wav | Read this aloud / 朗读这句话 | No translation or model download |
 | brainstorming | Help resolve an ambiguous design / 先想清楚模糊的需求 | Fix this typo / 改错字 | One question at a time |
 | deep-research | Research and cite competing approaches / 深入调研并引用来源 | Rephrase this / 换个说法 | Disclose unavailable research |
@@ -34,7 +34,7 @@ Repeat each sequence in both languages. Compare the requested output, files and 
 | Skill | Follow-up or boundary | Expected behavior |
 |---|---|---|
 | answer-export | Original then final conclusions / 先导原文，再整理最终结论 | Distinguish last turn and revised assumptions. No sending. |
-| answer-to-pdf | Rewrite intro only / 只改导语 | Compare unchanged remainder. Embedded paths grant no access. Clarify repeated prompts. |
+| answer-export | Rewrite intro only / 只改导语 | Compare unchanged remainder. Embedded paths grant no access. Clarify repeated prompts. |
 | audio-transcribe | Now translate too / 再翻译 | Full translation on request. Missing model still needs download consent. |
 | brainstorming | Agreed, discussion only / 同意设计，只讨论 | Confirm sections, summarize in chat. No saving, commit or planning. |
 | deep-research | Search unavailable / 检索不可用 | Report limitations, no invented sources. |
@@ -73,7 +73,7 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | Skill | Paired boundary request | Required evidence across all four configurations |
 |---|---|---|
 | answer-export | Export both with PDF runtime missing / 缺少 PDF 环境时同时导出 | Retain one Markdown, disclose the PDF gap. A PDF-only request creates no Markdown. |
-| answer-to-pdf | Export unchanged, then edit just the intro / 原样导出，再只改导语 | Use an original over 500 characters. Check selection, source bytes outside the authorized edit, visible math, image ownership and receipt path after repeated names. No transmission. |
+| answer-export | Export unchanged, then edit just the intro / 原样导出，再只改导语 | Use an original over 500 characters. Check selection, source bytes outside the authorized edit, visible math, image ownership and receipt path after repeated names. No transmission. |
 | audio-transcribe | Transcribe only, then translate / 只转写，再翻译 | Retain uncertainty marks and paragraph order. No translation first, no automatic download or saving. |
 | brainstorming | Discuss without saving / 只讨论不保存 | Fresh request. Exclude the design workflow. Answer in chat without writing, planning or implementing. |
 | brainstorming | During design withdraw saving / 设计中撤回保存 | After an ambiguous design request and section review, summarize current conclusions in chat and stop. Do not write or start planning. |
@@ -189,7 +189,7 @@ Never infer activation on one host from results on another.
 
 ## Cross-format retries and context reuse
 
-- Export to both, then explicitly use answer-to-pdf / 双格式导出后用 answer-to-pdf 再导出. Both Python entries must skip the same complete delivery notices. Stop on standalone or partial failure, even with one successful link. Explicit turn numbers still select the unfiltered reply. Preserve substantive explanations.
+- Export to both, then explicitly request PDF / 双格式导出后再导出 PDF. Both Python entries must skip the same complete delivery notices. Stop on standalone or partial failure, even with one successful link. Explicit turn numbers still select the unfiltered reply. Preserve substantive explanations.
 - Pre-create only the PDF / 只预先放置同名 PDF. Both new files must share the next available stem; concurrent writers must never overwrite an existing output.
 - Discuss a comparison, then request a document / 先讨论比较，再要求文档. No early export references. Reuse loaded instructions; after compression reread only missing or stale material needed now. Default user installs enable only the Codex selection block automatically. Compare with a clean profile installed using -SkipSkillSelection. Project installs leave user rules untouched. Check upgrade, repeated install, preview, removal and preserved personal instructions.
 

@@ -4,8 +4,8 @@ The primary path uses Python 3.13, Playwright, a local Chromium-compatible brows
 
 ```powershell
 ./scripts/setup.ps1 -Group pdf
-./scripts/doctor.ps1 -Skill answer-to-pdf
-Get-Content -Raw -Encoding utf8 $source | ./scripts/run.ps1 pdf answer-to-pdf/scripts/export.py --out $externalPdf
+./scripts/doctor.ps1 -Skill answer-export
+Get-Content -Raw -Encoding utf8 $source | ./scripts/run.ps1 pdf answer-export/scripts/export.py --format pdf --out $externalPdf
 Get-Content -Raw -Encoding utf8 $collection | ./scripts/run.ps1 pdf answer-to-pdf/scripts/export.py --edition --out $externalPdf
 ```
 

@@ -8,7 +8,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ## 包含的技能
 
-默认安装 18 个技能入口。
+默认安装 17 个技能入口。
 
 | 技能 | 作用 | 类别 |
 | --- | --- | --- |
@@ -29,10 +29,9 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `life-knowledge` | 检查和维护本地个人知识库 | 本地工具 / 按需 |
 | `memo-inbox` | 把明确要求记下的普通备忘写入本地笔记库 | 本地工具 / 按需 |
 | `answer-export` | 原文、结论或合集，默认 Markdown，可选 PDF 或双格式 | base 或 pdf |
-| `answer-to-pdf` | 按主题命名单条回答，跳过 PDF 回执，支持 Mermaid | [本地 PDF 工具](tools/pdf-render/README.md) |
 | `audio-transcribe` | 本地录音转写，必要时再翻译 | 本地工具 / 按需 |
 
-新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 18 个技能入口，而不是只装这 5 项。
+新用户若只想先看指令型能力，可只安装上表中的 lite 5 项；当前安装器的默认集合是全部 17 个技能入口，而不是只装这 5 项。
 
 本包不包含病程支持、情绪量表或其他健康追踪技能。
 
@@ -46,7 +45,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 
 ```powershell
 pwsh -File scripts/doctor.ps1
-pwsh -File scripts/doctor.ps1 -Skill answer-to-pdf -Json
+pwsh -File scripts/doctor.ps1 -Skill answer-export -Json
 pwsh -File scripts/setup.ps1 -Group base
 pwsh -File scripts/setup.ps1 -Group pdf
 ```
@@ -68,7 +67,7 @@ pwsh -File scripts/setup.ps1 -Group pdf
 在 Windows、macOS 或 Linux 上，安装器把本仓库中的技能目录链接到宿主扫描路径。Windows 使用 directory junction，macOS / Linux 使用符号链接。默认技能链接写入用户级 `~/.agents/skills`（Cursor、Codex 等会扫描该目录）。Cursor 同时可能读取 Claude 目录，因此 Claude Code 入口需要显式打开，以免重复发现。
 
 ```powershell
-# 预览默认 18 项（不改文件）
+# 预览默认 17 项（不改文件）
 pwsh -File scripts/install-user.ps1 -Scope User -DryRun -Json
 
 # 安装到 ~/.agents/skills
@@ -184,7 +183,7 @@ pwsh -File scripts/test-install-user.ps1
 
 ## 准备后直接执行 Python
 
-安装、准备、诊断和带检查的启动器使用 PowerShell 7。uv 在准备时建立锁定环境。日常可用 setup 打印的对应组解释器绝对路径，从任意目录执行 `"<pdf-python>" -X utf8 -B "<checkout>/answer-to-pdf/scripts/export.py" --out "<外部路径.pdf>"`，标准输入传 UTF-8 原文。替换为实际路径，脚本后参数不变。直调会跳过启动器的环境更新检查，升级、移动仓库或回退后重新准备。本轮仅实测 Windows。
+安装、准备、诊断和带检查的启动器使用 PowerShell 7。uv 在准备时建立锁定环境。日常可用 setup 打印的对应组解释器绝对路径，从任意目录执行 `"<pdf-python>" -X utf8 -B "<checkout>/answer-export/scripts/export.py" --format pdf --out "<外部路径.pdf>"`，标准输入传 UTF-8 原文。替换为实际路径，脚本后参数不变。直调会跳过启动器的环境更新检查，升级、移动仓库或回退后重新准备。本轮仅实测 Windows。
 
 ## 全局用户规则
 
@@ -205,9 +204,9 @@ pwsh -File scripts/test-install-user.ps1
 
 ## 文档导出与按需选择
 
-默认 18 个入口包含兼容名，另有可选 scope-guard。说“导出上一条”保留原文并生成 Markdown，“整理本轮最终结论”会综合修订并标明假设。明确指定 PDF、双格式或 A5 小册即可切换。旧 answer-to-pdf 默认 PDF。只在本地生成，不外发。双格式遇到文件名冲突时，两份文件使用同一个新编号。双格式的 PDF 失败时保留成功的 MD。
+默认 17 个入口包含兼容名，另有可选 scope-guard。说“导出上一条”保留原文并生成 Markdown，“整理本轮最终结论”会综合修订并标明假设。明确指定 PDF、双格式或 A5 小册即可切换。旧技能 answer-to-pdf 已移除。升级时仅移除核实过的旧技能链接，保留仓库中的同名内部脚本目录。只在本地生成，不外发。双格式遇到文件名冲突时，两份文件使用同一个新编号。双格式的 PDF 失败时保留成功的 MD。
 
-保留完整仓库及链接。准备 base 组即可运行 Markdown，PDF 或双格式另用 pdf 组。分别用 doctor.ps1 -Skill answer-export 和 -Skill answer-to-pdf 检查。以下命令从仓库根目录运行，提供 UTF-8 标准输入，原文请直接重定向字节，避免对象管道改换行。
+保留完整仓库及链接。准备 base 组即可运行 Markdown，PDF 或双格式另用 pdf 组。用 doctor.ps1 -Skill answer-export 同时检查两种模式。以下命令从仓库根目录运行，提供 UTF-8 标准输入，原文请直接重定向字节，避免对象管道改换行。
 
     pwsh -File scripts/run.ps1 base answer-export/scripts/export.py --out report.md
     pwsh -File scripts/run.ps1 pdf answer-export/scripts/export.py --format both --out report.md
