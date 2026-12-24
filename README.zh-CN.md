@@ -54,7 +54,7 @@ pwsh -File scripts/setup.ps1 -Group pdf
 
 - base 用于备忘和 OKF，后者的影响分析还需要 Git。普通备忘示例见 [memo-inbox](memo-inbox/SKILL.md)。
 - pdf 需要本机 Chromium、Edge 或 Chrome 和中文字体。详见 [PDF 使用说明](tools/pdf-render/README.md)。普通导出无需系统 Node.js 或 npm。
-- audio 需要 FFmpeg 和本地模型。默认只转写，需要双语时明确要求原文和翻译。仅明确传 --download-model 允许下载，medium 约 1.5 GB。
+- audio 需要 FFmpeg 和本地模型。默认只转写，需要双语时明确要求原文和翻译。转写命令仅明确传 --download-model 允许下载，medium 约 1.5 GB。
 - wallpaper 供壁纸工具使用。归档工具需要 Windows 和 Tk。life-knowledge 保留 PowerShell 入口。
 - dev 仅用于开发验证。完整验证另需 pdf、Pester 5.5+，以及旧版对照用的 Node 22.16+ 和在 tools/pdf-render 下执行 npm ci。-Quick 允许跳过缺失的 PDF 环境，跳过不代表通过。
 
@@ -217,3 +217,12 @@ A+D 只涵盖 Jarvis。先按描述匹配，复杂任务难以选择时才查 [�
     pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex
     pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -Status
     pwsh -File scripts/install-user.ps1 -GlobalRule skill-selection -HostTarget Codex -Remove
+
+## 按需准备音频
+使用 PowerShell 7.2 以上版本。先运行 `pwsh -File scripts/prepare.ps1 audio -Json`。获准后仅增加必要参数。用 `-Install` 通过 uv 和 PyPI 准备 Python 与锁定依赖。用 `-InstallFFmpeg` 调用预览的 WinGet、Homebrew 或 Debian apt 命令，不主动提权。也可用 `-FFmpeg <绝对路径>`，PATH 未刷新时重开终端。
+`-Model small|medium|large-v3` 覆盖已保存选择或默认 medium。默认离线加载，保留 -VerifyModel 参数。缺文件用 -DownloadModel，排除内存与运行环境问题后，损坏模型可另行授权 -RepairModel 从 Hugging Face 完整刷新所选模型，分别约 0.5、1.5、3.1 GB。失败时检查空间与缓存位置。`-Save` 保存显式验证的选择到 XDG_CONFIG_HOME、APPDATA 或 ~/.config 下的 jarvis/audio.json，按此顺序取首个可用根目录。重命名配置文件可恢复默认。移除链接保留环境、软件和缓存。
+用 `-Sample <获准语音路径> -ExpectedLanguage en -Duration 11 -Keyword1 Americans -Keyword2 country` 验证识别，按实际样本改语言、秒数与关键词。不附带录音，准备就绪与识别验证分开报告。
+
+## 首次使用与修复
+默认链接不准备可选运行环境。使用 PowerShell 7.2 以上版本。在仓库运行 `pwsh -File scripts/prepare.ps1 markdown -Json`，按需换成 pdf、both 或 audio。默认离线检查，PDF 可能启动离线浏览器。退出码为零也要看 status 和 issues。Doctor 分列 Markdown 和 PDF。not enabled 表示尚未启用，使用时再准备。repair required 表示需修复，先恢复缺失文件或纠正显式路径，升级后按授权重新准备。ready 仅指前置条件满足。
+已有可用环境无需 uv。需要安装且缺 uv 时，经授权的 -Install 从 PyPI 获取 uv 0.12.2（约 19–23 MB），校验固定的 SHA-256 后只解压 uv 到仓库对应的用户缓存，不改全局 PATH。手动 setup 需已有 uv 或 -BootstrapUv。Windows x64 实测，Windows ARM64 和 macOS、Linux 的 x64 与 ARM64 未实测，其他平台需自行提供 uv。获准后加 -Install 准备对应组，Python 与锁定的 PyPI 包体积取决于缓存。Markdown 只用 base。PDF 和双格式只用 pdf，包含从 registry.npmjs.org 获取并校验的资源。优先复用浏览器，也可用 JARVIS_CHROMIUM 指定程序。浏览器缺失时另获授权再加 -InstallBrowser，经 Playwright 安装 Chromium，可能数百 MB。环境标记只代表 Python 包。包和资源就绪后仅需 -InstallBrowser。缺字体时补齐原文所需字体再检查。移除链接保留浏览器缓存、字体和可选环境。写入结果不明时禁止自动重试。

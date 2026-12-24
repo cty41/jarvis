@@ -54,3 +54,43 @@ function Test-JarvisEnvironment([string]$Group) {
     (Test-Path $stamp) -and (Test-Path (Get-JarvisPython $Group)) -and
         ((Get-Content $stamp -Raw).Trim() -eq ((Get-JarvisFingerprint) -join ':'))
 }
+
+function Get-JarvisUv([switch]$Install) {
+    $exe = if ($IsWindows) { 'uv.exe' } else { 'uv' }
+    $dir = Get-JarvisEnvironment 'bootstrap/uv-0.12.2'
+    $target = Join-Path $dir $exe
+    $system = Get-Command uv -CommandType Application -ErrorAction Ignore | Select-Object -First 1
+    foreach ($candidate in $system.Source,$target) {
+        if (!$candidate -or !(Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
+        try {
+            $version = & $candidate --version 2>$null
+            if (!$LASTEXITCODE -and $version -match '^uv \d+\.') { return $candidate }
+        } catch { continue }
+    }
+    if (!$Install) { return }
+    $arch = [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+    $os = if ($IsWindows) {'windows'} elseif ($IsMacOS) {'macos'} elseif ($arch -eq 'X64' -and (Test-Path /lib/ld-musl-x86_64.so.1)) {'musl'} else {'linux'}
+    $pins = Get-Content "$PSScriptRoot/uv-bootstrap.json" -Raw | ConvertFrom-Json -AsHashtable
+    $pin = $pins["$os-$arch"]
+    if (!$pin) { throw "Install uv manually for $os-$arch and retry." }
+    $null = New-Item -Type Directory -Force -Path $dir
+    $wheel = Join-Path $dir "$([guid]::NewGuid()).whl"
+    $stage = "$wheel-$exe"
+    try {
+        Invoke-WebRequest -Uri $pin.url -OutFile $wheel -TimeoutSec 180
+        if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne $pin.sha256) { throw 'Invalid uv wheel digest' }
+        $zip = [IO.Compression.ZipFile]::OpenRead($wheel)
+        try {
+            $entry = $zip.GetEntry("uv-0.12.2.data/scripts/$exe")
+            if (!$entry) { throw 'Missing uv executable in wheel' }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$stage)
+        } finally { $zip.Dispose() }
+        if (!$IsWindows) { & chmod 755 $stage; if ($LASTEXITCODE) { throw 'Cannot set uv permissions' } }
+        $version = & $stage --version
+        if ($LASTEXITCODE -or $version -notmatch '^uv 0\.12\.2\b') { throw 'Cannot start downloaded uv' }
+        [IO.File]::Move($stage,$target,$true)
+        return $target
+    } finally {
+        foreach ($file in $wheel,$stage) { if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file } }
+    }
+}

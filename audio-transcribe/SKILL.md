@@ -29,13 +29,17 @@ Do not trigger for live dictation or for audio the user has not provided as a lo
 
 ### Step 1: Transcribe
 
-Requires `uv` and `ffmpeg` on PATH. Run from any directory:
+Validate the local file and supported extension before preparing anything. From the real checkout use PowerShell 7 and run `pwsh -File <checkout>/scripts/prepare.ps1 audio -Json` with the selected -Model and -FFmpeg overrides if any. Inspect status and issues. A cache hit alone does not prove recognition.
+
+Reuse working dependencies. For missing items explain the reported source, estimated size (say when unknown), network, disk and privilege implications. If uv is needed and missing, include the verified private uv download from PyPI (about 20 MB) in the -Install consent. Never require uv for a ready environment. Obtain explicit consent for software and separately for the selected model, honoring existing authorization. Without permission stop the affected action. Run the same check with only authorized switches: -Install for Python and audio packages, -InstallFFmpeg for the displayed platform command, -DownloadModel for missing model files. Preflight loads the selected model offline. For damaged weights, rule out runtime or memory errors and explain the full download size before separately authorized -RepairModel. This refreshes only that model and verifies it offline before saving. Never retry a failed download implicitly. Use -Save only on explicit request to persist a verified choice. Follow the [preparation guide](../README.md) for repairs. Recheck status and continue the original request immediately on success, carrying the selected --model and --ffmpeg path through to the command. Never silently change models.
+
+Run from any directory:
 
 ```powershell
 pwsh -File <checkout>/scripts/run.ps1 audio audio-transcribe/scripts/transcribe.py "<audio path>" [--language en] [--model small|medium|large-v3]
 ```
 
-The script prints JSON `{language, duration, segments:[{start,end,text}]}` to stdout. Prepare with scripts/setup.ps1 -Group audio. Models are offline by default. Explain download size (medium about 1.5 GB) and network use before passing --download-model with explicit consent. On failure, report the script's stderr; if `uv` or `ffmpeg` is missing, tell the user which one to install.
+The script prints JSON `{language, duration, segments:[{start,end,text}]}` to stdout. Prepare with scripts/setup.ps1 -Group audio. Models are offline by default. Explain download size (medium about 1.5 GB) and network use before passing --download-model with explicit consent. On failure, report the script's stderr; if a dependency fails, report the specific repair and resume only after it succeeds.
 
 ### Step 2: Proofread
 

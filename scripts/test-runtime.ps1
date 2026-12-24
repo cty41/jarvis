@@ -5,7 +5,7 @@ $fixture = Join-Path ([IO.Path]::GetTempPath()) ("jarvis-runtime-" + [guid]::New
 $originalPath = $env:PATH
 try {
     New-Item -ItemType Directory -Path "$fixture/scripts","$fixture/project" | Out-Null
-    foreach ($file in 'doctor.ps1','smoke.ps1','environment.ps1','install-skills.json','capabilities.json') {
+    foreach ($file in 'doctor.ps1','prepare.ps1','smoke.ps1','environment.ps1','install-skills.json','capabilities.json') {
         Copy-Item -LiteralPath "$PSScriptRoot/$file" -Destination "$fixture/scripts"
     }
     foreach ($file in 'pyproject.toml','uv.lock','.python-version') {

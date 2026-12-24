@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+from runtime import resolve
 
 SUPPORTED = {".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac", ".amr", ".mp4", ".webm"}
 
@@ -13,8 +14,9 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("path")
     parser.add_argument("--language", default=None)
-    parser.add_argument("--model", default="medium", choices=["small", "medium", "large-v3"])
+    parser.add_argument("--model", choices=["small", "medium", "large-v3"])
     parser.add_argument("--download-model", action="store_true", help="Allow a network download if the selected model is absent")
+    parser.add_argument("--ffmpeg")
     args = parser.parse_args()
 
     if not os.path.isfile(args.path):
@@ -26,14 +28,20 @@ def main() -> int:
         print(f"unsupported audio format: {ext or '(none)'}; supported: {', '.join(sorted(SUPPORTED))}.{hint}", file=sys.stderr)
         return 2
 
+    try:
+        args.model, binary = resolve(args.model, args.ffmpeg)
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 2
+
     # Decode with ffmpeg ourselves: faster-whisper's PyAV decoder breaks on newer av releases.
     try:
         pcm = subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-i", args.path, "-f", "f32le", "-ar", "16000", "-ac", "1", "-"],
+            [binary, "-loglevel", "error", "-i", args.path, "-f", "f32le", "-ar", "16000", "-ac", "1", "-"],
             check=True,
             capture_output=True,
         ).stdout
-    except FileNotFoundError:
+    except OSError:
         print("ffmpeg not found on PATH", file=sys.stderr)
         return 3
     except subprocess.CalledProcessError as error:
