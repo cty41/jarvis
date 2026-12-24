@@ -89,6 +89,20 @@
       "git"
     ]
   },
+  "skill-wallpaper": {
+    "group": "wallpaper",
+    "requires": [
+      "skill-wallpaper/scripts/wallpaper_cli.py",
+      "skill-wallpaper/scripts/windows_desktop.py",
+      "tools/wallpaper/wallpaper.py",
+      "tools/wallpaper/skills.json",
+      "scripts/skill-index.json"
+    ],
+    "tests": [
+      "skill-wallpaper/scripts/test_wallpaper_cli.py",
+      "skill-wallpaper/scripts/test_windows_desktop.py"
+    ]
+  },
   "skill-writing": {
     "requires": [],
     "tests": [

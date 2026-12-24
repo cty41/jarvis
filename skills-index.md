@@ -22,4 +22,5 @@
 
 ## Improve
 - eval-capture: Draft requested sanitized regression cases
+- skill-wallpaper: Generate a Jarvis reference wallpaper; apply only on request
 - skill-writing: Create or review skills

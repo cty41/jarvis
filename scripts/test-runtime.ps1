@@ -35,7 +35,7 @@ try {
     if ($manifest.defaultSkills -notcontains 'eval-capture' -or
         (Compare-Object $expected $report.skill) -or
         ($report | Where-Object functional -ne 'untested')) { throw 'Invalid state report' }
-    foreach ($key in 'memo-inbox','audio-transcribe','knowledge-maintenance') {
+    foreach ($key in 'memo-inbox','audio-transcribe','knowledge-maintenance','skill-wallpaper') {
         if (($report | Where-Object skill -eq $key).runtime -notmatch 'install uv') { throw "Missing uv ignored for $key" }
     }
     if (($report | Where-Object skill -eq 'grill-me').runtime -notmatch 'link grilling') { throw 'Missing route' }

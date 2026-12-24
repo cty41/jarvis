@@ -1,7 +1,7 @@
 [
   {
-    "name": "answer-to-pdf",
-    "trigger": "要把上一条回答原样导出成 PDF 时"
+    "name": "answer-export",
+    "trigger": "要把回答或结论导出为 Markdown 或 PDF 时"
   },
   {
     "name": "brainstorming",
