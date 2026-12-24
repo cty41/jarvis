@@ -11,6 +11,29 @@ from render import compose, markup, diagram, locate, sync_playwright, encode
 
 
 class Sources(unittest.TestCase):
+    def test_probe_resumes_only_missing_browser(self):
+        import runpy
+        from unittest.mock import patch, MagicMock
+        probe = str(ROOT / "tools/pdf-render/probe.py")
+        with patch("assets.valid", return_value=True), patch("render.locate", return_value=None), \
+             patch("render.sync_playwright") as pw, patch("subprocess.run") as install, \
+             patch.object(sys, "argv", [probe]):
+            launch = pw.return_value.__enter__.return_value.chromium.launch
+            missing = RuntimeError("Executable doesn't exist")
+            browser = MagicMock()
+            session = browser.new_page.return_value.context.new_cdp_session.return_value
+            session.send.return_value = {"root": {"nodeId": 1}, "nodeId": 2,
+                                         "fonts": [{"glyphCount": 2, "familyName": "Test"}]}
+            launch.side_effect = [missing, missing, browser]
+            with self.assertRaises(SystemExit) as failed:
+                runpy.run_path(probe)
+            self.assertEqual(failed.exception.code, 21)
+            install.assert_not_called()
+            sys.argv.append("--install-browser")
+            runpy.run_path(probe)
+            install.assert_called_once()
+            browser.close.assert_called_once()
+
     def test_cache_repair(self):
         import assets
         import shutil

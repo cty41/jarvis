@@ -1,0 +1,37 @@
+{
+  "windows-X64": {
+    "url": "https://files.pythonhosted.org/packages/48/ae/ab4a58082da1e890b785402c17bc94d8b0aeb29fb6ab366aebfec63ad301/uv-0.12.2-py3-none-win_amd64.whl",
+    "sha256": "0c837592d9f5bc88e3c0c8da9ab868e79cf26f2938e0a02b59221af084d83de0",
+    "bytes": 20180444
+  },
+  "windows-Arm64": {
+    "url": "https://files.pythonhosted.org/packages/44/34/900d4bf7cbde72e0386cbebe392a4bd12057acb404253656b1092298be94/uv-0.12.2-py3-none-win_arm64.whl",
+    "sha256": "ac36c7c26ee892855184e9346e56fa7b58a2e4f82ae7519fdd9c6d8670c49d96",
+    "bytes": 19122020
+  },
+  "macos-X64": {
+    "url": "https://files.pythonhosted.org/packages/db/46/012f5592c94cbbaca7a2aedb3d853891519a63675b846b1f72dc22bf984d/uv-0.12.2-py3-none-macosx_10_12_x86_64.whl",
+    "sha256": "594dab10d5ff79ca686807fd25c9f4ebd5c40157ddc4a25c0dd934d18ae56bc2",
+    "bytes": 20046124
+  },
+  "macos-Arm64": {
+    "url": "https://files.pythonhosted.org/packages/bc/bd/55222e2da09f12be3e662e4a36a9c68cde85c27c943c0867f3b12f1aea76/uv-0.12.2-py3-none-macosx_11_0_arm64.whl",
+    "sha256": "c5d10c5ba988afe7fe0cd0b943219eaa45d4191a37e3165126b0bb3e308373cb",
+    "bytes": 18415024
+  },
+  "linux-X64": {
+    "url": "https://files.pythonhosted.org/packages/a7/fe/a87be2a492440945e745b0dc81aef7fea9730d8194af88d854b7641f5ddf/uv-0.12.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "sha256": "3a8d93d1fe019561b70494a8e1332492afb5f14dadc33d5239569d0964164d10",
+    "bytes": 22321279
+  },
+  "linux-Arm64": {
+    "url": "https://files.pythonhosted.org/packages/3b/88/3b08dd402cea1121b45baf2a2e1b105ecea9fa6b007564fca14f04eedf58/uv-0.12.2-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl",
+    "sha256": "974a79184f901cd6f6fb4155d8fb2f709c951b4f5843352dabccee08afcfd8ee",
+    "bytes": 21167788
+  },
+  "musl-X64": {
+    "url": "https://files.pythonhosted.org/packages/74/90/f347d51195286a7a3a7ad1075e557a5f86e20df4feaa9b009f9a2bd13a92/uv-0.12.2-py3-none-musllinux_1_1_x86_64.whl",
+    "sha256": "da7780a76d0691eee1af4d43a3e637ece62b1d4ae5fe78a1a9feb299cd731d23",
+    "bytes": 22517594
+  }
+}

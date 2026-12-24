@@ -135,6 +135,9 @@ Invoke-Python "$PSScriptRoot/test_skill_index.py"
 if ($LASTEXITCODE -ne 0) { $failures++ }
 Write-Step 'runtime diagnostics'
 & "$PSScriptRoot/test-runtime.ps1"
+Import-Module Pester -MinimumVersion 5.5.0
+$preparation = Invoke-Pester -Path "$PSScriptRoot/prepare.Tests.ps1" -PassThru
+if ($preparation.Result -ne "Passed") { $failures++ }
 Write-Step 'installer unit tests'
 $previousEap = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'

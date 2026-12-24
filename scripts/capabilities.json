@@ -1,5 +1,6 @@
 {
   "answer-export": {
+    "operations": {"markdown":"base","pdf":"pdf","both":"pdf"},
     "requires": ["answer-export/scripts/export.py", "answer-to-pdf/scripts/export.py"],
     "tests": ["answer-export/tests/test_export.py"],
     "group": "base"
@@ -31,11 +32,15 @@
     ]
   },
   "audio-transcribe": {
+    "operations": {"audio":"audio"},
     "requires": [
-      "audio-transcribe/scripts/transcribe.py"
+      "audio-transcribe/scripts/prepare.ps1", "audio-transcribe/scripts/verify.ps1",
+      "audio-transcribe/scripts/runtime.py", "audio-transcribe/scripts/transcribe.py"
     ],
     "tests": [
-      "audio-transcribe/scripts/test_transcribe.py"
+      "audio-transcribe/scripts/test_transcribe.py",
+      "audio-transcribe/scripts/prepare.Tests.ps1",
+      "audio-transcribe/scripts/test_runtime.py"
     ],
     "group": "audio",
     "external": [

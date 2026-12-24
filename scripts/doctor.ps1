@@ -22,6 +22,20 @@ $report = foreach ($name in $names) {
     $config = if ($name -eq 'answer-export') {'Markdown; for PDF check answer-to-pdf separately'} else {'n/a'}
     $issues += @(Test-JarvisCapability $caps[$name] $root $name)
     $group = $caps[$name].group
+    if ($caps[$name].operations) {
+        $states = foreach ($op in $caps[$name].operations.Keys) {
+            if ($op -eq 'both') { continue }
+            try {
+                $check = & "$PSScriptRoot/prepare.ps1" -Operation $op
+                $label = if ($op -eq 'markdown') {'Markdown'} else {$op}
+                $extra = if ($check.details.model) { " ($($check.details.model))" }
+                "$label$extra = $($check.status) $($check.issues -join ', ')".Trim()
+            } catch { "$op repair required: $_" }
+        }
+        $summary = $states -join '; '
+        [pscustomobject]@{skill=$name;link=$link;runtime=@($states)[0];configuration=$summary;functional='untested'}
+        continue
+    }
     if ($group) {
         if (!(Test-Program uv @('--version'))) { $issues += 'install uv' }
 
@@ -43,13 +57,6 @@ $report = foreach ($name in $names) {
         switch ($external) {
         'git' { if (!(Test-Program git @('--version'))) { $issues+='install Git' } }
         'pwsh' { if (!(Test-Program pwsh @('--version'))) { $issues+='install PowerShell' } }
-        'ffmpeg' {
-            if (!(Test-Program ffmpeg @('-version'))) { $issues+='install FFmpeg' }
-        }
-        'cached model' {
-            $hub = if ($env:HF_HUB_CACHE) {$env:HF_HUB_CACHE} elseif ($env:HF_HOME) {"$env:HF_HOME/hub"} else {"$HOME/.cache/huggingface/hub"}
-            $config = if (Test-Path "$hub/models--Systran--faster-whisper-medium/snapshots/*/model.bin") {'medium file found; load untested'} else {'prepare medium model or select cached alternative'}
-        }
         { $_ -in 'Chromium-compatible browser','fonts for source text' } {
             if ($pdfChecked) { break }
             $pdfChecked = $true
