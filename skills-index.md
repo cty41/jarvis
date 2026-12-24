@@ -13,7 +13,7 @@
 - session-handoff: Transfer work to another session
 
 ## Keep
-- answer-export [alias answer-to-pdf: PDF default]: Export replies or conclusions; default MD
+- answer-export: Export replies or conclusions; default MD
 - audio-transcribe: Transcribe local recordings
 - memo-inbox: Save an explicit personal memo
 - life-knowledge: Manage a requested personal vault

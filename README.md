@@ -15,7 +15,7 @@ pwsh -File scripts/smoke.ps1
 pwsh -File scripts/doctor.ps1 -Json
 ```
 
-The default user installation links 18 skills under ~/.agents/skills and manages a short skill-selection block in CODEX_HOME/AGENTS.md (normally ~/.codex/AGENTS.md). The index itself loads only on demand. Pass -SkipSkillSelection on each install or removal to leave this block untouched. Project installs never change user rules. Ordinary user removal removes the owned block. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
+The default user installation links 17 skills under ~/.agents/skills and manages a short skill-selection block in CODEX_HOME/AGENTS.md (normally ~/.codex/AGENTS.md). The index itself loads only on demand. Pass -SkipSkillSelection on each install or removal to leave this block untouched. Project installs never change user rules. Ordinary user removal removes the owned block. No Python or package installation is required for instruction-only use. Interactive installation also checks prerequisites. Smoke verifies link ownership and reachability. Doctor reports link, runtime, configuration and functional evidence separately. It can launch a headless browser with synthetic text. It never reads private libraries, fetches models or proves actual host activation.
 
 - Add `-IncludeClaude` for ~/.claude/skills in user scope. Hosts scanning both roots may see duplicates.
 - Use `-Scope Project -ProjectRoot <project>` for project links. Pass the same scope to smoke and `-ProjectRoot <project>` to doctor.
@@ -37,7 +37,6 @@ The default user installation links 18 skills under ~/.agents/skills and manages
 | knowledge-maintenance | OKF-lite project index | base, tools/okf-lite and Git for impact analysis |
 | life-knowledge | Local knowledge vault | Bundled PowerShell kit and an explicit vault path or profile |
 | answer-export | Original, conclusions or collection in Markdown (default), PDF or both | base or pdf |
-| answer-to-pdf | Local originals, reports and booklets | pdf, Chromium/Edge/Chrome and appropriate fonts |
 | audio-transcribe | Local recordings | audio, FFmpeg and a cached Whisper model |
 
 ### Capture a regression case
@@ -59,7 +58,7 @@ Install uv before setup. Each command below is independent. Setup may download P
 pwsh -File scripts/setup.ps1 -Group base
 pwsh -File scripts/setup.ps1 -Group pdf
 pwsh -File scripts/setup.ps1 -Group audio
-pwsh -File scripts/doctor.ps1 -Skill answer-to-pdf
+pwsh -File scripts/doctor.ps1 -Skill answer-export
 pwsh -File scripts/run.ps1 base memo-inbox/scripts/memo_inbox.py --help
 ```
 
@@ -102,7 +101,7 @@ Original work © cty41 under the [MIT License](LICENSE). Some methods were origi
 
 ## Direct Python after setup
 
-PowerShell 7 drives installation, setup, diagnosis and the checked launcher. uv resolves the locked environment during setup. After setup use the printed Python entry directly from any directory, e.g. `"<pdf-python>" -X utf8 -B "<checkout>/answer-to-pdf/scripts/export.py" --out "<external.pdf>"` with UTF-8 stdin. Substitute the actual paths. Keep all arguments following the script unchanged. This bypasses the launcher's freshness check. Repeat setup after updates, moving the checkout or reverting versions. Only Windows was exercised here.
+PowerShell 7 drives installation, setup, diagnosis and the checked launcher. uv resolves the locked environment during setup. After setup use the printed Python entry directly from any directory, e.g. `"<pdf-python>" -X utf8 -B "<checkout>/answer-export/scripts/export.py" --format pdf --out "<external.pdf>"` with UTF-8 stdin. Substitute the actual paths. Keep all arguments following the script unchanged. This bypasses the launcher's freshness check. Repeat setup after updates, moving the checkout or reverting versions. Only Windows was exercised here.
 
 ## Global user rules
 
@@ -123,9 +122,9 @@ Use PowerShell 7 on Windows desktop with the existing installer prerequisites. N
 
 ## Document export and on-demand selection
 
-The 18 default entries include compatibility names. Scope Guard is optional. “Export the last reply” preserves the original as Markdown. “Export our final conclusions” synthesizes revisions and qualifies assumptions. Request PDF, both formats or an A5 booklet explicitly. The old answer-to-pdf defaults to PDF. Outputs stay local. Dual outputs reserve the same numbered stem without overwriting existing files. A PDF failure in dual mode retains successful Markdown.
+The 17 default entries include compatibility names. Scope Guard is optional. “Export the last reply” preserves the original as Markdown. “Export our final conclusions” synthesizes revisions and qualifies assumptions. Request PDF, both formats or an A5 booklet explicitly. The answer-to-pdf skill is retired. Remove only its verified old directory link on upgrade. Keep the checkout’s answer-to-pdf directory for internal scripts. Outputs stay local. Dual outputs reserve the same numbered stem without overwriting existing files. A PDF failure in dual mode retains successful Markdown.
 
-Keep the full linked checkout. Prepare base for Markdown or pdf for PDF and both. Check doctor.ps1 -Skill answer-export and -Skill answer-to-pdf separately. Run from the checkout with UTF-8 stdin. Redirect bytes directly for originals, avoiding object pipelines that change newlines.
+Keep the full linked checkout. Prepare base for Markdown or pdf for PDF and both. Check doctor.ps1 -Skill answer-export for both modes. Run from the checkout with UTF-8 stdin. Redirect bytes directly for originals, avoiding object pipelines that change newlines.
 
     pwsh -File scripts/run.ps1 base answer-export/scripts/export.py --out report.md
     pwsh -File scripts/run.ps1 pdf answer-export/scripts/export.py --format both --out report.md

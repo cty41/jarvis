@@ -1,15 +1,15 @@
 {
-  "answer-to-pdf/SKILL.md": {
+  "answer-export/references/pdf-only.md": {
     "下载": 1
   },
-  "answer-to-pdf/references/collection.md": {
+  "answer-export/references/collection.md": {
     "傍晚": 1,
     "晨雾": 1,
     "河谷札记": 2,
     "渡船已经靠岸": 1,
     "雾先散在桥头": 1
   },
-  "answer-to-pdf/references/hosts.md": {
+  "answer-export/references/hosts.md": {
     "查看": 1
   },
   "audio-transcribe/SKILL.md": {

@@ -58,18 +58,22 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $skillsRoot 'grill-me/SKILL.md'))) { throw 'Project agents skill root was not populated.' }
     if (Test-Path -LiteralPath $claudeRoot) { throw 'Project install must not create .claude/skills.' }
     $expected = (Get-Content -Raw (Join-Path $PSScriptRoot 'install-skills.json') | ConvertFrom-Json).defaultSkills
-    if ($expected -notcontains 'answer-export' -or $expected -notcontains 'answer-to-pdf' -or [int]$install.skillCount -ne $expected.Count) { throw 'Default skills incomplete.' }
-    if (-not (Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.mjs'))) { throw 'PDF entry missing.' }
+    if ($expected -notcontains 'answer-export' -or $expected -contains 'answer-to-pdf' -or [int]$install.skillCount -ne $expected.Count) { throw 'Default skills incomplete.' }
+    if (Test-Path (Join-Path $skillsRoot 'answer-to-pdf')) { throw 'Retired entry installed.' }
 
     # Simulate upgrading a checkout without the new skill links.
     $wallpaper = Join-Path $skillsRoot 'skill-wallpaper'
     if (!(Test-Path "$wallpaper/SKILL.md")) { throw 'Wallpaper link missing' }
     Remove-TestLink $wallpaper
     Remove-TestLink (Join-Path $skillsRoot 'answer-export')
-    if (!(Test-Path (Join-Path $skillsRoot 'answer-to-pdf/scripts/export.py'))) { throw 'Legacy path lost' }
+    $retired = Join-Path $skillsRoot 'answer-to-pdf'
+    New-TestLink $retired (Join-Path $repoRoot 'answer-to-pdf')
     $upgrade = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
     if (!$upgrade.ok -or !(Test-Path (Join-Path $skillsRoot 'answer-export/scripts/export.py'))) { throw 'Upgrade failed' }
     if (!(Test-Path "$wallpaper/scripts/wallpaper_cli.py")) { throw 'Wallpaper upgrade failed' }
+    if (Test-Path "$retired/SKILL.md") { throw 'Upgrade exposes retired skill' }
+    if (!(Test-Path "$retired/scripts/export.py")) { throw 'Internal engine lost' }
+    Remove-TestLink $retired
     $defaultAgain = Invoke-InstallerJson @('-Scope', 'Project', '-ProjectRoot', $projectRoot, '-Json')
     if (-not $defaultAgain.ok -or $defaultAgain.skillCount -ne $expected.Count) { throw 'Unexpected skill count after reinstall.' }
     $installed = @(Get-ChildItem -LiteralPath $skillsRoot -Force -Name)

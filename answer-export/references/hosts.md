@@ -9,9 +9,9 @@ Call the installed entry from any working directory. Variables below represent v
 
 ```powershell
 $runner = Join-Path $checkout 'scripts/run.ps1'
-pwsh -File $runner pdf answer-to-pdf/scripts/export.py --log $currentLog --id $currentThreadId --title $topic
-pwsh -File $runner pdf answer-to-pdf/scripts/export.py --log $currentLog --id $currentThreadId --match $promptFragment --title $topic
-pwsh -File $runner pdf answer-to-pdf/scripts/export.py --log $currentLog --id $currentThreadId --turn 2 --title $topic
+pwsh -File $runner pdf answer-export/scripts/export.py --format pdf --log $currentLog --id $currentThreadId --title $topic
+pwsh -File $runner pdf answer-export/scripts/export.py --format pdf --log $currentLog --id $currentThreadId --match $promptFragment --title $topic
+pwsh -File $runner pdf answer-export/scripts/export.py --format pdf --log $currentLog --id $currentThreadId --turn 2 --title $topic
 ```
 
 Use only completed turns. The unfinished current request is excluded. Switch to complete host originals for rollback, compaction loss, uncertain branch inheritance or unmappable multiple prompts. See tool instructions for missing dependencies.
@@ -28,4 +28,4 @@ Preserve requested paths via --out. Supply only the filename topic via --title. 
 
 ## Mixing turns and documents
 
-Process only requested current-thread answers. Read the complete source once and call select from scripts/export.py for each choice separately. Record sources and original bodies in requested order. For logs first verify identity with codex_turns(log, id). Pass explicit one-based turn as a string. Check each prompt independently for duplicates with match. Identify the exact unavailable turn without substitution. Verify each file's version, encoding, relative image targets and authorization before placing it into sections per [collection instructions](collection.md).
+Process only requested current-thread answers. Read the complete source once and call select from answer-to-pdf/scripts/export.py for each choice separately. Record sources and original bodies in requested order. For logs first verify identity with codex_turns(log, id). Pass explicit one-based turn as a string. Check each prompt independently for duplicates with match. Identify the exact unavailable turn without substitution. Verify each file's version, encoding, relative image targets and authorization before placing it into sections per [collection instructions](collection.md).

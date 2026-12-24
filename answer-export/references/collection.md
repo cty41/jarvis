@@ -17,7 +17,7 @@ pwsh -File ../scripts/run.ps1 pdf answer-to-pdf/scripts/export.py --edition --ou
 END
 ```
 
-Avoid long commands and shell history for private drafts. Trusted local programs may also import the retained scripts/edition.mjs edition(input, target) with an object and file path. Successful commands return JSON with actual file, sections count and warnings. Deliver the returned path. Collisions are numbered automatically. On failure inspect section number, input format and [shared environment](../../tools/pdf-render/README.md). Never auto-install dependencies.
+Avoid long commands and shell history for private drafts. Trusted local programs may also import the retained answer-to-pdf/scripts/edition.mjs edition(input, target) with an object and file path. Successful commands return JSON with actual file, sections count and warnings. Deliver the returned path. Collisions are numbered automatically. On failure inspect section number, input format and [shared environment](../../tools/pdf-render/README.md). Never auto-install dependencies.
 
 - Pair verbatim only with original. Each section corresponds to one original. Keep body headings and page breaks between sections. Pair light or deep with report or booklet. The assistant edits before submission. Mode constrains structure without automatic rewriting or proof of fidelity.
 - report flows continuously on A4 with optional overall and section titles. booklet uses single-column A5 and requires both overall and every section title. It generates cover, contents and page numbers. Contents numbers denote chapters. Ungrouped sections start fresh pages. Consecutive short pieces with the same group flow together. Long pieces can continue across pages.

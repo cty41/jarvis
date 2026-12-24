@@ -25,7 +25,6 @@
     "skill-writing": "Create or review skills"
   },
   "aliases": {
-    "grill-me": ["grilling", "explicit interview"],
-    "answer-to-pdf": ["answer-export", "PDF default"]
+    "grill-me": ["grilling", "explicit interview"]
   }
 }

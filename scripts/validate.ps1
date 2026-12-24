@@ -91,7 +91,12 @@ foreach ($key in $caps.Keys) {
     if ($issues.Count) { throw ($issues -join ', ') }
     $roots = @("$repoRoot/$key")
     if ($key -eq 'knowledge-maintenance') { $roots += "$repoRoot/tools/okf-lite" }
-    if ($key -eq 'answer-to-pdf') { $roots += "$repoRoot/tools/pdf-render/tests" }
+    if ($key -eq 'answer-export') {
+        $roots += "$repoRoot/tools/pdf-render/tests", "$repoRoot/answer-to-pdf/tests"
+        $pdf = $caps[$key].pdf
+        $issues = @(Test-JarvisCapability ($pdf + @{tests=$caps[$key].tests}) $repoRoot $key)
+        if ($issues.Count) { throw ($issues -join ', ') }
+    }
     $found = @(Get-ChildItem -Path $roots -File -Recurse -Include 'test_*.py','*.Tests.ps1','*.test.mjs' |
         ForEach-Object { [IO.Path]::GetRelativePath($repoRoot,$_.FullName).Replace('\','/') })
     if ($found.Count -or $caps[$key].tests) {
@@ -174,6 +179,9 @@ foreach ($skill in $skillDirs) {
     }
 
     $pesterTests = @(Get-ChildItem -Path $skill.FullName -Recurse -Filter '*.Tests.ps1' -File)
+    if ($skill.Name -eq 'answer-export') {
+        $pesterTests += @(Get-ChildItem "$repoRoot/answer-to-pdf/tests" -Filter '*.Tests.ps1' -File)
+    }
     if ($pesterTests.Count -eq 0) { continue }
     Write-Step "pester tests: $($skill.Name)"
     if (-not (Get-Module -ListAvailable Pester | Where-Object { $_.Version -ge [version]'5.5.0' })) {
@@ -230,7 +238,7 @@ if (Test-JarvisEnvironment pdf) {
 Write-Step 'Legacy PDF renderer (edition tests run via Pester)'
 $pdfRoot = Join-Path $repoRoot 'tools/pdf-render'
 if ((Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $pdfRoot 'node_modules/playwright-core'))) {
-    foreach ($suite in ($caps["answer-to-pdf"].tests | Where-Object { $_ -like "tools/*.mjs" })) {
+    foreach ($suite in ($caps["answer-export"].tests | Where-Object { $_ -like "tools/*.mjs" })) {
         Write-Step $suite
         & node --test "$repoRoot/$suite"
         if ($LASTEXITCODE -ne 0) { $failures++ }

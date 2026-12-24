@@ -19,7 +19,7 @@ $name = if ($Operation -eq 'audio') {'audio-transcribe'} else {'answer-export'}
 $group = $caps[$name].operations[$Operation]
 if (!$group) { throw 'Unknown operation mapping' }
 $issues = @(Test-JarvisCapability $caps[$name] $root $name)
-if ($group -eq 'pdf') { $issues += @(Test-JarvisCapability $caps['answer-to-pdf'] $root 'answer-to-pdf') }
+if ($group -eq 'pdf') { $issues += @(Test-JarvisCapability ($caps[$name].pdf + @{tests=$caps[$name].tests}) $root $name) }
 $envDir = Get-JarvisEnvironment $group
 $python = Get-JarvisPython $group
 function Test-GroupRuntime {
