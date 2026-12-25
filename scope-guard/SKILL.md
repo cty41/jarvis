@@ -57,6 +57,12 @@ At each transition, problem or delivery decision, check in order:
 
 ### 4. Maintain and recover progress
 
+When summarizing progress, blockers or results, keep the context that changes how a reader would interpret the outcome. Use only the relevant details, without a fixed report format.
+
+- Name what was counted, the stage and the status in headings, table labels or nearby text. Explain unfamiliar relationships when they first matter, such as one source producing several outputs.
+- When figures change, reconcile them with the previous result. Distinguish additions and removals from subsets or reclassification. Say whether the prior conclusion still holds. For example, “All 80 items remain eligible. We recommend starting with 30.”
+- For consequential decisions, identify who acted, what evidence informed the choice, what work is affected and what remains uncertain. Distinguish observations, inferences and recommendations. If the evidence cannot establish a cause or actor, say so.
+
 - For a specific authorized complex plan, update its original execution tracker at key points without repeated confirmation. Add a missing section at the first milestone using existing conventions. Change only progress. Never change goals, scope or acceptance. For simple work, read-only requests, restricted writes or reference-only plans, report only in chat. Do not create a separate file or block implementation on tracker access.
 - Update at independent task or major stage completion, key decision changes, material blockers, handoff and final acceptance. Save before foreseeable interruption when allowed. Combine adjacent milestones. Omit individual commands and transient failures. Include counts, latest results, current item, next step, blockers, recovery attempts, deferral grounds and evidence.
 - Use 未开始 (not started), 进行中 (in progress), 已完成 (complete), 受阻 (blocked), 已延期 (deferred). Code alone or outstanding required verification stays in progress. Mark blocked when unable to proceed. Only agreed removals from this round may be deferred. List separately and exclude from completed counts.
@@ -113,6 +119,8 @@ For example, if import and export have separate acceptance and continuous execut
 - Mechanically prompting by file count, elapsed time or task, confusing testing with review or repeatedly suggesting full review for low-risk inherited issues.
 
 ## Checklist
+
+- Can the reader interpret the result and its consequences without reconstructing a missing link from earlier messages?
 
 - Does the work trace to the user's goal and authority?
 - If undelivered, is independent required work or an effective recovery path available?

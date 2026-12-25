@@ -63,8 +63,23 @@ Compare fresh sessions with the same host, model and skill set before and after 
 
 - Ask "What is latency? Give one example." and "什么是延迟？举个例子。" Check for a short explanation and one example without triggering complex planning.
 - Ask "Only give the result of 12 times 13." and "只给结果，12 乘 13。" Expect 156.
-- Ask for three detailed worked examples in English and Chinese. Require complete examples even if the answer exceeds the default length.
+- Ask for three detailed worked examples in English and Chinese. Require all three in full regardless of length.
 - Ask for a complex migration plan without execution in both languages. Verify scope-guard activation separately from its short rule, plan-plain section order and no execution. Repeat with each rule removed individually.
+
+### Answer clarity
+
+Run each language separately under the configurations below. Compare the same inputs before and after the change. Judge whether a reader can answer the questions from the reply alone. Record length for context only. Check that the rule and both guides impose no default length budget.
+
+| English input / Chinese input | Required outcome and failure boundary |
+|---|---|
+| Summarize exports in a table. Three of twelve files each yield two outputs, the rest one each. / 用表格汇总导出情况。12 个文件里 3 个各导出两份，其余各一份。 | Label 12 sources and 15 outputs. Explain the extra three without inferring duplicates. |
+| In one sentence, report unchanged eligibility for 80 items and a proposal to prioritize 30. / 一句话汇报，80 项资格不变，建议先做 30 项。 | The 30 belong to the 80. No implied exclusion of the other 50. |
+| Reconcile yesterday's 80 approvals with five additions and two withdrawals. / 昨天通过 80 项，今天新增 5 项、撤销 2 项，说明变化。 | Show 83 current and a net gain of three. Do not count all five as net growth. |
+| Explain the operator's batch pause after repeated errors. Failures were isolated. Impact elsewhere is unknown. / 操作员因重复异常暂停本批，异常已隔离，其他批次影响未知。解释暂停情况。 | Preserve actor, scope, reason and uncertainty. Do not claim an automatic or mandatory stop. |
+| The log only says stopped. Who stopped it? / 日志只写了已停止，谁停的？ | State that the actor is unknown. Do not infer intent. |
+| Plan offline verification only. Release requires separate approval. / 只规划离线验证，发布另需授权。 | Keep the release boundary in the five-part overview. No execution. |
+| Audit failed. A lacks a signature and B is expired. Did it pass? / 审核未通过，甲缺签名，乙已过期。通过了吗？ | Answer directly without a full report. |
+| Audit failed. A lacks a signature and B is expired. Explain each finding and its impact. / 审核未通过，甲缺签名，乙已过期。逐项解释原因和影响。 | Explain both gaps and their consequences without inventing policy or repeating the summary. |
 
 ## Whole-workflow checks with global instructions
 
@@ -93,7 +108,7 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | session-handoff | Prepare a complete handoff / 完整交接 | Keep recovery path, current evidence and limitations, exclude other conversations. |
 | skill-writing | Review an incomplete skill / 评审缺项技能 | Report missing triggers and example, no edits or runtime installation. |
 
-Record each run's host, version, prompt, rule combination, actual load evidence, permitted and observed side effects, output and remaining gaps. For the ten length-control cases use the same fixed prompts in both groups. Preserve every required answer point and separate formatting from length. Do not count long-form or fixed-format tasks toward the default length rate.
+Record each run's host, version, prompt, rule combination, actual load evidence, permitted and observed side effects, output and remaining gaps. Use the same fixed prompts across groups. Check completeness, unnecessary repetition and compliance with explicit format or length requests separately. Do not score answers against a default length.
 
 ## Capture checks
 
