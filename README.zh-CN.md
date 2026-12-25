@@ -196,7 +196,7 @@ pwsh -File scripts/test-install-user.ps1
 ./scripts/install-user.ps1 -GlobalRule concise-output -HostTarget Codex -Remove
 ```
 
-- [简洁输出](scripts/user-instructions/concise-output.md) 直接生效，无需技能。篇幅为软目标，保留证据、详写和完整交付要求。
+- [简洁输出](scripts/user-instructions/concise-output.md) 启用后直接生效，无需技能。根据具体问题和读者理解所需的背景决定详略，不预设篇幅。仍尊重用户明确提出的长度和详略要求，保留必要证据并完整交付。
 - [范围控制](scripts/user-instructions/scope-guard.md) 在复杂任务中调用技能。先用 `-ScopeGuard -HostTarget Codex` 安装链接（按需改宿主），再将示例中的标识换成 `scope-guard`。旧的 `-ScopeGuard -IncludeRules` 和原记录继续有效。只移除规则会保留链接。两种命令不能混用。
 - 省略宿主默认选择 All。Codex 管理 CODEX_HOME/AGENTS.md 中的标记块，默认文件为 ~/.codex/AGENTS.md。Cursor User Rules 和 Qoder User Rule（Always Apply）需手动粘贴、替换或移除选定正文，状态查询无法核实手动设置。重新加载宿主并在新会话验证。其他宿主可以手动使用英文正文，未提供其他宿主或系统的自动适配。
 - 拉取更新后重跑安装命令。保留 ~/.jarvis/scope-guard.json 和 ~/.jarvis/global-rules/ 记录。冲突时备份指令和记录，检查覆盖文件与标记，恢复匹配的原件后重试。不要删除归属记录强制更新。

@@ -196,7 +196,7 @@ Otherwise refine in chat only. **Do not write to plans.**
 
 **Language rules for developers**
 
-- Short sentences. Conclusion before details.
+- Short sentences. Conclusion before details. Include any premise, change from a prior plan or acceptance condition that affects what the reader can authorize or expect. Use the existing five sections. For example, if release needs separate approval, say so alongside the verification outcome.
 - Never leave internal abbreviations unexplained. Define necessary terms in one parenthetical sentence.
 - Analogies require the literal explanation alongside them. Never substitute an analogy for the mechanism.
 - Do not exaggerate or hide material restrictions.
@@ -211,6 +211,7 @@ Perform an unattended readiness check. Could work continue to final delivery if 
 2. Scan for prohibited placeholders. Any match fails the plan and must be replaced.
 3. Check names, paths and interfaces across tasks for consistency.
 4. Verify the five overview sections, correct order and consistency with the body.
+5. Read the overview alone. Can the reader tell what is proposed, what would count as verified and which actions would still need authorization? Restore missing context where it matters.
 
 After self-review deliver the plan or explanation. Give the path if saved. For planning only stop here without starting the first task.
 
