@@ -14,15 +14,15 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | --- | --- | --- |
 | `eli5` | 按读者背景解释复杂内容 | 指令 / 建议 lite |
 | `eval-capture` | 从指定纠正或摘录提炼脱敏的行为回归案例 | 指令 |
-| `brainstorming` | 把模糊想法收束为可讨论的设计 | 指令 / 建议 lite |
+| `brainstorming` | 澄清设计取舍，默认集中确认完整设计 | 指令 / 建议 lite |
 | `plan-plain` | 生成、修订或解释计划，默认交付后停止，仅在明确授权后实施 | 指令 / 建议 lite |
 | `scope-guard` | 对照目标与证据判断优先级和停止条件，在开发阶段交界处提醒局部审查或本地提交 | 指令 / 可选安装 |
 | `grill-me` | 用户明确要求挑战想法时的入口 | 指令 / 建议 lite |
 | `grilling` | 按决策依赖追问假设和风险 | 指令 / 建议 lite |
-| `deep-research` | 拆分并行检索并汇总带引用的调研报告 | 指令 / 按需 |
+| `deep-research` | 默认自行核查来源并给出带引用的报告，仅在明确授权且有收益时委派 | 指令 / 按需 |
 | `manual-qa-handoff` | 整理仍需人工检查的验收项 | 项目文件 / 按需 |
 | `project-doc-organization` | 整理项目文档并减少重复 | 项目文件 / 按需 |
-| `session-handoff` | 把一次会话的上下文导出为可移植的交接文档 | 项目文件 / 按需 |
+| `session-handoff` | 复用会话进度，明确要求写文档时才落盘 | 项目文件 / 按需 |
 | `skill-wallpaper` | 生成技能速查图，明确要求时可替换 Windows 桌面 | wallpaper 组及本机字体 |
 | `skill-writing` | 编写和审查 Skill 本身 | 项目文件 / 按需 |
 | `knowledge-maintenance` | 维护项目知识索引（OKF-lite） | 本地工具 / 按需 |

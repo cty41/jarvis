@@ -7,10 +7,10 @@
 - grilling [alias grill-me: explicit interview]: Interview only on request
 
 ## Deliver
-- plan-plain: Plan without starting work
-- scope-guard (optional): Check scope, cost and recovery
+- plan-plain: Create or explain plans, even in chat
+- scope-guard (optional): Complex delivery, scope and recovery
 - manual-qa-handoff: Track human acceptance
-- session-handoff: Transfer work to another session
+- session-handoff: Transfer context, write only on request
 
 ## Keep
 - answer-export: Export replies or conclusions; default MD

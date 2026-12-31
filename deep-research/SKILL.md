@@ -5,138 +5,62 @@ description: "Investigate questions needing multiple sources, competing explanat
 
 # Deep Research
 
-Act as the lead researcher. Decompose a complex topic into non-overlapping
-sub-questions, gather evidence on each in parallel, and synthesize one grounded,
-cited report.
-
 ## Quick Reference
 
-| Situation | Action | Budget |
-|---|---|---|
-| Narrow or single-fact question | Answer directly, or use at most 2 workers | 1-2 tracks |
-| Broad, multi-angle topic | Decompose into non-overlapping sub-questions | 3-5 tracks |
-| Slow or high-thinking model | Same method, smaller fan-out | 2-3 tracks |
-| Topic is unfamiliar to you | Run one quick search to map the landscape | 1 search |
-| A track stalls after the others finish | Cancel it, record the gap, move on | no retry loop |
-| Important gaps remain | One targeted follow-up pass | 1 pass |
-| High-stakes or data-heavy report | Add one fresh verification worker | 1 worker |
-| Host offers no delegation mechanism | Run the tracks yourself, sequentially | same budgets |
+Research directly by default. Reuse verified material, investigate unresolved claims and deliver one cited report. Delegate only with explicit authorization, host support and a clear reduction in total effort or delay worth the coordination cost.
 
 ## When to use
 
-- The user asks for deep research, a thorough investigation, an exhaustive comparison, or a "research report".
-- The topic spans several sources, viewpoints, regions, or time frames and cannot be settled by one lookup.
-- The user needs claims traceable to primary sources with clickable citations.
-- The user names a comparison set, time range, or source scope that only parallel coverage can cover well.
+Use for deep research, thorough investigations, exhaustive comparisons, research reports and questions needing multiple sources, viewpoints, regions, periods or traceable primary evidence. Include specified comparison sets, time ranges and source scopes even without a research keyword.
 
-Do not use for simple factual lookups, definitions, or questions a single search
-answers. Do not use when the user wants an opinion, a summary of material they
-already supplied, or a plan rather than findings.
+Skip definitions, single lookups, opinions, plans and summaries of supplied text. Comparing conflicting supplied sources can still require research within those materials.
 
 ## Workflow
 
-Use only permitted evidence and tools. If limited to supplied materials, compare those directly without outside searches. If delegation is unavailable or disallowed, run authorized tracks yourself. Report unavailable evidence rather than filling gaps. Mention a supported counterexample when it changes the decision. Do not launch a design interview or preload an export skill.
+### 1. Identify evidence gaps
 
-### Step 1: Orient
+Clarify only genuine ambiguity. Respect source, time, access and tool limits. If restricted to supplied material, compare it directly without outside searches. Check the relevance and freshness of existing evidence first. If the topic remains unfamiliar, use one permitted orientation search.
 
-Clarify scope only if it is genuinely ambiguous; otherwise proceed. If the topic
-is unfamiliar to you, run one quick search to map the landscape before
-decomposing.
+Map the requested claims to what is still missing. Investigate only gaps that affect coverage, confidence or the conclusion. Combine questions that would return the same evidence. Stop when the requested coverage is defensible or the remaining evidence is unavailable. Report limits explicitly.
 
-Size the effort before delegating:
+### 2. Gather and verify
 
-- **Narrow or single-fact:** answer directly, or use at most 2 workers.
-- **Broad:** decompose into 3 to 5 non-overlapping sub-questions.
-- **Slow or high-thinking model:** cap the fan-out at 2 to 3 sub-questions.
+Open primary sources and verify every claim against them. Retain a quotable passage for each finding and attach exact source text or raw output for each key number. Treat unsupported claims and unopened snippets as gaps. Use permitted full-page access for live or authenticated sources where needed. Otherwise open what is accessible and identify missing evidence.
 
-Sub-questions must not overlap. Two tracks that would return the same evidence
-are one track.
+Work through distinct questions yourself unless all delegation conditions above hold. If delegation is unavailable or disallowed, cover them sequentially within the same per-question limits. A request for thorough research or the presence of tools alone grants no delegation authority.
 
-### Step 2: Write a brief per track
+**Only for authorized delegation:** parallelize independent questions that justify the cost. Use the fewest workers needed. Allow at most two workers for narrow work, five for broad work and three on slow or high-thinking models. Apply the lowest relevant cap and any tighter user limits. These are ceilings, never targets.
 
-Give every worker a distinct angle, time frame, and source scope, plus an
-explicit budget:
+Give each worker a bounded brief:
 
 ```text
-Sub-question: <one question, no overlap with the other tracks>
-Angle:        <the specific lens this track owns>
-Time frame:   <what counts as current enough>
-Source scope: <primary sources, official docs, filings, papers, or press>
-Budget:       at most 8 to 12 web searches or tool steps
-Return:       verified findings with exact quotes, plus remaining gaps
+Question and distinct angle:
+Time frame and permitted primary sources:
+Budget: choose a ceiling of 8–12 searches or tool steps per question, stop sooner when sufficient
+Return: verified claims, opened sources, exact quotes or raw values and gaps
 ```
 
-If the host provides a way to read full pages — a browser or page-fetch tool —
-assign it to any track that needs live or authenticated pages. Otherwise the
-worker searches and opens what it can.
+Assign permitted page access where needed. Review results as they arrive. Require partial verified findings at the cap. If most work is complete and a worker stalls, cancel it and record the gap.
 
-### Step 3: Gather in parallel
+### 3. Resolve gaps and report
 
-Dispatch the tracks concurrently using whatever delegation mechanism the host
-provides (subagent, task, or background agent). If no delegation mechanism is
-available, run the tracks yourself in sequence with the same budgets — the
-method still holds, only the wall-clock time changes.
+Make at most one targeted follow-up pass for important gaps. For high-stakes or data-heavy reports perform a fresh verification pass. For that pass, recheck directly unless one fresh verifier meets all delegation conditions. Do not chain passes. Include a supported counterexample when it changes the decision.
 
-### Step 4: Keep evidence primary
+Deliver in the reply. Write a file only at a path the user names. Never use an implicit artifact destination, preload an export skill or start a design interview.
 
-Instruct every worker to:
-
-- verify each claim against the primary source, never against a search snippet;
-- attach the exact quote or raw output for every key number;
-- return partial verified findings plus the remaining gaps when it reaches its
-  budget, instead of looping for more.
-
-A finding without a quotable source is a gap, not a result.
-
-### Step 5: Close gaps without stalling
-
-Read findings as they arrive rather than waiting for the whole set. If most
-tracks have finished and one stalls, cancel the stalled worker and record the
-gap. Run **one** targeted follow-up pass only if important gaps remain. Spawn a
-fresh verification worker only for high-stakes or data-heavy reports; do not
-chain follow-up passes.
-
-### Step 6: Synthesize and report
-
-Deliver the report in your reply. Write it to a file only when the user names a
-path; never write to an implicit or session-provided artifact location.
-
-The report must contain:
-
-1. a two-sentence top-line summary;
-2. the findings, with inline clickable citations to the sources actually opened;
-3. an **Unresolved** section whenever sources conflict or data is missing —
-   state the conflict, name both sides, and say what would settle it.
-
-Cite only what a worker actually opened. If a claim rests on a snippet you did
-not open, either open it or move it to Unresolved.
+1. Lead with a two-sentence summary.
+2. Give findings with inline clickable citations to sources actually opened by you or authorized workers.
+3. Include **Unresolved** whenever data is missing or sources conflict. Identify the gap or both sides of the conflict and what would resolve it.
 
 ## Anti-patterns
 
-| Avoid | Do instead | Why |
-|---|---|---|
-| One worker researching the whole topic | Split into non-overlapping sub-questions | Overlapping tracks duplicate findings and waste budget |
-| Delegating without a cap | Cap each worker at 8 to 12 searches or tool steps | Unbounded workers loop and stall the report |
-| Accepting a search snippet as evidence | Open the primary source and quote it | Snippets are truncated, stale, and unverifiable |
-| Reporting a number without its source text | Attach the exact quote or raw output | Numbers are the first thing a reader challenges |
-| Waiting on a stalled worker | Cancel it and record the gap | One straggler must not block delivery |
-| Chaining follow-up passes | One targeted pass, then report | Extra passes rarely change the conclusion |
-| Citing a source nobody opened | Cite only what was read | An unverifiable citation is worse than a stated gap |
-| Writing the report to an implicit artifact location | Deliver in the reply; write a file only to a path the user names | The user asked for findings, not a silent file |
-| Presenting a source conflict as settled | Keep an Unresolved section | Hidden disagreement misleads the reader |
+- Expanding research to fill budgets or outsourcing the entire question.
+- Treating search previews as proof or hiding missing evidence behind a confident conclusion.
 
 ## Checklist
 
-- [ ] Scope was clarified only if genuinely ambiguous; narrow questions were not over-decomposed.
-- [ ] Sub-questions do not overlap, and each has a distinct angle, time frame, and source scope.
-- [ ] Fan-out matches the budget: at most 2 for narrow, 3 to 5 for broad, 2 to 3 on slow models.
-- [ ] Every brief caps effort at 8 to 12 searches or tool steps and demands primary sources.
-- [ ] Key numbers carry an exact quote or raw output.
-- [ ] Stalled tracks were cancelled rather than retried; at most one follow-up pass ran.
-- [ ] Every citation was opened, not taken from a snippet.
-- [ ] The report leads with a two-sentence top-line summary and uses inline clickable citations.
-- [ ] Conflicting sources and missing data appear in an Unresolved section.
-- [ ] The report is in the reply, or written only to a path the user named.
+- Did every search or assignment address a distinct need within authority?
+- Can the reader trace key values, disagreements and remaining uncertainty to the evidence?
 
 ## Attribution
 

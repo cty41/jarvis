@@ -1,24 +1,22 @@
 ---
 name: scope-guard
-description: "Use when planning, executing or resuming complex multi-stage work, expanding scope, triaging review findings or choosing a milestone. Continue authorized work through final verification, recover from blockers, and maintain plan progress. Respect user timing and keep routine tasks lightweight."
+description: "Use for complex planning, multi-stage execution or recovery, scope changes, review triage, handoff recovery and milestone decisions. Carry authorized work through verification. Skip routine edits and simple plans."
 ---
 
 # Scope Guard · Task scope and priorities
 
 ## Quick Reference
 
-| Decision | Check | What the user gets |
-| --- | --- | --- |
-| Planning | Goal, necessary dependencies, non-goals and acceptance | Each task explains its contribution |
-| Execution | Does a new risk or dependency affect scope? | Continue within scope, explain material changes only |
-| Review | Source, actual trigger path, impact, evidence | Separate blockers from deferrable findings |
-| Next steps and closure | Delivery goal, verification, review coverage and authority | Recommend the full remaining plan with a consolidated review at delivery |
-| Stage review | Overall goal, acceptance and remaining work | Continue after self-check until the authorized boundary or overall completion |
-| Blockage or recovery | Dependencies, attempts, revisions and verification evidence | Pause locally, continue available work, request a decision if needed |
+| Question | Action |
+|---|---|
+| What advances delivery? | Check authority, necessity, cost and dependencies (§1–2) |
+| Continue, pause or recover? | Verify outcomes and isolate blockers (§3) |
+| What changed? | Preserve evidence and update the original plan (§4) |
+| Is a reminder due? | Honor agreements and review by delivery goal (§5) |
 
 ## When to use
 
-Use for large plans, multi-stage work, expansion, triage, pause or recovery, progress and next steps. Even without a request for next steps, assess whether to remind the user when completing an independent feature or switching goals. Stay within the user's chosen direction. Routine small fixes, explanations, planning alone and intermediate steps need no extra closure reminders.
+Use for complex plans, multi-stage execution, interruptions, recovery, scope or priority decisions and progress. Assess closure even without a request when finishing a feature or switching goals. Routine fixes, explanations, planning alone and intermediate checks need no closure reminder.
 
 ## Workflow
 
@@ -26,35 +24,42 @@ When one fragile assumption can reverse the decision, give one supported counter
 
 ### 1. Recover the goal
 
-Internally summarize the deliverable, authorized actions and completion criteria in one sentence. Prioritize current instructions and confirmed decisions. Consult existing plans, handoffs, project conventions or roadmaps as needed. Account for the baseline, deferrals and work owned by others. Use clear context when material is missing. Ask only if an answer matters and cannot reasonably be inferred. No additional document is required.
+Internally state the deliverable, authority and acceptance in one sentence. Use current instructions and confirmed decisions. Consult plans, handoffs and conventions as needed for baseline, deferrals and ownership. Explain material gaps. Ask only consequential questions you cannot resolve. No extra document.
 
 ### 2. Check the current decision
 
-Before expanding scope or choosing the next milestone, identify what currently limits delivery. Compare the proposed work with the shortest safe route to a usable result. Account for effort already spent and what further work would displace. Reconsider the order when a constraint changes, within the user's priorities and authority.
+When suggesting next steps, recommend the full remaining path through final verification and one consolidated review, including in recaps, handoffs and sample prompts. Respect explicit limits. Advice grants no authority.
 
+Before expanding scope or choosing a milestone, identify the delivery constraint and shortest safe route to a usable result. Account for prior effort and displaced work. Reorder as constraints change within user priorities and authority.
+
+- Keep necessary tasks and structural changes only. Within authority, start actionable items and check prerequisites inline unless the result could change direction, acceptance or safety.
 - Before generalizing a solution, check its expected lifetime and evidence of reuse. For another rehearsal, identify the remaining uncertainty and which decision the result could change.
 - When exceptions accumulate, test the shared assumption on a representative input before adding patches or redesigning. If failures suggest a common cause, check which outputs share the suspect path. Hold affected releases while independent work continues.
+- Before costly work or recommendations, use existing evidence or a cheap check for safe reuse. Compare waiting, manual effort, disruption and upkeep. Prefer the lowest total burden. Explain material tradeoffs briefly. Skip checks that cannot change the decision, preserving safety, authorization and quality gates. Add no cost report or approval step for routine work.
+- Explain impact and the smallest alternative when dependencies change risk, permission or scope. Continue unaffected work. Record or skip unrelated discoveries.
+- Review to the requested depth before triage. Use actual inputs, call paths and compatibility requirements to separate regressions, inherited issues and preferences. Review alone never authorizes fixes.
+- At stage review separate verified, unverified and blocked outcomes against acceptance records. Rank options by impact, likelihood, evidence, verification cost, dependencies and ownership. Explain what the first choice delays. Respect explicit choices.
 
-- During planning, check each task against the goal. Remove self-imposed extras. You may keep necessary structural changes.
-- Before recommending or starting costly work, use existing evidence or a cheap check to identify safe reuse. Compare acceptable alternatives by waiting time, manual effort, disruption and maintenance. Prefer the lowest total burden. Skip extra checks that cannot affect the decision. Retain necessary safety, authority and quality checks.
-- Briefly explain tradeoffs only when cost affects the choice. Handle routine low-cost tasks directly without cost reports or approval steps.
-- Continue authorized implementation and verification. Record or skip unrelated discoveries. When added dependencies change risk, permissions or scope, explain the impact and smallest alternative. Continue unaffected work.
-- Review thoroughly as requested before deciding which findings warrant implementation. Identify regressions, inherited problems and preferences using actual inputs, call paths and the project compatibility baseline. A review request alone never authorizes fixes.
-- At stage review distinguish verified, unverified and blocked outcomes against acceptance records. Compare candidate tasks by overall impact, likelihood, evidence, verification cost, dependencies and ownership. Explain what the first choice delays. Preserve explicit user choices.
+| Recommendation | Basis |
+| --- | --- |
+| Act now | Reproduced acceptance blocker or static proof of serious consequences. Original authority still applies |
+| Verify first | Concrete business path or high-impact risk with uncertain prerequisites. Propose the smallest decision-changing experiment |
+| Defer | Inherited or low-impact related issue. Explain when to revisit |
+| End discussion | No realistic trigger, repeated suggestion or preference alone. Revisit with new evidence |
+
+For example, reproducible data loss after migration warrants immediate protection and verification. An incidental suggestion to support an unused format can wait for real input. Research that format deeply if explicitly requested.
 
 ### 3. Continuous execution and recovery
 
 “按计划实施” means complete all authorized work continuously by default. Execute only named parts when limited. Respect pauses, human acceptance and latest scope limits. Updates, internal splits, optional suggestions and stage checks create no approval gates.
 
-At each transition, problem or delivery decision, check in order:
+At every transition or problem:
 
-1. **Done?** Advance after task or stage acceptance. Return to the original goal after optional optimization. Report overall completion only when required checks pass on the final revision and all deliverables exist. At the user boundary state completed scope and remaining work.
-2. **Necessary work still available?** Choose by dependency and execute directly. Handle equivalent solutions, tests, diagnosis, repairs and retests within authority. Do not end the turn with a next-step suggestion alone.
-3. **Blocked?** Follow the table. Local blockers pause only dependent work. On explicit global pause, stop immediately, including record updates.
+1. Stop immediately on global pause, including tracker writes. At the user's boundary report completed and remaining scope. For discussion or review alone deliver conclusions only.
+2. Advance accepted stages. After optional work return to the original goal. Compare repeated edge refinements with other priorities. Continue necessary implementation, equivalent solutions, checks, diagnosis, repairs and retests in dependency order within authority. Never stop at advice while an authorized action remains.
+3. Isolate local blockers using the table. After interruption or changed upstream evidence revisit the original request, verify source and revision, hold dependent writes until conflicts are resolved and resume unblocked priorities. Preserve unaffected evidence and dependencies.
 
-When an interruption ends or relevant upstream evidence changes, revisit the original request before pursuing new opportunities. Check the authoritative source and revision. If sources conflict, hold dependent writes while resolving the conflict. Resume newly unblocked work by priority, retaining unaffected evidence and remaining dependencies.
-
-If delivery includes downstream use, verify availability through the agreed consumer entry point or equivalent evidence. Distinguish staged results from delivered ones. Respect the authorized stopping point even when a later step is technically possible.
+Deliver once all required checks pass on final revisions, all deliverables exist and no blocker remains. Disclose unverified prerequisites. Simulation cannot replace acceptance. For downstream delivery check the agreed consumer entry point or equivalent evidence. Distinguish staged from delivered. Never exceed the authorized boundary.
 
 | Situation | Action |
 |---|---|
@@ -66,46 +71,26 @@ If delivery includes downstream use, verify availability through the agreed cons
 
 ### 4. Maintain and recover progress
 
-When summarizing progress, blockers or results, keep the context that changes how a reader would interpret the outcome. Use only the relevant details, without a fixed report format.
+Keep only context that changes interpretation. No fixed report format.
 
-- Name what was counted, the stage and the status in headings, table labels or nearby text. Explain unfamiliar relationships when they first matter, such as one source producing several outputs.
-- When figures change, reconcile them with the previous result. Distinguish additions and removals from subsets or reclassification. Say whether the prior conclusion still holds. For example, “All 80 items remain eligible. We recommend starting with 30.”
-- For consequential decisions, identify who acted, what evidence informed the choice, what work is affected and what remains uncertain. Distinguish observations, inferences and recommendations. If the evidence cannot establish a cause or actor, say so.
+- Label counts, stage and status in headings, tables or nearby text. Explain unfamiliar relationships at first use. Reconcile changed numbers with prior totals, separating additions and removals from subsets or reclassification. State whether the conclusion holds. Example: “All 80 remain eligible. Start with 30.”
+- For consequential decisions name the actor, evidence, impact and uncertainty. Separate observations, inferences and advice. Flag unknown causes or actors.
 
-- For a specific authorized complex plan, update its original execution tracker at key points without repeated confirmation. Add a missing section at the first milestone using existing conventions. Change only progress. Never change goals, scope or acceptance. For simple work, read-only requests, restricted writes or reference-only plans, report only in chat. Do not create a separate file or block implementation on tracker access.
-- Update at independent task or major stage completion, key decision changes, material blockers, handoff and final acceptance. Save before foreseeable interruption when allowed. Combine adjacent milestones. Omit individual commands and transient failures. Include counts, latest results, current item, next step, blockers, recovery attempts, deferral grounds and evidence.
+For a specific authorized complex plan update only progress in its original tracker without reconfirmation. Add a missing section at the first milestone following existing conventions. Preserve goals, scope and acceptance. Report only in chat for simple, read-only, write-restricted or reference-only work. Never create a separate tracker or block on access.
+
+- Combine adjacent updates at independent task or major stage completion, changed decisions, material blockers, handoff and acceptance. Save before foreseeable interruption if permitted. Include counts, results, current item, next step, blockers, recovery attempts, deferral reasons and evidence. Omit commands and transient failures.
 - Use 未开始 (not started), 进行中 (in progress), 已完成 (complete), 受阻 (blocked), 已延期 (deferred). Code alone or outstanding required verification stays in progress. Mark blocked when unable to proceed. Only agreed removals from this round may be deferred. List separately and exclude from completed counts.
 - In plans, updates, errors, handoffs and summaries name every numbered task, stage, issue, risk and decision. Example: “Task 2, verify imports, passed sample regression. Continuing task 3, check export files.”
 - Record milestone hashes for authorized local commits actually made. Otherwise record changed scope, validation and available revision evidence. Never stage, commit, regroup commits or push solely to record progress. Tracker changes are not automatically included in commits.
 - Resume by reading latest instructions, authority, progress and deferrals, then check actual code, existing edits, revisions and results. Reopen and retest affected items if rebasing, code or dependency changes invalidate evidence. Preserve valid results. Resume the first executable unfinished requirement without reopening settled questions.
 
-### 5. Decide whether new work is necessary
+### 5. Review and commit reminders
 
-| Recommendation | Basis |
-| --- | --- |
-| Act now | Reproduced acceptance blocker or static proof of serious consequences. Original authority still applies |
-| Verify first | Concrete business path or high-impact risk with uncertain prerequisites. Propose the smallest decision-changing experiment |
-| Defer | Inherited or low-impact related issue. Explain when to revisit |
-| End discussion | No realistic trigger, repeated suggestion or preference alone. Revisit with new evidence |
+Assess readiness internally as features or architecture stabilize, after key checks, before switches or handoffs and when edits mix. Reuse chat, handoff, test and review evidence. If necessary and permitted check `git status --short`. Files alone prove neither ownership nor coverage. Skip reminders without relevant uncommitted changes.
 
-Deliver authorized work once the overall goal and necessary acceptance are complete without blockers. For discussion or review alone return the requested conclusions. After several rounds of edge improvements, compare further investment with other work. Disclose unverified prerequisites. Simulation cannot replace required acceptance.
-
-For example, reproducible data loss after migration warrants immediate protection and verification. An incidental suggestion to support an unused format can wait for real input. Research that format deeply if explicitly requested.
-
-### 6. Proactive development milestone reminders
-
-**Recommend the whole remaining plan.** When suggesting next steps, including in recaps, handoffs and sample prompts, default to continuous execution through final verification, with automatic checks along the way and one consolidated review of the delivery goal. Respect explicit limits. Advice alone authorizes no action. When already authorized, continue under section 3. Task numbers, separate tests and past pauses alone never justify suggesting another round of approval.
-
-As features or architecture changes stabilize, after key checks, before switching goals, when edits begin mixing or before handoff, assess review readiness internally. Reuse chat, handoff, test and review records. When needed and permitted use read-only `git status --short`. A file list alone proves neither ownership nor review coverage.
-
-Skip when there are no relevant edits or all are committed without further changes. Determine timing first, then choose the most useful action.
-
-1. **Honor agreements first.** If joint review or commit is scheduled, suppress similar reminders until then. Only alert earlier if a new risk could change the arrangement. Explain risk and impact without rescheduling unilaterally. At the agreed point act under existing authorization or suggest once if unauthorized.
-2. **Group by delivery goal.** Wait until required checks pass for the whole goal, even when individual parts can be reviewed separately. Keep reporting blockers promptly. Before an unrelated switch, consider closing a finished independent goal. For earlier review explain the concrete cost of waiting, such as substantial rework, hard-to-reverse loss or changes becoming inseparable. Limit the review to the affected scope.
-
-In one or two sentences within a normal update or delivery, describe scope, evidence and recommendation. Identify uncertain evidence.
-
-Perform authorized reviews at the agreed or default point and authorized commits at the agreed point. After authorized fixes, retest and recheck affected paths within authority against the final revision. Use the table only for reminders that are due. It never substitutes for authorized implementation and retesting.
+1. Honor scheduled reviews and commits. Suppress similar reminders until due. Only flag a new risk that could change the agreement, explaining impact without rescheduling.
+2. Default to joint review after required checks for the entire goal. Report blockers promptly. Consider closing independent finished work before unrelated switches. Explain any early review by concrete costs of waiting such as substantial rework, hard-to-reverse loss or inseparable edits. Limit it to affected work. Task numbers, separate tests and prior pauses alone never justify fresh approval.
+3. When due, perform authorized reviews and agreed authorized commits. Without authority suggest once. Retest fixes and recheck affected paths on final revisions. Otherwise use the table for due suggestions only. In one or two sentences within a normal update or delivery state scope, evidence, uncertainty and recommendation.
 
 | Current evidence | Recommendation |
 | --- | --- |
@@ -131,11 +116,6 @@ For example, when asked what to do next for one import and export delivery, sugg
 
 ## Checklist
 
-- Can the reader interpret the result and its consequences without reconstructing a missing link from earlier messages?
-
-- Does the work trace to the user's goal and authority?
-- If undelivered, is independent required work or an effective recovery path available?
-- Do complex plan progress, verified revision and next steps match reality? Are numbered references descriptive?
-- What evidence supports expansion or closure? What remains unverified?
-- Do verification and review cover current changes? Was the reminder already given, scheduled or deferred?
-- Expand only when conclusions affect scope, risk or priority, or the user asks.
+- Can the reader interpret the result, evidence and authority without reconstructing earlier messages?
+- Do progress, revision, checks and review match reality? Is a reminder due, already given or deferred?
+- If unfinished, is useful authorized work or recovery available? Expand only for scope, risk, priority or user requests.
