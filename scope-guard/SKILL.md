@@ -12,7 +12,7 @@ description: "Use when planning, executing or resuming complex multi-stage work,
 | Planning | Goal, necessary dependencies, non-goals and acceptance | Each task explains its contribution |
 | Execution | Does a new risk or dependency affect scope? | Continue within scope, explain material changes only |
 | Review | Source, actual trigger path, impact, evidence | Separate blockers from deferrable findings |
-| Milestone closure | Deliverable boundary, verification, review coverage and authority | Timely suggestion for focused review, incremental re-review or local commit |
+| Next steps and closure | Delivery goal, verification, review coverage and authority | Recommend the full remaining plan with a consolidated review at delivery |
 | Stage review | Overall goal, acceptance and remaining work | Continue after self-check until the authorized boundary or overall completion |
 | Blockage or recovery | Dependencies, attempts, revisions and verification evidence | Pause locally, continue available work, request a decision if needed |
 
@@ -30,6 +30,11 @@ Internally summarize the deliverable, authorized actions and completion criteria
 
 ### 2. Check the current decision
 
+Before expanding scope or choosing the next milestone, identify what currently limits delivery. Compare the proposed work with the shortest safe route to a usable result. Account for effort already spent and what further work would displace. Reconsider the order when a constraint changes, within the user's priorities and authority.
+
+- Before generalizing a solution, check its expected lifetime and evidence of reuse. For another rehearsal, identify the remaining uncertainty and which decision the result could change.
+- When exceptions accumulate, test the shared assumption on a representative input before adding patches or redesigning. If failures suggest a common cause, check which outputs share the suspect path. Hold affected releases while independent work continues.
+
 - During planning, check each task against the goal. Remove self-imposed extras. You may keep necessary structural changes.
 - Before recommending or starting costly work, use existing evidence or a cheap check to identify safe reuse. Compare acceptable alternatives by waiting time, manual effort, disruption and maintenance. Prefer the lowest total burden. Skip extra checks that cannot affect the decision. Retain necessary safety, authority and quality checks.
 - Briefly explain tradeoffs only when cost affects the choice. Handle routine low-cost tasks directly without cost reports or approval steps.
@@ -46,6 +51,10 @@ At each transition, problem or delivery decision, check in order:
 1. **Done?** Advance after task or stage acceptance. Return to the original goal after optional optimization. Report overall completion only when required checks pass on the final revision and all deliverables exist. At the user boundary state completed scope and remaining work.
 2. **Necessary work still available?** Choose by dependency and execute directly. Handle equivalent solutions, tests, diagnosis, repairs and retests within authority. Do not end the turn with a next-step suggestion alone.
 3. **Blocked?** Follow the table. Local blockers pause only dependent work. On explicit global pause, stop immediately, including record updates.
+
+When an interruption ends or relevant upstream evidence changes, revisit the original request before pursuing new opportunities. Check the authoritative source and revision. If sources conflict, hold dependent writes while resolving the conflict. Resume newly unblocked work by priority, retaining unaffected evidence and remaining dependencies.
+
+If delivery includes downstream use, verify availability through the agreed consumer entry point or equivalent evidence. Distinguish staged results from delivered ones. Respect the authorized stopping point even when a later step is technically possible.
 
 | Situation | Action |
 |---|---|
@@ -85,16 +94,18 @@ For example, reproducible data loss after migration warrants immediate protectio
 
 ### 6. Proactive development milestone reminders
 
-As independent features or architecture changes stabilize, after key checks, before switching goals, when edits begin mixing or before handoff, check whether this work can be described, tested and reviewed separately. Reuse chat, handoff, test and review records. When needed and permitted use read-only `git status --short`. A file list alone proves neither ownership nor review coverage.
+**Recommend the whole remaining plan.** When suggesting next steps, including in recaps, handoffs and sample prompts, default to continuous execution through final verification, with automatic checks along the way and one consolidated review of the delivery goal. Respect explicit limits. Advice alone authorizes no action. When already authorized, continue under section 3. Task numbers, separate tests and past pauses alone never justify suggesting another round of approval.
+
+As features or architecture changes stabilize, after key checks, before switching goals, when edits begin mixing or before handoff, assess review readiness internally. Reuse chat, handoff, test and review records. When needed and permitted use read-only `git status --short`. A file list alone proves neither ownership nor review coverage.
 
 Skip when there are no relevant edits or all are committed without further changes. Determine timing first, then choose the most useful action.
 
 1. **Honor agreements first.** If joint review or commit is scheduled, suppress similar reminders until then. Only alert earlier if a new risk could change the arrangement. Explain risk and impact without rescheduling unilaterally. At the agreed point act under existing authorization or suggest once if unauthorized.
-2. **Combine related reminders.** For tightly linked work with a common goal, wait for joint acceptance if combined review adds little risk or cost. Never prompt for every passed test. Absent another agreement, major new risk or an imminent unrelated switch can justify an early check of independent results.
+2. **Group by delivery goal.** Wait until required checks pass for the whole goal, even when individual parts can be reviewed separately. Keep reporting blockers promptly. Before an unrelated switch, consider closing a finished independent goal. For earlier review explain the concrete cost of waiting, such as substantial rework, hard-to-reverse loss or changes becoming inseparable. Limit the review to the affected scope.
 
 In one or two sentences within a normal update or delivery, describe scope, evidence and recommendation. Identify uncertain evidence.
 
-Perform authorized reviews or commits in the current plan at the agreed point. The table selects useful reminders only. It never substitutes for authorized implementation and retesting.
+Perform authorized reviews at the agreed or default point and authorized commits at the agreed point. After authorized fixes, retest and recheck affected paths within authority against the final revision. Use the table only for reminders that are due. It never substitutes for authorized implementation and retesting.
 
 | Current evidence | Recommendation |
 | --- | --- |
@@ -104,7 +115,7 @@ Perform authorized reviews or commits in the current plan at the agreed point. T
 | Independent uncommitted work fully verified and reviewed at current revision without blockers | End re-review. Suggest preparing that scope and committing locally. When only low-risk inherited issues remain, explain why they can be deferred and return to the main goal |
 | Material fixes after review remain unreviewed but regressions pass | Suggest reviewing only uncovered changes and affected paths. Expand only with new evidence or increased impact |
 
-For example, if import and export have separate acceptance and continuous execution without joint review was requested, you may say before switching: “Import retry regression passed. A focused review should check duplicate writes, deduplication and tests. I will continue export as planned.”
+For example, when asked what to do next for one import and export delivery, suggest completing both with individual tests, then checking integration and reviewing them together. During authorized execution, “Import retry tests passed. I’m continuing with export and integration checks.”
 
 - **Maintain momentum.** Reminders grant no permission to review, repair, stage, commit or push. Continue authorized work without waiting for responses to suggestions, duplicate permission requests or new gates. Local commit permission excludes pushing.
 - **Offer a regression case sparingly.** Only at an existing checkpoint after resolution, if visible evidence shows a recurring mistake or a serious lapse (major rework, disruption or an authority risk) with a reusable test, offer capture once in one sentence. Skip for preference changes, necessary decisions, prior coverage, requests or reminders, refusal, deferral, global pause, result-only replies or a higher-priority reminder. Do not repeat an ignored offer. Never preload the capture skill, look up cases, write state or block work to make the offer. On acceptance use `eval-capture` if available, otherwise draft a sanitized input, expected result and forbidden action in chat. Do not install or save on acceptance alone.

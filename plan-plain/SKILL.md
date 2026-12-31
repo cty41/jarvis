@@ -106,6 +106,7 @@ Include at least the following. Chat may omit Summary. Complete it for saved pla
 **Task decomposition rules**
 
 1. **MVP first:** each task must be independently deliverable and verifiable.
+   For complex work, identify the earliest usable outcome that advances the milestone. Size reusable tooling to the expected lifetime and demonstrated needs. Keep optional improvements off the critical path unless evidence makes them necessary.
 2. **Vertical slices:** split by user value or observable results. Avoid technical layers such as doing all data first and all UI later.
 3. **Consistent names:** types, methods and paths must match across tasks. Never call the same operation `clearLayers()` in Task 3 and `clearFullLayers()` in Task 7.
 4. **No placeholders:** TBD, TODO, “complete implementation”, “add appropriate error handling”, “similar to Task N” and their equivalents fail the plan.
@@ -122,6 +123,7 @@ For simple work put these details in tasks and acceptance. For complex plans inv
 
 - **Execution boundaries.** Record settled decisions, autonomous technical choices, prohibitions, deferred work and human checkpoints. Separate proposals from permission.
 - **Dependencies and recovery.** Identify prerequisites, failure checks or alternatives and independent work. State which disagreements need user decisions and which inherited issues can wait.
+  For blocked work, specify the evidence that would allow it to resume and the next action. If another party depends on delivery, include where and how they can use the result in the existing acceptance criteria.
 - **Final completion.** Task checks establish individual outcomes. Stage checks determine readiness to continue. The agent checks both by default. Overall acceptance covers final versions, required integration checks and deliverables. Record inherited failures, unrun items and new regressions separately.
 - **Self-contained references.** In plans, progress, exceptions, handoffs and summaries give short names with every task, stage, issue, decision and risk number. Example: “Task 2, validate imported samples, passed.”
 
@@ -190,7 +192,7 @@ Otherwise refine in chat only. **Do not write to plans.**
 |----|------|
 | 一句话 | What changes, preferably within 40 Chinese characters |
 | 为什么 | Consequences of inaction or the actual pain point, at most two sentences |
-| 步骤白话 | Translate tasks into concrete sequence and visible results. Never just repeat task titles |
+| 步骤白话 | Translate tasks into concrete sequence and visible results. Never just repeat task titles. For multi-stage plans, briefly state how far work can proceed continuously once authorized, which checks run automatically and when, if ever, the user must step in. |
 | 怎样算完成 | Short observable outcomes aligned to acceptance |
 | 易踩坑 | One to three easily misunderstood boundaries, assumptions or terms. If none use 暂无 |
 
