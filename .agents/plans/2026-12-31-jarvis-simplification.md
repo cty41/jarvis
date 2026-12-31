@@ -56,7 +56,7 @@ The user subsequently authorized the first three audit candidates under Handoff 
 | session-handoff 50–96 | 30–57 | Preserve same-session evidence, storage prohibition, code precedence, path verification, safe summary, local clock and redaction. File naming and clock instructions unchanged. |
 | session-handoff 97–196 | 32–34, 53–85 and unchanged output contract | Load contract before drafting. Reuse marker, hosts, placeholders, empty rules, five sections and density. Retain conditional example, exclusive creation, explicit filename and append, read-back, correction, reporting and permission limits. |
 
-Static verification uses the bilingual activation guide and the existing audit. Source and installed copies match. The current description index and reviewed localized literals pass. Final validation and consolidated review pending.
+Static verification uses the bilingual activation guide and the existing audit. Source and installed copies match. The current description index and reviewed localized literals pass. Final validation and consolidated review complete. The three skill blobs in 2b79b8e match the tested versions. No blocking finding across authorization, withdrawal, research limits, artifact compatibility, attribution or index changes. Static checks covered 31 instruction assertions and the presence of 14 bilingual cases. No fresh model behavior or cross-host activation was tested. Both smoke checks passed (17 links and current Codex rule). Full validation passed for 18 skills with zero failed or skipped groups, PDF parity 14/14 and one audio test skipped because ffmpeg was unavailable.
 
 ### Follow-up implementation · 2026-12-31
 
