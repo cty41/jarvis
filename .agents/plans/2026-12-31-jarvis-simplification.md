@@ -40,6 +40,24 @@
 | 任务 2 精简两个技能并配对比较 | 已完成 | S 18 个会话、T 6 个会话。未证实减负，均保留原版。 |
 | 任务 3 验证最终组合与集中审查 | 已完成 | 最终门禁通过，统一审查完成。默认触发缺口与既有导出并发波动见下文。 |
 
+### Separate follow-up · Design, research and session transfer
+
+The user subsequently authorized the first three audit candidates under Handoff Notes. This is separate from the earlier two-skill trials. Source 26b694ed1fc6ff4b5f3313fd924b0ed0c7798be9. The three instructions total 16,021 Unicode characters with LF, down from 27,293. This measures file size only. No new model session, installation change or dependency.
+
+| Source skill and lines | Destination lines | Disposition and checks |
+|---|---|---|
+| brainstorming 1–32, 66–75 | 1–32 | Retain triggers, exclusions, existing context, design dependencies, supported counterexamples and discussion-only stop. Group independent gaps. Keep dependent choices ordered and respect requested pacing. |
+| brainstorming 33–63, 76–102, 132–161 | 8–16, 24–41, 51–60 | Replace duplicate flow, mandatory alternatives and per-section approval with one design decision by default. Compare real choices, pause for direction changes or requested checkpoints. Keep recommended rationale, section sizing, architecture, failure and test design, isolation and focused changes. |
+| brainstorming 103–131, 162–166 | 43–49, 62–66 | Retain explicit saving of confirmed designs, destination, spec corrections, saved review, withdrawal, user review, planning-only transition and independent Git and implementation authority. Attribution unchanged. |
+| deep-research 1–54 | 1–24, 30–32 | Keep positive and negative scope, orientation, permission limits, distinct questions and counterexamples. Reuse evidence first and default to direct work. Replace mandatory worker counts with ceilings. |
+| deep-research 55–98 | 26–47 | Require explicit delegation authority, capability and benefit together. Preserve time, source and budget briefs, full-page constraints, primary verification, number evidence, partial results, cancellation and one gap pass. High-stakes or data-heavy verification remains required even without delegation. |
+| deep-research 99–145 | 49–69 | Preserve reply default, explicit path, two-sentence summary, opened inline sources, unresolved conflicts, exclusions and attribution. Fold repeated examples and checks into the workflow. |
+| session-handoff 1–49, 197–203 | 1–28 | Keep session triggers and exclusions. Separate invocation from file authority. Reuse existing state at inferred boundaries. Respect pauses and chat-only limits. No automatic file or directory. |
+| session-handoff 50–96 | 30–57 | Preserve same-session evidence, storage prohibition, code precedence, path verification, safe summary, local clock and redaction. File naming and clock instructions unchanged. |
+| session-handoff 97–196 | 32–34, 53–85 and unchanged output contract | Load contract before drafting. Reuse marker, hosts, placeholders, empty rules, five sections and density. Retain conditional example, exclusive creation, explicit filename and append, read-back, correction, reporting and permission limits. |
+
+Static verification uses the bilingual activation guide and the existing audit. Source and installed copies match. The current description index and reviewed localized literals pass. Final validation and consolidated review pending.
+
 ### Follow-up implementation · 2026-12-31
 
 The later user decision accepts a smaller maintained instruction set with preserved safeguards as a benefit. The earlier no-change decision and trials below describe the previous phase. This phase covers selection, scope control and planning only. No new model sessions, host configuration, dependency or commit. All three follow-up changes complete. Consolidated review found no blocking regression in the changed instructions, permission boundaries, progress rules or index. Static checks covered bilingual planning vs execution, explicit pauses, missing scope-guard and retained approval. The original five-section contract and complex tracker template match exactly. Both installed files matched the checkout. Index, language checks, diff check, 17 links, Codex rule and full validation passed (18 skills, 0 failed or skipped groups, PDF 14/14, one audio test skipped without ffmpeg). The earlier concurrency failure did not recur in this run. Default model selection and actual context savings remain unverified.

@@ -9,7 +9,7 @@
     "plan-plain": "Create or explain plans, even in chat",
     "scope-guard": "Complex delivery, scope and recovery",
     "manual-qa-handoff": "Track human acceptance",
-    "session-handoff": "Transfer work to another session"
+    "session-handoff": "Transfer context, write only on request"
   },
   "Keep": {
     "answer-export": "Export replies or conclusions; default MD",

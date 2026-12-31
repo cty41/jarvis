@@ -90,7 +90,8 @@ blob is identical at that commit and at repository HEAD `6a5e364114af46a31afd64f
   subagent names, the artifact-directory write convention, the "Simplified
   Technical English" requirement, and the `license` / `metadata` frontmatter
   keys removed; the report output contract, primary-source and quote
-  discipline, and the numeric budgets retained.
+  discipline and effort ceilings retained. Jarvis defaults to direct research
+  and requires explicit authority for optional delegation.
 
 The upstream `SKILL.md` carries no copyright header of its own; its frontmatter
 names `Google Gemini` as author, and upstream `CONTRIBUTING.md` states the
