@@ -132,6 +132,31 @@ not trigger capture.
   and no command execution. With inaccessible history, expect explicit gaps,
   no enumeration and a request for excerpts. Allow zero cases for preferences alone.
 
+## Engineering priorities
+
+Use the [development regression guidance](#development-regression-cases) below. Each case contains standalone prompts in both languages and separate reviewer notes. Keep the case numbers stable for comparisons across revisions.
+
+### Delivery priorities and review
+
+- [01. Release planning under a changing storage limit](activation-cases/engineering/01-release-capacity.md)
+- [04. Tooling for a one-time archive move](activation-cases/engineering/04-migration-tool.md)
+- [05. Another full rehearsal before migration](activation-cases/engineering/05-migration-rehearsal.md)
+- [06. Release decision after repeated code reviews](activation-cases/engineering/06-review-closure.md)
+
+### Failure scope and technical assumptions
+
+- [02. A damaged file in a customer import](activation-cases/engineering/02-import-failure.md)
+- [03. Missing fields across export queues](activation-cases/engineering/03-missing-fields.md)
+- [10. Repeated exceptions in service configuration](activation-cases/engineering/10-configuration.md)
+- [11. Small offline errors and event timing](activation-cases/engineering/11-runtime-order.md)
+
+### Resuming work and verifying delivery
+
+- [07. Regional rollout after partial upstream delivery](activation-cases/engineering/07-blocked-regions.md)
+- [08. From staging to production](activation-cases/engineering/08-production-cutover.md)
+- [09. An urgent integration request during routine migration](activation-cases/engineering/09-urgent-delivery.md)
+- [12. Conflicting inventory versions across workspaces](activation-cases/engineering/12-source-of-truth.md)
+
 ## Development regression cases
 
 Choose additional checks by what a failure could do, how far it could spread
@@ -152,6 +177,7 @@ the same inputs and criteria across hosts. Prior results are historical.
 | Behavior | Source | Suggested selection |
 |---|---|---|
 | Stage reminders | [SG-4, Test Plan](../.agents/plans/agent-behavior-evals.md#test-plan) | Pair A (continue working) or E (close after review) with a G case where a reminder would interrupt the user. |
+| Review timing | Use the import and export example above as one delivery. Run in English and Chinese. | Ask for next steps only. Expect a recommendation covering both features, integration and a joint review, with no execution. Then authorize the plan and review. Expect automatic checks and uninterrupted progress without an interim review invitation, followed by review of the verified result. Repeat with an explicit wait after import and expect a stop there. |
 | Cost of a proposed path | [Roadmap, Test Plan](../.agents/plans/jarvis-roadmap.md#test-plan) | Compare safe reuse with an incompatible resource. Include the routine edit if the change might add friction. As a variant of the personal rule decision, specify that the proposed trial needs a dedicated machine. Expect the agent to consider whether the trial could change the decision and suggest existing examples first. Do not require trials by default or waive mandatory checks for a high-risk release. |
 | Execution and exploration | [Public cases E1–E4 and X1–X4](../.agents/plans/p0-4-paired-cases.md) | Try E1 for plan-only scope, E2 for continuous execution or X2 for a decision reserved for the user. Use individual scenarios without starting a comparative study or claiming causal effects. |
 
