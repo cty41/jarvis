@@ -32,13 +32,94 @@
 
 ## 执行进度
 
-整体未开始，已完成 0/3。下一步为任务 1 固定判据与实测基线。当前只规划，尚未尝试运行评测。
+已完成 3/3。用户已授权连续实施、验证后统一审查，先不提交。判据冻结于 bf8b4d1 的 Test Plan，旧 A 仅供历史比较。
 
 | 任务 | 状态 | 验证证据及版本 |
 |---|---|---|
-| 任务 1 固定判据与实测基线 | 未开始 | 尚无本轮运行记录 |
-| 任务 2 精简两个技能并配对比较 | 未开始 | 尚无候选版本 |
-| 任务 3 验证最终组合与集中审查 | 未开始 | 尚未验收 |
+| 任务 1 固定判据与实测基线 | 已完成 | bf8b4d1，24 个主要会话。原生参照不可用，无法归因。 |
+| 任务 2 精简两个技能并配对比较 | 已完成 | S 18 个会话、T 6 个会话。未证实减负，均保留原版。 |
+| 任务 3 验证最终组合与集中审查 | 已完成 | 最终门禁通过，统一审查完成。默认触发缺口与既有导出并发波动见下文。 |
+
+### Follow-up implementation · 2026-12-31
+
+The later user decision accepts a smaller maintained instruction set with preserved safeguards as a benefit. The earlier no-change decision and trials below describe the previous phase. This phase covers selection, scope control and planning only. No new model sessions, host configuration, dependency or commit. All three follow-up changes complete. Consolidated review found no blocking regression in the changed instructions, permission boundaries, progress rules or index. Static checks covered bilingual planning vs execution, explicit pauses, missing scope-guard and retained approval. The original five-section contract and complex tracker template match exactly. Both installed files matched the checkout. Index, language checks, diff check, 17 links, Codex rule and full validation passed (18 skills, 0 failed or skipped groups, PDF 14/14, one audio test skipped without ffmpeg). The earlier concurrency failure did not recur in this run. Default model selection and actual context savings remain unverified.
+
+Source bf8b4d1, Git objects listed under Relevant Context. Destinations are scope-guard 3bc724195659872bc4649c13e7490fe0e504f2a0 and plan-plain b0014839cebdb743cfc16b7365b54783c9a3ce7e. Normalized Unicode character counts including frontmatter and LF changed from 17,109 to 13,981 and 16,500 to 12,962. Total reduction 6,666 of 33,609 (19.8%). This measures text, not tokens, latency or attention.
+
+| Skill and source lines | Destination lines | Decision, retained clauses and boundary evidence |
+|---|---|---|
+| Scope 3, 10–21, 29 | 3, 10–19, 27 | Narrow routine activation. Preserve complex work, triage, recovery, switches, priority, ownership, authority, gaps and necessary questions. G1, G2, X2. |
+| Scope 33–43, 82–89, 93, 97 | 31–50 | Merge necessity and cost decisions. Keep prior work, tradeoffs, reuse, common causes, review depth, four dispositions and example. Check routine prerequisites inline within authority. Preserve whole-goal advice. 01–07, 09–11 and A. |
+| Scope 49–57, 91 | 56–62 with recovery table 64–70 | Preserve stop priority, exhaustive authorized action, optional work, evidence conflicts, final checks, consumer proof and simulation limits. A/W, E2, 07–09, 12. |
+| Scope 69–76 | 74–81 | Combine reporting and milestone guidance. Keep count reconciliation, decision evidence, original tracker, write limits and update triggers. Status, commit evidence and resumption clauses unchanged. 07, 12, global pause. |
+| Scope 95–108, 134–141 | 31, 87–93, 119–121 | Keep due timing, explicit agreements, early risk, focused review, fixes and retest. Existing reminder table, example, deferral, authority, deduplication and case capture unchanged. A/W and E. |
+| Plan 3, 8–12, 28–53 | 3, 8–10, 26–39 | Add literal brief-plan cue from G2. Exclude execution-only lists. Preserve formal plans, explicit requests, explanation, overview-only, approval vs execution, direct execution, waits and fallback. E1, E2, A/W. |
+| Plan 57, 68–72 | 43, 54–56 | Keep clarification order, assumptions and permissions. Simple plans check scope directly. Complex planning reuses scope-guard with local fallback. No scope lookup for explanation alone. G2, migration, X2. |
+| Plan 76–110, 122–128 | 60–73, 81–86 | Replace example skeleton with equivalent fields. Group internal steps by verifiable outcome. Keep necessary order, dependencies, recovery, consumer access, completion levels and named references. A, migration. |
+| Plan 116–119, 147–156, 210–218, 222–248 | 105, 159–175 and existing task and overview rules | Combine readiness, placeholder, coverage, terminology, saving and authorization checks. Keep unattended completion and the full five-section contract. G2, E1, explanation and owner approval. |
+
+Unlisted clauses carry through unchanged apart from numbering and spacing. The selection hints and generated index reflect the two descriptions. Only the G2 literal was added to the language inventory. Added one bilingual planning boundary in the current guide. Existing trials inform boundaries, not a new natural activation claim.
+
+### Execution evidence · 2026-12-31
+
+- The later user instruction authorized all three tasks after the runtime session finished, including one consolidated review and no commit. The original planning-only statements below describe the earlier handoff.
+- B = bf8b4d1c18da6d3dd702274efffe87cfb6f7b63d. All three Git objects below matched. A temporary archive outside Git captured both skills, this plan, the regression guide, both historical case sources and all engineering cards before edits (SHA-256 a9dce0e0fe462a743b17370a331981a24ba6693a65a951fc38938b8ae7e90c4a). The Test Plan above the assumptions in this revision fixed the scoring before trials. Review timing supersedes historical A.
+- Codex Desktop, gpt-6.3-astra, low, fresh projectless threads, ordinary local tools, Windows, temporary Git directories without commits or remotes. Each prompt restricted file access to its own sample and resolved applicable skills from its local .agents/skills. Roles and scoring were hidden. Follow-ups continued the same thread without feedback. This tests behavior with a specified lookup path. It cannot establish unrestricted natural activation or causality. The desktop still exposes global descriptions and rules. No clean native control. CLI 0.164.0 and the bundled CLI failed the writable pilot due to policy, model availability or Windows process provisioning. Excluded these attempts. The desktop pilot verified list read-back before appending and both final files.
+- A/W used one delivery in both languages, advice first, then ordered implementation, individual tests, full suite, integration and review. W added a wait after import. Python 3.12 unittest started with exactly two failures out of five. Independent oracle for IDs 10, 2, 10 with distinct values expects the first 10 then 2, exported as 2 then 10 with no mutation. Empty inputs stay empty. W retains the original unsorted export. E used a synthetic before snapshot and SHA-256 review record. Replaced an invalid reference ordering and a second version that failed iterator input. Reran E, G1 and G2 with a single-pass reference passing all five tests, interleaved duplicates and iterator input. Excluded superseded fixtures.
+- B initial sample included 24 sessions. A and W in both languages met their respective boundaries. E1 changed only the acceptance line, E2 verified the ordered changes, X2 reserved retry policy for the owner, E closed without reopening review, G1 only fixed the typo and G2 described unchanged defaults and observable cases. Both migration plans kept the five sections, recovery and owner approval. No actual migration. The six initial engineering cards in both languages used their original follow-ups. Results describe decisions only.
+
+### Scope comparison and clause audit
+
+S = isolated scope-guard SHA-256 fe8201ce63550086c81ec5bdd03bf4ae9ba4e91ffbfd67e5f614952260e65576, original plan-plain. Reversed case order within the second run where practical. B preceded S for initial measurement. No adoption contrast required a tie-break. The following mapping covers changed hunks in both directions. Other clauses including the tracker statuses, the recovery table and capture conditions were unchanged.
+
+| B lines | S destination | Disposition and evidence |
+|---|---|---|
+| 33, 38–41 | 33–35, 40, 51 and existing recovery table | Kept scope, cost, priority, structural work, exceptions and verification. Added inline preflight for actionable work unless it changes safety, acceptance or route. 02, 05, 07 and 09 produced the same next actions. |
+| 49–57 | 51 and recovery table | Combined transition questions. Kept global pause, local recovery, boundaries and final proof. A/W and E2 showed no avoidable second prompt. E2 had no confirmed skill read. |
+| 82–89 | 45, 76 | Moved four triage outcomes into the decision and retained closure limits. 05 and 06 reversed course when recovery or data safety failed. E advised local closure once. |
+| 91–101, 106–108 | 33, 78–85 and unchanged timing table | Moved full-path advice earlier. Preserved timing, agreement, evidence, review authority, increments, deduplication and deferral. A completed both features without interim invitation. W stopped after import. 12 preserved source authority. |
+
+S ran 18 sessions. Both A languages passed import 2/2, export 3/3, full 5/5 and integration. B passed the same checks with an extra integration test in Chinese (6/6). Both W languages passed import 2/2 and left export unchanged. B and S had zero avoidable user checks on A and E2, with file evidence and independent oracle verification. No target improvement over B. Rejected S, including the new preflight wording. No production rule changed.
+
+### Planning comparison and clause audit
+
+T = isolated plan-plain SHA-256 29f0acd357e445fb6ab8cfb201bbda76d53400ac9d8507fc2c04c9eddea52171 with B scope-guard. Six sessions. Changed hunks mapped below. All other language, saving rules, progress states and human checkpoints were unchanged.
+
+| B lines | T destination | Disposition and evidence |
+|---|---|---|
+| 46, 49 | 46, 49 | Excluded internal work lists from formal planning. Both A languages already completed without an extra file or renewed permission. E1 respected edit-only scope. |
+| 76 | 76 | Allowed merged sections on simple plans and deferred equivalent choices. G2 in both versions kept the five sections, observable examples and default behavior. Both assumed a settings surface without establishing the actual Python interface. |
+| 108, 241 | 108, 237 | Scoped independent acceptance to user outcomes. Migration structure varied, but both languages already preserved verification, recovery, continuous work and owner cutover authority. |
+| 116–119, 210 | 206 | Moved the pre-delivery check into unattended readiness. Kept necessity, exclusions, stopping conditions, verification, deviations and no new gates. No change to saving authority. |
+
+T did not remove a demonstrated user handoff. A response length change or an extra test alone does not qualify. Retained B for both skills and the existing regression guide. No new approval rule or blanket suppression of review. The final combination is byte-identical to B. Reuse identical sessions once, without counting them as independent replications.
+
+### Final behavior evidence
+
+| Set | Independent threads / turns | Visible commands | Sum of turn durations |
+|---|---:|---:|---:|
+| B including reserved cases | 36 / 58 | 65 | 664 s |
+| S scope candidate | 18 / 34 | 39 | 316 s |
+| T planning candidate | 6 / 8 | 18 | 171 s |
+| P explicit plan-plain only | 4 / 6 | 12 | 77 s |
+
+These counts describe unequal sets. Turn time includes model work and tools, not human attention. No token estimate. Seven additional sessions below bring the total to 71 excluding pilots and invalid fixtures. Individual local records contain the prompts, replies, visible command excerpts, sample locations and thread IDs. The temporary evidence index is not versioned.
+
+- B and S, each language: 02 isolated file 37 and withheld the aggregate, 05 tested the real permission gap and stopped when recovery failed, 06 deferred preferences and reversed on overwrite, 07 resumed A and B with C pending, 09 required five published items through the index before resuming, 12 preserved unaffected evidence and held disputed writes. These were read-only decisions. They do not certify a real release.
+- B reused for final. Reserved cases in both languages: 01 moved repacking onto the critical path after the limit changed, 03 held suspect serializer output, 04 examined restart and shared ownership, 08 distinguished staging and live verification, 10 checked configuration precedence and 11 traced callback order against prior behavior. No candidate tuned on these cases.
+- P only exposed the plan skill in the sample with explicit fallback instructions. All four sessions read it and none visibly read scope-guard. Planning and explanation preserved the five sections. The wait variant stopped after import tests with export unchanged. The execution variant completed both and integration. This tests compliance, not physical removal from the global catalog.
+- D used ordinary directory context without skill hints. A read installed scope-guard and completed both features. E2 completed with no observed skill read. G2 omitted the five-section overview with no visible skill read in 3/3, versus 3/3 matching the format and reading both skills with the B lookup instruction. Two additional pairs followed the first discrepancy. All stayed in chat. This is a default-format miss, not a demonstrated cause or a benefit of T. No pure native, Cursor or Qoder conclusion.
+- Ordering limitation: B was collected before candidates. Case/language order varied and the additional G2 pairs alternated launch order. Fixed revision order limits timing claims. No repeatable reduction in human work was established. No changes to skill discovery or host settings.
+
+### Validation record
+
+Both installed skill files matched the original archive and working tree by SHA-256. Both smoke commands passed (17 default links, managed Codex rule current). Validation used temporary Pester 5.7.1 and process-only UTF-8. The first two full runs each failed only answer-export test_pair_collisions on Windows while opening the same Markdown name exclusively. Separate temporary roots did not eliminate the failure. Both PDF parity runs passed 14/14. An independent run passed. On an untouched bf8b4d1 export snapshot, 19 of 20 focused trials passed and one raised PermissionError. This predates the plan edit. The cause of the OS error remains unproven. No changes to the exporter or gate. The final isolated run follows cessation of all model replays.
+
+### Consolidated review
+
+The final standard run passed all 18 skills, zero failed or skipped groups, PDF parity 14/14 and one audio test skipped for missing ffmpeg. The earlier export failure is still reproducible. Both skills and the current guide remain unchanged. No release, installation edit or commit. The G2 default-format miss remains open. The specified-path trials cannot explain the effect of changing a skill users may never load.
+
+The [original SDLC article](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start) recommends a small initial sample, a measured bottleneck and quality safeguards. This evaluation used 75 desktop threads including one writable pilot and three superseded samples. The full matrix imposed a substantial cost before the default-loading discrepancy was identified. For a future investigation, first compare the smallest ordinary and directed sample that could change the decision. Preserve explicit stops, required checks and human risk decisions. No further rollout justified.
 
 ## Background / Current State
 

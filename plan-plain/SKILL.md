@@ -1,15 +1,13 @@
 ---
 name: plan-plain
-description: "Use when generating, refining, saving, or explaining a development or implementation plan, including explicit /plan-plain or 「把计划讲清楚」 requests. Do not use for ordinary topic explanations that are not about a plan (use eli5). Planning alone never authorizes implementation. Stop after review unless the user explicitly requests execution. Explaining an existing plan does not by itself authorize rewriting or saving a new file."
+description: "Use for development or implementation plans, even brief chat-only plans with acceptance criteria. Create, revise, save or explain plans, including 「简短实施计划」, /plan-plain or 「把计划讲清楚」. Planning alone never permits implementation. Explanation alone never permits rewriting or saving. Skip internal execution lists, execution-only requests and general explanations (eli5)."
 ---
 
 # plan-plain — Create actionable plans in plain language
 
-Plans must be executable and immediately understandable. At planning milestones this skill resolves requirements, defines testable tasks, saves the plan and puts a mandatory plain-language overview at the top.
-
 ## Quick Reference
 
-**Planning only by default.** Regardless of host planning mode, if the request only generates, revises, saves or explains a plan, stop immediately after self-review and delivery. Proceed only with explicit execution instructions and host permission. Stay within the authorized scope.
+**Planning alone stops after self-review and delivery in any host mode.** Execute only within explicit instructions and host permissions.
 
 | Stage | Action | Exit |
 |------|--------|------|
@@ -25,36 +23,24 @@ Plans must be executable and immediately understandable. At planning milestones 
 
 ## When to use
 
-- Automatically treat creating, breaking down, revising or saving a development plan as a planning point.
-- A plan will be written to .agents/plans/ or the project's plans directory.
+- Include user requests for plans, decomposition, milestones, migration or change proposals, revisions and explanations, even in a short chat reply. Include formal proposals and documents with multiple executable tasks and acceptance criteria, including project plan files.
 - The user names `plan-plain` or `/plan-plain`, or asks for a plain explanation (“人话版 / 大白话 / 把计划讲清楚 / 这计划看不懂”).
 
-**Do not** trigger just because a simpler answer would help. Use eli5 for general explanations. Never use this skill to explain unrelated technical topics.
+Exclude internal steps during execution. “Implement the plan” alone never requires drafting or saving another plan. Use eli5 for unrelated explanations.
 
 ## Workflow
 
-### Step 0: Detect the planning point
+### Step 0: Determine authority
 
-Determine authority from the user instruction before deciding whether this is a planning point.
+- Creating, revising, saving or explaining a plan, approving it (“the plan looks good”) or including work in scope grants no implementation authority by itself. Planning permits read-only research, clarification and Step 3 saving only. Explanation alone stays in chat. No changes to business code, tests, configuration or other files. Do not install, migrate, invoke implementation skills or run planned work or acceptance commands.
+- “Implement the plan” covers all agreed work by default. “Plan then execute directly” starts after self-review. Respect the latest instruction, host limits, named boundaries and explicit waits. Internal steps, updates, equivalent choices and intermediate acceptance never reset authority or require a new plan. The file grants no commit, push or scope expansion.
+- Only during authorized execution, prefer scope-guard for complex work. Without it, implement, verify, repair and advance after acceptance in dependency order. Isolate local blockers and continue independent work. Report outcomes and gaps at the authorized boundary, overall acceptance or exhaustion of authorized actions.
 
-- “Make a refactoring plan”, “improve the plan” and “the plan looks good” never authorize implementation. Neither a complete plan, approval of the approach nor agreement to include changes in scope grants execution rights.
-- “Implement the plan” covers all agreed work by default. Continue automatically after acceptance. “Plan then execute directly” starts implementation after self-review. For limited task or phase authorization stop at that boundary. Wait at the specified point when asked to wait for confirmation. Always obey host limits and the latest instructions.
-- Internal splits, progress updates, equivalent technical choices and intermediate acceptance never reset authorization to planning only. The file grants no permission to commit, push or expand scope.
-- Prefer scope-guard for execution and recovery. If absent, implement, verify and repair autonomously in dependency order. Pause only affected work on local blockers and continue independent tasks. Report results and gaps at the user's boundary, overall acceptance or exhaustion of actionable authorized work.
-- Planning permits only read-only research, clarification and saving under Step 3. For explanation alone answer in chat. Do not edit business code, tests, configuration or other project files, install dependencies, run migrations, invoke implementation skills or execute planned work or acceptance commands.
-
-Any one of the following is a planning point:
-
-1. The user asks for a development plan, decomposition, milestones or migration/change proposal.
-2. You are about to write a document containing multiple executable tasks with acceptance criteria.
-3. You are saving a settled proposal as a formal plan.
-4. The user asks for a plain-language explanation of an existing plan.
-
-Proceed to Step 1. If asked only to add the plain-language section to an existing plan, you may jump to Step 4 after checking the body. Never invent details.
+For an overview-only addition, check the existing body and optionally skip ahead to Step 4. Never invent details.
 
 ### Step 1: Clarify only where information is missing
 
-Check available material and reuse confirmed choices. Ask only about unresolved matters affecting business meaning, delivery scope, key architecture or authority that you cannot verify yourself. Skip adequately answered axes. The agent chooses equivalent implementations, local organization, debugging and verification within the agreed approach. Resolve in the priority order below.
+Reuse available evidence and decisions. Ask only unresolved questions affecting business meaning, scope, architecture or authority that you cannot verify. Skip settled axes. Choose equivalent implementations, local organization, debugging and verification yourself. Resolve in this order.
 
 | Priority | Axis | Questions |
 |--------|----|--------|
@@ -65,67 +51,39 @@ Check available material and reuse confirmed choices. Ask only about unresolved 
 
 **Without explicit P3 permission do not assume changes to shared libraries, public APIs, tooling, engineering infrastructure, project structure or boundaries.** List required changes under Assumptions and flag them as unconfirmed in Risks. Offer a fallback preserving the foundation where possible.
 
-You may make reasonable assumptions about unanswered questions. List them separately under **Assumptions**. Never leave them implicit.
+List reasonable assumptions separately under **Assumptions**. Never leave them implicit.
 
-### Pre-planning check
-
-When creating or revising a plan, find scope-guard by name and apply its planning rules. Reuse if loaded this turn. Check confirmed goals, authority, necessary dependencies and deferrals. Skip for explanation alone or adding only the overview. If unavailable, check goals, necessity and stop conditions directly and continue. Avoid repeat questions and preserve the user's chosen goal.
+When creating or revising a complex plan, apply scope-guard by name. Reuse it if loaded. For simple plans or if unavailable, check goals, authority, necessity, dependencies, deferrals and stop conditions directly. Preserve confirmed choices without repeated questions. Skip this scope check for explanation or overview-only additions.
 
 ### Step 2: Build an executable skeleton
 
-Include at least the following. Chat may omit Summary. Complete it for saved plans in Step 3.
+Cover the following. Combine overlapping sections for simple plans. Chat may omit Summary. Step 3 requires it on disk. Fix sequence and implementation choices in advance only where they affect results.
 
-```markdown
-## Summary
-- Goal, success criteria and current conclusions (required on disk)
-
-## Background
-- Current problem
-- Goal
-- Expected benefit
-
-## Scope
-### In Scope
-- Deliverable and verifiable capabilities
-### Out of Scope
-- Explicit exclusions
-
-## File Structure
-- Path/file and its single clear responsibility
-
-## Tasks
-### Task N: <name>
-- Goal
-- Inputs
-- Outputs
-- Affected files
-- Acceptance criteria
-  - Observable behavior or verification command
-```
+| Content | Required detail |
+|---|---|
+| Summary | Goal, success criteria and current conclusions |
+| Background | Problem, goal and expected benefit |
+| Scope | Deliverable, verifiable capabilities and explicit exclusions |
+| File Structure | Paths and each file's responsibility |
+| Tasks | Number and name, goal, inputs, outputs, affected files and observable acceptance or verification command |
 
 **Task decomposition rules**
 
-1. **MVP first:** each task must be independently deliverable and verifiable.
-   For complex work, identify the earliest usable outcome that advances the milestone. Size reusable tooling to the expected lifetime and demonstrated needs. Keep optional improvements off the critical path unless evidence makes them necessary.
-2. **Vertical slices:** split by user value or observable results. Avoid technical layers such as doing all data first and all UI later.
+1. **MVP first:** identify the earliest usable outcome advancing the milestone. Size tooling to proven reuse and expected lifetime. Keep optional improvements off the critical path until evidence warrants them.
+2. **Vertical slices:** make each user outcome independently deliverable and verifiable. Group preflight, batches, tests, repairs and retests under that outcome unless separately requested. Avoid technical layers such as all data before all UI.
 3. **Consistent names:** types, methods and paths must match across tasks. Never call the same operation `clearLayers()` in Task 3 and `clearFullLayers()` in Task 7.
 4. **No placeholders:** TBD, TODO, “complete implementation”, “add appropriate error handling”, “similar to Task N” and their equivalents fail the plan.
 
 Add Phases and Risks & Open Questions for larger plans as useful.
 
-### Before delivery or saving
-
-Reuse the scope decision. Check every task for necessity, acceptance and stopping criteria. Keep required validation and exclude unauthorized opportunistic improvements. Explain only material deviations. Add no approval gates.
-
 ### Continuous execution and progress
 
-For simple work put these details in tasks and acceptance. For complex plans involving multiple stages, critical dependencies, lengthy verification or recovery after interruption, consolidate the following in execution instructions instead of repeating it in each task.
+For simple plans include these details in tasks and acceptance. For multiple stages, critical dependencies, long verification or interruption recovery, state them once in execution instructions.
 
-- **Execution boundaries.** Record settled decisions, autonomous technical choices, prohibitions, deferred work and human checkpoints. Separate proposals from permission.
-- **Dependencies and recovery.** Identify prerequisites, failure checks or alternatives and independent work. State which disagreements need user decisions and which inherited issues can wait.
-  For blocked work, specify the evidence that would allow it to resume and the next action. If another party depends on delivery, include where and how they can use the result in the existing acceptance criteria.
-- **Final completion.** Task checks establish individual outcomes. Stage checks determine readiness to continue. The agent checks both by default. Overall acceptance covers final versions, required integration checks and deliverables. Record inherited failures, unrun items and new regressions separately.
-- **Self-contained references.** In plans, progress, exceptions, handoffs and summaries give short names with every task, stage, issue, decision and risk number. Example: “Task 2, validate imported samples, passed.”
+- Separate proposals from authority. Record decisions, autonomous choices, prohibitions, deferrals and human checkpoints.
+- Define prerequisites, failure checks or alternatives, independent work, user decisions and deferrable inherited issues. For blockers specify resumption evidence and next action. Include downstream access and location in acceptance when others depend on delivery.
+- The agent checks task outcomes and stage readiness by default. Overall acceptance requires final versions, integration checks and deliverables. Separate inherited failures, unrun checks and new regressions.
+- Name every numbered task, stage, issue, decision and risk in plans, progress, exceptions, handoffs and summaries. Example: “Task 2, validate imported samples, passed.”
 
 For complex saved plans put one ## 执行进度 section immediately after the complete overview and before the body. Give each task one row, initially 未开始. Preserve verified status when revising. Replace the sample tasks below with real work.
 
@@ -144,16 +102,7 @@ During authorized implementation of a named formal plan update the original prog
 
 ### Step 3: Save only when decision-complete
 
-Write to disk only when all of these hold:
-
-- Goal and success criteria are clear.
-- Scope and exclusions are explicit.
-- High-impact choices are settled.
-- Tasks can be completed against individual acceptance criteria.
-
-Otherwise refine in chat only. **Do not write to plans.**
-
-**Saving requirements**
+Respect chat-only and write limits. Save only with clear goals and success criteria, explicit boundaries and exclusions, settled high-impact decisions and individually testable tasks. Otherwise refine in chat only.
 
 - Use the project's plans directory, default .agents/plans/ unless project instructions override.
 - Name files descriptively and add a date when necessary.
@@ -207,45 +156,23 @@ Otherwise refine in chat only. **Do not write to plans.**
 
 ### Step 5: Self-review after drafting
 
-Perform an unattended readiness check. Could work continue to final delivery if the user authorizes implementation and leaves? Resolve foreseeable decisions, failure recovery, independent or parallel work, essential human steps and final checks. Return to clarification only for genuinely missing key decisions. Do not hand routine technical choices back.
+Use the checklist before delivery or saving. Could work continue to final delivery if the user authorizes it and leaves? Resolve foreseeable choices, recovery, independent or parallel work, human steps and final checks. Clarify only genuinely missing key decisions. Decide routine technical details yourself. Preserve required checks and agreed scope. Explain only material deviations. Add no approval gates.
 
-1. Does each requirement map to a task? Add missing work or mark it out of scope.
-2. Scan for prohibited placeholders. Any match fails the plan and must be replaced.
-3. Check names, paths and interfaces across tasks for consistency.
-4. Verify the five overview sections, correct order and consistency with the body.
-5. Read the overview alone. Can the reader tell what is proposed, what would count as verified and which actions would still need authorization? Restore missing context where it matters.
-
-After self-review deliver the plan or explanation. Give the path if saved. For planning only stop here without starting the first task.
+Deliver the reviewed plan or explanation with the path if saved. Stop for planning alone.
 
 ## Anti-patterns
 
-| Wrong | Correct | Why |
-|------|------|------|
-| Task list alone | Require all five sections of `## 人话版` | An incomprehensible plan cannot be reviewed |
-| Repeat task titles | Explain what happens and what becomes visible | Repetition does not clarify |
-| Analogies alone | Explain the literal mechanism too | Analogies can misrepresent boundaries |
-| Full plan without necessary clarification | Resolve P0 through P3 first | Avoid misalignment |
-| Assume permission for libraries, tools or structure | Confirm authority or list assumptions and risks | Prevent overreach |
-| “Complete implementation” as acceptance | Specify observable behavior or a check command | Must be verifiable |
-| TBD or TODO in acceptance | Use concrete criteria | Placeholders prevent execution |
-| Tasks split by technical layer | Deliver vertical slices by user value | Support iteration and acceptance |
-| Drafts in plans | Save settled plans only | Avoid unusable plans |
-| Add promises or drop prohibitions in overview | Check each item against the body | Explanations must preserve commitments |
-| Explain arbitrary technical topics | Use eli5 or an ordinary answer | This skill serves planning points only |
+- Draft files with open decisions, implicit permissions or vague acceptance.
+- Task titles or analogies in place of concrete steps in `## 人话版`.
+- Layer-by-layer work or separate approval for each internal check.
 
 ## Checklist
 
-- [ ] Identified a planning point or explicit invocation.
-- [ ] Addressed necessary P0–P3 questions without assuming permission for foundational changes.
-- [ ] Included Background, Scope, File Structure and Tasks.
-- [ ] Tasks are independent, verifiable vertical slices without placeholders.
-- [ ] Saved only decision-complete plans. Gave the user the path.
-- [ ] Fixed ## 人话版 with five ordered sections and correct position.
-- [ ] Short developer-friendly sentences and explained terms. Pair analogies with literal mechanisms.
-- [ ] Overview agrees with facts in body.
-- [ ] Self-review complete.
-- [ ] Overall acceptance is verifiable. Complex plans define execution boundaries and include progress when saved. Numbered references include specific descriptions.
-- [ ] Checked authorization. Planning alone changes only the agreed plan file. Stop after delivery.
+- [ ] Confirm the planning point, authority and necessary P0–P3 decisions. Never assume foundational permissions.
+- [ ] Cover Background, Scope, File Structure and Tasks. Map every requirement to a necessary outcome or explicit exclusion. Check individual acceptance, stopping conditions and overall verification.
+- [ ] Replace every prohibited placeholder. Match names, paths and interfaces across tasks. Check execution boundaries, progress for complex saved plans and descriptive numbered references.
+- [ ] Verify the five sections of `## 人话版` in position and order, concise terms and literal explanations. Read it alone for proposed changes, proof and remaining permissions. Restore missing context and match the body.
+- [ ] Save only settled, authorized plans. Give the path. Planning alone changes only the agreed plan file and stops after delivery.
 
 ## Related skills
 
