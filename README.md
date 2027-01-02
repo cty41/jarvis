@@ -30,7 +30,7 @@ The default user installation links 17 skills under ~/.agents/skills and manages
 | eli5, deep-research | Accessible explanations and direct research. Delegate only when explicitly authorized and worthwhile | Host tools including research access where needed |
 | brainstorming, plan-plain | Confirm designs as a whole by default and write actionable plans | Planning alone never authorizes implementation |
 | grill-me, grilling | Explicitly requested design interviews | Keep both skills together |
-| manual-qa-handoff, session-handoff | Human acceptance and portable session context. Write session handoffs only on request | Project access as authorized |
+| manual-qa-handoff, session-handoff | Human acceptance and portable session context. Direct invocation or a handoff request exports Markdown with a clickable absolute path unless chat-only or read-only. Automatic transitions never write | Project access as authorized |
 | skill-wallpaper | Generate a Jarvis skill reference PNG, optionally apply on Windows | wallpaper, local fonts |
 | project-doc-organization, skill-writing | Maintain documents and author skills | Follow project rules |
 | memo-inbox | Explicit local notes | base and [local configuration](memo-inbox/SKILL.md) |

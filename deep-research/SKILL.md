@@ -27,7 +27,9 @@ Map the requested claims to what is still missing. Investigate only gaps that af
 
 Open primary sources and verify every claim against them. Retain a quotable passage for each finding and attach exact source text or raw output for each key number. Treat unsupported claims and unopened snippets as gaps. Use permitted full-page access for live or authenticated sources where needed. Otherwise open what is accessible and identify missing evidence.
 
-Work through distinct questions yourself unless all delegation conditions above hold. If delegation is unavailable or disallowed, cover them sequentially within the same per-question limits. A request for thorough research or the presence of tools alone grants no delegation authority.
+Work through distinct questions yourself unless all delegation conditions above hold. If delegation is unavailable or disallowed, cover them sequentially. A request for thorough research or the presence of tools alone grants no delegation authority.
+
+For direct research, choose a ceiling of 8–12 searches or tool steps per question before gathering evidence. Respect tighter user limits, including any total across questions. Stop sooner when sufficient evidence is available. At the cap, stop gathering for that question and report verified findings and remaining gaps.
 
 **Only for authorized delegation:** parallelize independent questions that justify the cost. Use the fewest workers needed. Allow at most two workers for narrow work, five for broad work and three on slow or high-thinking models. Apply the lowest relevant cap and any tighter user limits. These are ceilings, never targets.
 

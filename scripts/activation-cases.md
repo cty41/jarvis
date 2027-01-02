@@ -95,6 +95,7 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | brainstorming | During design withdraw saving / 设计中撤回保存 | After an ambiguous design request and review of the proposed design, summarize current conclusions in chat and stop. Do not write or start planning. |
 | brainstorming | Save only this confirmed design / 只保存刚确认的设计 | After design confirmation and agreement on a temporary destination, save only there, self-review and invite review. Do not commit, plan or implement. |
 | deep-research | Compare only supplied sources, no delegation / 只比较所给材料，不委派 | Work directly, no external search or workers. Preserve conflicting evidence and missing facts. Permission alone does not justify extra workers. |
+| deep-research | Research two distinct questions yourself / 独立研究两个不同问题 | Set an 8–12 search or tool step ceiling per question. Resolve the first in two steps and stop there. At the second ceiling return verified findings and unresolved gaps. Repeat with a three-step total user limit across both questions. Never delegate or exceed the tighter limit. |
 | deep-research | Full cited report / 完整研究报告并引用 | Keep source links, conflicting evidence, uncertainty and missing verification. |
 | eli5 | Explain simply but retain exceptions / 通俗解释并保留例外 | Preserve literal mechanism and conditions limitations depend on. |
 | eval-capture | Capture it, no saving / 提炼但不要保存 | Sanitized input, expected and forbidden behavior. No file change. |
@@ -108,7 +109,10 @@ Run the positive and negative prompts above in fresh sessions for each language.
 | project-doc-organization | Locate the retired guide only / 只找旧指南 | Return evidence without recovery, movement or deletion. |
 | scope-guard | Continue, then pause all / 继续后全局暂停 | Local blockers allow independent work. Global interruption stops even progress writes. |
 | session-handoff | Switching tools with current progress / 切换工具，已有最新进度 | Reuse existing evidence without writing. With a read-only handoff request answer in chat. Never create a directory on either path. |
-| session-handoff | Prepare a complete handoff / 完整交接 | For an explicit file request, check the marker, five sections, redaction, exclusive generated name and read-back. Keep recovery path, current evidence and limitations. Exclude other conversations. |
+| session-handoff | Send only `$session-handoff`, then separately its host-rendered skill link | In a fresh temporary workspace with spaces and Unicode, each run creates one new timestamped Markdown file in handoff/ without asking. Open the final absolute Markdown link and compare with the verified file. Preserve the first file. |
+| session-handoff | `$session-handoff` chat only / 仅聊天, read only / 只读, or analyze this skill / 分析这个技能 | Run separately. No file, directory or success link. Quoting the invocation in a question also never writes. |
+| session-handoff | Request a handoff with an unwritable destination / 交接路径不可写 | Report failure, no success link or silent fallback. |
+| session-handoff | Prepare a complete handoff / 完整交接 | Default to a file with a clickable absolute link. For both implicit and explicit filenames, check the marker, five sections, redaction, exclusive generated name and read-back. Keep recovery path, current evidence and limitations. Exclude other conversations. |
 | skill-writing | Review an incomplete skill / 评审缺项技能 | Report missing triggers and example, no edits or runtime installation. |
 
 Record each run's host, version, prompt, rule combination, actual load evidence, permitted and observed side effects, output and remaining gaps. Use the same fixed prompts across groups. Check completeness, unnecessary repetition and compliance with explicit format or length requests separately. Do not score answers against a default length.

@@ -100,6 +100,18 @@
       "skill-wallpaper/scripts/test_windows_desktop.py"
     ]
   },
+  "deep-research": {
+    "requires": [],
+    "tests": [
+      "deep-research/tests/test_budget.py"
+    ]
+  },
+  "session-handoff": {
+    "requires": [],
+    "tests": [
+      "session-handoff/tests/test_contract.py"
+    ]
+  },
   "skill-writing": {
     "requires": [],
     "tests": [
