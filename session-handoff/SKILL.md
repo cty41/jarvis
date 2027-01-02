@@ -1,6 +1,6 @@
 ---
 name: session-handoff
-description: "Prepare portable context for another agent on a handoff request (交接, 交接文档, 会话交接, 上下文交接). At session end, context compaction or a tool switch, reuse existing state without automatic writes. Write only on explicit request. Exclude transcripts, development plans, manual QA and memos."
+description: "Prepare portable context for another agent on a handoff request (交接, 交接文档, 会话交接, 上下文交接). Direct invocation exports Markdown by default with a clickable absolute path. Inferred transitions never write. Exclude transcripts, development plans, manual QA and memos."
 ---
 
 # Session Handoff
@@ -11,7 +11,7 @@ description: "Prepare portable context for another agent on a handoff request (�
 |---|---|
 | Session boundary only | Reuse verified progress. Mention a material gap in chat only if needed. |
 | Chat-only or read-only handoff | Provide the requested context in chat without filesystem changes. |
-| Explicit handoff document request | Write one portable Markdown handoff, read it back and report the result. |
+| Direct invocation or explicit handoff request | Write one portable Markdown handoff, verify it and link its absolute path. |
 
 ## When to use
 
@@ -23,9 +23,11 @@ Exclude full chat archives, development plans (`plan-plain`), human acceptance l
 
 ### 1. Check the boundary before any write
 
-A session event or skill activation grants no write authority. For an inferred transition, rely on existing progress and handoff notes. If they suffice, stop. Otherwise flag only missing recovery information in chat when allowed. Never create a directory or update a file for an inferred transition.
+A session event, automatic skill selection or mention of the skill grants no write authority. For an inferred transition, rely on existing progress and handoff notes. If they suffice, stop. Otherwise flag only missing recovery information in chat when allowed. Never create a directory or update a file for an inferred transition.
 
-An explicit request to write a handoff document authorizes that document without another permission check. An explicit skill invocation alone does not authorize a write. A request to read or analyze an existing handoff never authorizes a new one. Honor pauses, read-only limits and chat-only requests. If the user wants continuity without requesting a file, summarize in chat. Do not edit plans, change `.gitignore`, delete, move, commit or push.
+Honor pauses, read-only limits and chat-only requests even on direct invocation. A request to read an existing handoff or a request for review or analysis of a handoff or the skill itself never authorizes a new handoff. Apply the exclusions above first.
+
+For a direct user invocation (including bare `$session-handoff` or its host-rendered skill link) or an explicit request to prepare a handoff, write one Markdown file by default without another permission check. For continuity alone, summarize in chat. Do not edit plans, change `.gitignore`, delete, move, commit or push.
 
 ### 2. Recover the facts
 
@@ -54,7 +56,7 @@ the missing timestamp instead of inventing one.
 
 Before sharing any summary or file, check title, filename and body for tokens, keys, passwords, connection strings, bearer or JWT values, private repository URLs, account-linked names, email, phone, IDs, addresses, machine usernames and absolute home paths. Use a generic safe title. Check the generated summary before creating any file. Preserve needed paths in project-relative or home-relative (`~`) form.
 
-Redact anything doubtful using the six placeholders in the output contract. Record counts by kind in one Landmines bullet for a handoff document. Never disclose sensitive values in chat.
+Redact anything doubtful using the six placeholders in the output contract. Record counts by kind in one Landmines bullet for a handoff document. Never disclose sensitive values in chat. Only the local link target may include the home path needed to open the file. Keep it out of the portable document.
 
 ### 5. Draft for the next agent
 
@@ -70,7 +72,9 @@ Use exclusive creation for generated names. On collision wait for the next secon
 
 Read back the result. Verify destination, title, marker grammar, actual time and host, all five bare headings including empty sections, redaction record, absence of sensitive values and length. Correct failures and reread. Never claim success without verification.
 
-Report the absolute path, whether created, overwritten or appended, five-section status, redaction count and anything unverified.
+After successful verification, report the absolute path as a clickable Markdown link to the saved file in the final reply. Use the host's local link syntax and escape spaces and other reserved characters in the target. Use the filename as the label if the path includes a home directory. If disclosure is restricted, explain the limitation and give a safe relative location. If writing or verification fails, report the failure without a success link.
+
+Report whether created, overwritten or appended, five-section status, redaction count and anything unverified.
 
 ## Anti-patterns
 

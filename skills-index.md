@@ -10,7 +10,7 @@
 - plan-plain: Create or explain plans, even in chat
 - scope-guard (optional): Complex delivery, scope and recovery
 - manual-qa-handoff: Track human acceptance
-- session-handoff: Transfer context, write only on request
+- session-handoff: Direct handoff exports Markdown and links it by default. No inferred writes
 
 ## Keep
 - answer-export: Export replies or conclusions; default MD

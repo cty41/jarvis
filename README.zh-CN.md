@@ -22,7 +22,7 @@ Jarvis 是一套通用 Agent Skill 包：把可复用的工作方法放在扁平
 | `deep-research` | 默认自行核查来源并给出带引用的报告，仅在明确授权且有收益时委派 | 指令 / 按需 |
 | `manual-qa-handoff` | 整理仍需人工检查的验收项 | 项目文件 / 按需 |
 | `project-doc-organization` | 整理项目文档并减少重复 | 项目文件 / 按需 |
-| `session-handoff` | 复用会话进度，明确要求写文档时才落盘 | 项目文件 / 按需 |
+| `session-handoff` | 主动调用或明确要求交接时默认导出 Markdown 并返回可点击的绝对路径。仅聊天、只读或自动切换会话时不写文件 | 项目文件 / 按需 |
 | `skill-wallpaper` | 生成技能速查图，明确要求时可替换 Windows 桌面 | wallpaper 组及本机字体 |
 | `skill-writing` | 编写和审查 Skill 本身 | 项目文件 / 按需 |
 | `knowledge-maintenance` | 维护项目知识索引（OKF-lite） | 本地工具 / 按需 |
